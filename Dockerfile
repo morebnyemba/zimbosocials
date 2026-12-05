@@ -39,25 +39,31 @@ RUN apk add --no-cache \
         git curl bash mysql-client \
         icu-libs libzip libpng libjpeg-turbo freetype oniguruma \
     && apk add --no-cache --virtual .build-deps \
-        icu-dev libzip-dev libpng-dev libjpeg-turbo-dev freetype-dev oniguruma-dev \
+        $PHPIZE_DEPS icu-dev libzip-dev libpng-dev libjpeg-turbo-dev freetype-dev oniguruma-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" \
         pdo_mysql mbstring bcmath gd zip intl exif pcntl opcache \
+    # phpredis: queue, cache, lock and session traffic goes to the redis
+    # container instead of polling MariaDB (see docker-compose.yml).
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && rm -rf /tmp/pear \
     && apk del --no-network .build-deps \
     && rm -rf /var/cache/apk/*
 
-# The stock pool allows five workers. The WhatsApp webhook calls Gemini inline,
-# so each inbound message holds a worker for seconds at a time — two or three
-# concurrent conversations consume the pool, and then every other request queues
-# behind them until nginx gives up and returns 504 (which is what a login
-# timing out during a busy period actually is).
+# The stock pool allows five workers. This was raised to 24 while the
+# WhatsApp webhook called Gemini inline and held a worker for seconds per
+# message. The webhook now only records the message and queues it (the
+# queue-whatsapp container does the AI work), so web requests are short again.
+# 12 leaves headroom for bursts without letting php-fpm alone take ~1 GB of
+# RAM on a host shared with the Slyker Tech stack.
 RUN { \
         echo '[www]'; \
         echo 'pm = dynamic'; \
-        echo 'pm.max_children = 24'; \
-        echo 'pm.start_servers = 6'; \
-        echo 'pm.min_spare_servers = 4'; \
-        echo 'pm.max_spare_servers = 12'; \
+        echo 'pm.max_children = 12'; \
+        echo 'pm.start_servers = 4'; \
+        echo 'pm.min_spare_servers = 2'; \
+        echo 'pm.max_spare_servers = 6'; \
         echo 'pm.max_requests = 500'; \
     } > /usr/local/etc/php-fpm.d/zz-pool.conf
 
