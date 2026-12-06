@@ -3,7 +3,7 @@ import { PropsWithChildren, ReactNode, useState, useEffect, useRef } from 'react
 import { useTranslation } from '@/lib/i18n';
 import { useCurrency } from '@/lib/currency';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
+import { FaGraduationCap, 
     FaChartPie, 
     FaBox, 
     FaWallet, 
@@ -131,9 +131,10 @@ export default function AuthenticatedLayout({ header, children }: PropsWithChild
 
     const navLinks = [
         { href: route('dashboard'), name: 'dashboard', label: 'Dashboard', icon: FaChartPie },
+        { href: route('advertise.index'), name: 'advertise.index', label: 'Advertise', icon: FaBullhorn },
+        { href: route('courses.index'), name: 'courses.*', label: 'Courses', icon: FaGraduationCap },
         { href: route('services.index'), name: 'services.index', label: 'Services', icon: FaBox },
         { href: route('orders.index'), name: 'orders.index', label: 'Orders', icon: FaRocket },
-        { href: route('advertise.index'), name: 'advertise.index', label: 'Advertise', icon: FaBullhorn },
         { href: route('account-help.index'), name: 'account-help.index', label: 'Account Help', icon: FaTools },
         { href: route('wallet.index'), name: 'wallet.index', label: 'Wallet', icon: FaWallet },
         { href: route('referrals.index'), name: 'referrals.index', label: 'Referrals', icon: FaUsers },

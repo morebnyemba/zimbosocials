@@ -26,7 +26,8 @@ import {
     PenTool,
     Languages,
     Bot,
-    Wrench
+    Wrench,
+    GraduationCap,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -59,6 +60,7 @@ export default function AdminLayout({
         { href: route('admin.whatsapp.templates'), name: 'admin.whatsapp.templates', label: 'WhatsApp', icon: MessageSquare },
         { href: route('admin.whatsapp.conversations'), name: 'admin.whatsapp.conversations', label: 'WA Assistant', icon: Bot },
         { href: route('admin.adverts.index'), name: 'admin.adverts.*', label: 'Adverts', icon: Megaphone },
+        { href: route('admin.courses.index'), name: 'admin.courses.*', label: 'Courses', icon: GraduationCap },
         { href: route('admin.extra-services.index'), name: 'admin.extra-services.*', label: 'Account Help', icon: Wrench },
         { href: route('admin.campaigns.index'), name: 'admin.campaigns.*', label: 'Campaigns', icon: Megaphone },
         { href: route('admin.seo.index'), name: 'admin.seo.index', label: 'AI SEO', icon: PenTool },
