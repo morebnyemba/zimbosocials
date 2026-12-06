@@ -231,7 +231,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
-                        <h1 className="text-3xl font-black text-zinc-900 tracking-tight">Service Catalog</h1>
+                        <h1 className="text-3xl font-semibold text-zinc-900 tracking-tight">Service Catalog</h1>
                         <p className="text-zinc-500 font-medium text-sm mt-1">{stats.active} Active Services · {stats.inactive} Inactive</p>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-3">
@@ -291,18 +291,18 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                 className="w-full pl-10 pr-4 py-3 rounded-2xl bg-zinc-50 border-none font-medium text-zinc-900 focus:ring-2 focus:ring-emerald-500 transition-all placeholder:text-zinc-400"
                             />
                         </div>
-                        <button onClick={applySearch} className="px-6 py-3 rounded-2xl bg-emerald-50 text-emerald-600 font-black hover:bg-emerald-100 transition-colors">
+                        <button onClick={applySearch} className="px-6 py-3 rounded-2xl bg-emerald-50 text-emerald-600 font-semibold hover:bg-emerald-100 transition-colors">
                             Search
                         </button>
                     </div>
                 </div>
 
                 {/* Table */}
-                <div className="rounded-[2.5rem] border border-zinc-200 bg-white shadow-xl shadow-zinc-200/20 overflow-hidden">
+                <div className="rounded-2xl border border-zinc-200 bg-white overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm text-left">
                             <thead className="bg-zinc-50/50 border-b border-zinc-200">
-                                <tr className="text-zinc-400 font-black text-[10px] uppercase tracking-widest">
+                                <tr className="text-zinc-400 font-semibold text-xs uppercase tracking-wide">
                                     <th className="py-5 px-6">Service</th>
                                     <th className="py-5 px-6">Pricing</th>
                                     <th className="py-5 px-6">Limits</th>
@@ -316,7 +316,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                     <tr key={s.id} className="hover:bg-zinc-50/80 transition-colors group">
                                         <td className="py-4 px-6">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-xl bg-zinc-100 flex items-center justify-center text-xs font-black text-zinc-400 group-hover:bg-emerald-100 group-hover:text-emerald-600 transition-colors">
+                                                <div className="w-10 h-10 rounded-xl bg-zinc-100 flex items-center justify-center text-xs font-semibold text-zinc-400 group-hover:bg-emerald-100 group-hover:text-emerald-600 transition-colors">
                                                     {s.id}
                                                 </div>
                                                 <div>
@@ -326,14 +326,14 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                             </div>
                                         </td>
                                         <td className="py-4 px-6">
-                                            <div className="font-black text-emerald-600">${Number(s.rate).toFixed(2)}</div>
+                                            <div className="font-semibold text-emerald-600">${Number(s.rate).toFixed(2)}</div>
                                             {(() => {
                                                 const cost = primaryCost(s.upstreams);
-                                                if (cost === null) return <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Per 1k</div>;
+                                                if (cost === null) return <div className="text-xs font-bold text-zinc-400 uppercase tracking-wide">Per 1k</div>;
                                                 const sell = Number(s.rate);
                                                 const belowCost = sell < cost;
                                                 return (
-                                                    <div className={`text-[10px] font-bold uppercase tracking-widest ${belowCost ? 'text-red-500' : 'text-zinc-400'}`}>
+                                                    <div className={`text-xs font-bold uppercase tracking-wide ${belowCost ? 'text-red-500' : 'text-zinc-400'}`}>
                                                         Cost ${cost.toFixed(4)}{cost > 0 && <> · {belowCost ? 'LOSS' : `+${Math.round(((sell - cost) / cost) * 100)}%`}</>}
                                                     </div>
                                                 );
@@ -341,12 +341,12 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                         </td>
                                         <td className="py-4 px-6">
                                             <div className="font-bold text-zinc-700">{Number(s.min_qty).toLocaleString()}</div>
-                                            <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">to {Number(s.max_qty).toLocaleString()}</div>
+                                            <div className="text-xs font-bold text-zinc-400 uppercase tracking-wide">to {Number(s.max_qty).toLocaleString()}</div>
                                         </td>
                                         <td className="py-4 px-6">
                                             <div className="flex flex-col gap-1.5 max-w-[200px]">
                                                 {s.upstreams?.map((u, i) => (
-                                                    <div key={i} className={`text-[10px] font-bold px-2 py-1 rounded-md border truncate ${i === 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-zinc-50 text-zinc-500 border-zinc-200'}`}>
+                                                    <div key={i} className={`text-xs font-bold px-2 py-1 rounded-md border truncate ${i === 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-zinc-50 text-zinc-500 border-zinc-200'}`}>
                                                         <span className="opacity-50 mr-1">#{u.priority}</span>
                                                         {u.provider?.name || 'Unknown'} <span className="ml-1 font-mono opacity-80" title="Upstream service ID">ID {u.external_service_id}</span>
                                                     </div>
@@ -355,7 +355,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
 
                                                 {/* Flat-price promo bundles — these override the per-1,000 rate at that exact quantity */}
                                                 {s.promo_bundles?.map(b => (
-                                                    <div key={b.id} className="text-[10px] font-bold px-2 py-1 rounded-md border bg-amber-50 text-amber-700 border-amber-200 flex items-center justify-between gap-1">
+                                                    <div key={b.id} className="text-xs font-bold px-2 py-1 rounded-md border bg-amber-50 text-amber-700 border-amber-200 flex items-center justify-between gap-1">
                                                         <span>🔥 {Number(b.quantity).toLocaleString()} for ${Number(b.price).toFixed(2)}</span>
                                                         <button onClick={() => removeBundle(b.id)} title="Remove promo" className="hover:text-red-600">✕</button>
                                                     </div>
@@ -364,21 +364,21 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                                 {bundleFor === s.id ? (
                                                     <div className="flex gap-1 items-center">
                                                         <input value={bundleQty} onChange={e => setBundleQty(e.target.value)} placeholder="qty"
-                                                            className="w-16 bg-zinc-50 border-none rounded-md px-2 py-1 text-[10px] font-bold focus:ring-1 focus:ring-amber-500" />
+                                                            className="w-16 bg-zinc-50 border-none rounded-md px-2 py-1 text-xs font-bold focus:ring-1 focus:ring-amber-500" />
                                                         <input value={bundlePrice} onChange={e => setBundlePrice(e.target.value)} placeholder="$"
-                                                            className="w-14 bg-zinc-50 border-none rounded-md px-2 py-1 text-[10px] font-bold focus:ring-1 focus:ring-amber-500" />
-                                                        <button onClick={() => saveBundle(s.id)} className="text-[10px] font-black text-amber-700 hover:underline">Save</button>
-                                                        <button onClick={() => setBundleFor(null)} className="text-[10px] text-zinc-400 hover:text-zinc-600">✕</button>
+                                                            className="w-14 bg-zinc-50 border-none rounded-md px-2 py-1 text-xs font-bold focus:ring-1 focus:ring-amber-500" />
+                                                        <button onClick={() => saveBundle(s.id)} className="text-xs font-semibold text-amber-700 hover:underline">Save</button>
+                                                        <button onClick={() => setBundleFor(null)} className="text-xs text-zinc-400 hover:text-zinc-600">✕</button>
                                                     </div>
                                                 ) : (
-                                                    <button onClick={() => setBundleFor(s.id)} className="text-[10px] font-bold text-amber-600 hover:underline text-left">
+                                                    <button onClick={() => setBundleFor(s.id)} className="text-xs font-bold text-amber-600 hover:underline text-left">
                                                         + Promo bundle
                                                     </button>
                                                 )}
                                             </div>
                                         </td>
                                         <td className="py-4 px-6 text-center">
-                                            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${s.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-zinc-100 text-zinc-500'}`}>
+                                            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide ${s.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-zinc-100 text-zinc-500'}`}>
                                                 <span className={`w-1.5 h-1.5 rounded-full ${s.is_active ? 'bg-emerald-500' : 'bg-zinc-400'}`}></span>
                                                 {s.is_active ? 'Active' : 'Offline'}
                                             </span>
@@ -414,7 +414,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                 <Link 
                                     key={i} 
                                     href={l.url || '#'} 
-                                    className={`px-4 py-2 text-xs font-black rounded-xl transition-all ${l.active ? 'bg-zinc-900 text-white shadow-md scale-105' : 'text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900'}`} 
+                                    className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all ${l.active ? 'bg-zinc-900 text-white shadow-md scale-105' : 'text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900'}`} 
                                     dangerouslySetInnerHTML={{ __html: l.label }} 
                                 />
                             ))}
@@ -434,12 +434,12 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                             <motion.div
                                 initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
                                 transition={{ type: "spring", bounce: 0, duration: 0.4 }}
-                                className="fixed inset-y-0 right-0 w-full md:w-[600px] bg-white shadow-2xl z-50 flex flex-col border-l border-zinc-200"
+                                className="fixed inset-y-0 right-0 w-full md:w-[600px] bg-white shadow-lg z-50 flex flex-col border-l border-zinc-200"
                             >
                                 <div className="p-6 border-b border-zinc-100 flex justify-between items-center bg-white sticky top-0 z-10">
                                     <div>
-                                        <h2 className="text-xl font-black text-zinc-900">{editingId ? 'Edit Configuration' : 'Deploy New Service'}</h2>
-                                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest mt-1">
+                                        <h2 className="text-xl font-semibold text-zinc-900">{editingId ? 'Edit Configuration' : 'Deploy New Service'}</h2>
+                                        <p className="text-xs font-bold text-zinc-500 uppercase tracking-wide mt-1">
                                             {editingId ? `Service Node #${editingId}` : 'Create Local Node'}
                                         </p>
                                     </div>
@@ -452,16 +452,16 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                     
                                     {/* Core Details */}
                                     <section className="space-y-4">
-                                        <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest flex items-center gap-2">
+                                        <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wide flex items-center gap-2">
                                             <span className="w-5 h-5 rounded-full bg-zinc-200 text-zinc-600 flex items-center justify-center">1</span> Core Identity
                                         </h3>
                                         <div className="bg-white p-5 rounded-3xl border border-zinc-200 shadow-sm space-y-4">
                                             <div>
-                                                <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-1.5">Service Name</label>
+                                                <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide block mb-1.5">Service Name</label>
                                                 <input type="text" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="w-full bg-zinc-50 border-none rounded-xl px-4 py-3 text-sm font-bold text-zinc-900 focus:ring-2 focus:ring-emerald-500" />
                                             </div>
                                             <div>
-                                                <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-1.5">
+                                                <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide block mb-1.5">
                                                     Description <span className="normal-case font-medium text-zinc-400">— shown to the customer once they pick this service on the order screen</span>
                                                 </label>
                                                 <textarea
@@ -473,7 +473,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                                 />
                                             </div>
                                             <div>
-                                                <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-1.5">Description (Shona)</label>
+                                                <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide block mb-1.5">Description (Shona)</label>
                                                 <textarea
                                                     rows={2}
                                                     value={form.description_sn}
@@ -484,7 +484,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                             </div>
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div>
-                                                    <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-1.5">
+                                                    <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide block mb-1.5">
                                                         Category <span className="normal-case font-medium text-zinc-400">— groups this service within its Platform on the order screen</span>
                                                     </label>
                                                     {addingCategory ? (
@@ -521,7 +521,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                                     )}
                                                 </div>
                                                 <div>
-                                                    <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-1.5">Type</label>
+                                                    <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide block mb-1.5">Type</label>
                                                     <select value={form.type} onChange={e => setForm({ ...form, type: e.target.value })} className="w-full bg-zinc-50 border-none rounded-xl px-4 py-3 text-sm font-bold text-zinc-900 focus:ring-2 focus:ring-emerald-500">
                                                         <option value="default">Default</option>
                                                         <option value="custom_data">Custom Data</option>
@@ -529,7 +529,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                                     </select>
                                                 </div>
                                                 <div className="col-span-2">
-                                                    <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-1.5">
+                                                    <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide block mb-1.5">
                                                         Platform <span className="normal-case font-medium text-zinc-400">— drives the icon shown everywhere this service appears; left blank, we infer it from Category</span>
                                                     </label>
                                                     <select value={form.platform} onChange={e => setForm({ ...form, platform: e.target.value })} className="w-full bg-zinc-50 border-none rounded-xl px-4 py-3 text-sm font-bold text-zinc-900 focus:ring-2 focus:ring-emerald-500">
@@ -545,13 +545,13 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
 
                                     {/* Pricing & Limits */}
                                     <section className="space-y-4">
-                                        <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest flex items-center gap-2">
+                                        <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wide flex items-center gap-2">
                                             <span className="w-5 h-5 rounded-full bg-zinc-200 text-zinc-600 flex items-center justify-center">2</span> Pricing & Capacity
                                         </h3>
                                         <div className="bg-white p-5 rounded-3xl border border-zinc-200 shadow-sm grid grid-cols-2 gap-4">
                                             <div className="col-span-2">
-                                                <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-1.5">Rate per 1000 ($)</label>
-                                                <input type="number" step="0.0001" value={form.rate} onChange={e => setForm({ ...form, rate: e.target.value })} className="w-full bg-emerald-50/50 border-none rounded-xl px-4 py-3 text-lg font-black text-emerald-700 focus:ring-2 focus:ring-emerald-500" />
+                                                <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide block mb-1.5">Rate per 1000 ($)</label>
+                                                <input type="number" step="0.0001" value={form.rate} onChange={e => setForm({ ...form, rate: e.target.value })} className="w-full bg-emerald-50/50 border-none rounded-xl px-4 py-3 text-lg font-semibold text-emerald-700 focus:ring-2 focus:ring-emerald-500" />
                                             </div>
                                             {(() => {
                                                 const cost = primaryCost(form.upstreams);
@@ -563,12 +563,12 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                                     <div className={`col-span-2 rounded-2xl border-2 p-4 ${belowCost ? 'border-red-200 bg-red-50' : 'border-zinc-100 bg-zinc-50'}`}>
                                                         <div className="flex items-center justify-between gap-4 text-sm">
                                                             <div>
-                                                                <div className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Provider Cost / 1k</div>
-                                                                <div className="font-black text-zinc-900">${cost.toFixed(4)}</div>
+                                                                <div className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">Provider Cost / 1k</div>
+                                                                <div className="font-semibold text-zinc-900">${cost.toFixed(4)}</div>
                                                             </div>
                                                             <div className="text-right">
-                                                                <div className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Your Margin</div>
-                                                                <div className={`font-black ${belowCost ? 'text-red-600' : 'text-emerald-600'}`}>
+                                                                <div className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">Your Margin</div>
+                                                                <div className={`font-semibold ${belowCost ? 'text-red-600' : 'text-emerald-600'}`}>
                                                                     {sell > 0 ? <>{profit >= 0 ? '+' : ''}${profit.toFixed(4)} ({Math.round((profit / cost) * 100)}%)</> : '—'}
                                                                 </div>
                                                             </div>
@@ -578,20 +578,20 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                                                 <AlertCircle size={14} /> Selling below provider cost — every order loses money.
                                                             </p>
                                                         )}
-                                                        <p className="mt-2 text-[10px] font-medium text-zinc-400">Cost from the priority-1 route; auto-refreshed daily at 02:00 by the provider sync.</p>
+                                                        <p className="mt-2 text-xs font-medium text-zinc-400">Cost from the priority-1 route; auto-refreshed daily at 02:00 by the provider sync.</p>
                                                     </div>
                                                 );
                                             })()}
                                             <div>
-                                                <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-1.5">Min Quantity</label>
+                                                <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide block mb-1.5">Min Quantity</label>
                                                 <input type="number" value={form.min_qty} onChange={e => setForm({ ...form, min_qty: e.target.value })} className="w-full bg-zinc-50 border-none rounded-xl px-4 py-3 text-sm font-bold text-zinc-900 focus:ring-2 focus:ring-emerald-500" />
                                             </div>
                                             <div>
-                                                <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-1.5">Max Quantity</label>
+                                                <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide block mb-1.5">Max Quantity</label>
                                                 <input type="number" value={form.max_qty} onChange={e => setForm({ ...form, max_qty: e.target.value })} className="w-full bg-zinc-50 border-none rounded-xl px-4 py-3 text-sm font-bold text-zinc-900 focus:ring-2 focus:ring-emerald-500" />
                                             </div>
                                             <div className="col-span-2">
-                                                <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-1.5">
+                                                <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide block mb-1.5">
                                                     Avg Delivery Time (minutes) <span className="normal-case font-medium text-zinc-400">— shown to the customer as "starts within ~Xh/Xd"; leave blank if unknown</span>
                                                 </label>
                                                 <input type="number" min="0" value={form.avg_time_minutes} onChange={e => setForm({ ...form, avg_time_minutes: e.target.value })} className="w-full bg-zinc-50 border-none rounded-xl px-4 py-3 text-sm font-bold text-zinc-900 focus:ring-2 focus:ring-emerald-500" placeholder="e.g. 120 for ~2 hours" />
@@ -602,10 +602,10 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                     {/* Upstream Routing */}
                                     <section className="space-y-4">
                                         <div className="flex items-center justify-between">
-                                            <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest flex items-center gap-2">
+                                            <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wide flex items-center gap-2">
                                                 <span className="w-5 h-5 rounded-full bg-zinc-200 text-zinc-600 flex items-center justify-center">3</span> Routing Nodes
                                             </h3>
-                                            <button type="button" onClick={addUpstream} className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-lg hover:bg-emerald-100 transition-colors uppercase tracking-widest">
+                                            <button type="button" onClick={addUpstream} className="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-lg hover:bg-emerald-100 transition-colors uppercase tracking-wide">
                                                 + Add Node
                                             </button>
                                         </div>
@@ -622,11 +622,11 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                                         <div className={`absolute top-0 left-0 bottom-0 w-1 ${index === 0 ? 'bg-emerald-500' : 'bg-zinc-300'}`}></div>
                                                         <div className="flex items-start gap-3 pl-2">
                                                             <div className="w-16">
-                                                                <label className="text-[9px] font-black text-zinc-400 uppercase tracking-widest block mb-1">Priority</label>
+                                                                <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide block mb-1">Priority</label>
                                                                 <input type="number" min="1" value={upstream.priority} onChange={e => updateUpstream(index, 'priority', parseInt(e.target.value))} className="w-full bg-zinc-50 border-none rounded-lg px-2 py-2 text-xs font-bold text-zinc-900 focus:ring-2 focus:ring-emerald-500" />
                                                             </div>
                                                             <div className="flex-1">
-                                                                <label className="text-[9px] font-black text-zinc-400 uppercase tracking-widest block mb-1">Provider ID</label>
+                                                                <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide block mb-1">Provider ID</label>
                                                                 <select value={upstream.upstream_provider_id} onChange={e => updateUpstream(index, 'upstream_provider_id', parseInt(e.target.value))} className="w-full bg-zinc-50 border-none rounded-lg px-2 py-2 text-xs font-bold text-zinc-900 focus:ring-2 focus:ring-emerald-500">
                                                                     {providers.map(p => (
                                                                         <option key={p.id} value={p.id}>{p.name}</option>
@@ -634,11 +634,11 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                                                 </select>
                                                             </div>
                                                             <div className="flex-1">
-                                                                <label className="text-[9px] font-black text-zinc-400 uppercase tracking-widest block mb-1">Ext Service ID</label>
+                                                                <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide block mb-1">Ext Service ID</label>
                                                                 <input type="text" value={upstream.external_service_id} onChange={e => updateUpstream(index, 'external_service_id', e.target.value)} className="w-full bg-zinc-50 border-none rounded-lg px-2 py-2 text-xs font-bold text-zinc-900 focus:ring-2 focus:ring-emerald-500" />
                                                             </div>
                                                             <div className="w-24">
-                                                                <label className="text-[9px] font-black text-zinc-400 uppercase tracking-widest block mb-1" title="What this provider expects — a full URL, or a bare username derived from it">Link</label>
+                                                                <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide block mb-1" title="What this provider expects — a full URL, or a bare username derived from it">Link</label>
                                                                 <select value={upstream.link_type ?? 'url'} onChange={e => updateUpstream(index, 'link_type', e.target.value)} className="w-full bg-zinc-50 border-none rounded-lg px-2 py-2 text-xs font-bold text-zinc-900 focus:ring-2 focus:ring-emerald-500">
                                                                     <option value="url">Full URL</option>
                                                                     <option value="username">Username</option>
@@ -649,7 +649,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                                             </button>
                                                         </div>
                                                         {upstream.external_rate !== null && upstream.external_rate !== undefined && (
-                                                            <div className="mt-2 pl-2 text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+                                                            <div className="mt-2 pl-2 text-xs font-bold text-zinc-400 uppercase tracking-wide">
                                                                 Provider cost: <span className="text-zinc-700">${Number(upstream.external_rate).toFixed(4)}</span> / 1k
                                                             </div>
                                                         )}
@@ -668,7 +668,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                                     <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${form[field] ? 'border-emerald-500 bg-emerald-500' : 'border-zinc-300'}`}>
                                                         {form[field] && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                                                     </div>
-                                                    <span className={`text-xs font-bold uppercase tracking-widest ${form[field] ? 'text-emerald-700' : 'text-zinc-500'}`}>
+                                                    <span className={`text-xs font-bold uppercase tracking-wide ${form[field] ? 'text-emerald-700' : 'text-zinc-500'}`}>
                                                         {field.replace(/^is_/, '')}
                                                     </span>
                                                 </label>
@@ -676,7 +676,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                         </div>
                                         {form.is_refill && (
                                             <div className="mt-4">
-                                                <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-1.5">Refill Guarantee (days)</label>
+                                                <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide block mb-1.5">Refill Guarantee (days)</label>
                                                 <input
                                                     type="number"
                                                     min="0"
@@ -691,7 +691,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                 </div>
                                 
                                 <div className="p-6 border-t border-zinc-100 bg-white">
-                                    <button onClick={submitForm} className="w-full py-4 bg-zinc-900 hover:bg-emerald-500 text-white font-black uppercase tracking-widest rounded-2xl transition-all shadow-xl hover:shadow-emerald-500/20 active:scale-95">
+                                    <button onClick={submitForm} className="w-full py-4 bg-zinc-900 hover:bg-emerald-500 text-white font-semibold uppercase tracking-wide rounded-2xl transition-all shadow-xl hover:shadow-emerald-500/20 active:scale-95">
                                         {editingId ? 'Update Node Configuration' : 'Deploy Node Configuration'}
                                     </button>
                                 </div>
@@ -737,10 +737,10 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                             initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }}
                             className="fixed inset-0 z-50 flex items-center justify-center p-6"
                         >
-                            <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+                            <div className="bg-white rounded-2xl shadow-lg w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
                                 <div className="p-6 border-b border-zinc-100 flex justify-between items-start">
                                     <div>
-                                        <h3 className="text-xl font-black text-zinc-900">Export Service List</h3>
+                                        <h3 className="text-xl font-semibold text-zinc-900">Export Service List</h3>
                                         <p className="text-xs font-medium text-zinc-500 mt-1">
                                             Clean, WhatsApp-ready text — service name, price per 1000, and minimum order.
                                         </p>
@@ -752,7 +752,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
 
                                 <div className="p-6 border-b border-zinc-100 grid grid-cols-2 gap-4">
                                     <div>
-                                        <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-1.5">Category (optional)</label>
+                                        <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide block mb-1.5">Category (optional)</label>
                                         <select
                                             value={exportCategory}
                                             onChange={e => { setExportCategory(e.target.value); fetchExportList(e.target.value, exportPlatform); }}
@@ -765,7 +765,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-1.5">Platform</label>
+                                        <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide block mb-1.5">Platform</label>
                                         <select
                                             value={exportPlatform}
                                             onChange={e => { setExportPlatform(e.target.value); fetchExportList(exportCategory, e.target.value); }}
@@ -783,7 +783,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
 
                                 <div className="flex-1 overflow-y-auto p-6">
                                     {exportPlatform !== 'plain' && exportAiUsed !== null && (
-                                        <p className={`mb-2 text-[10px] font-black uppercase tracking-widest ${exportAiUsed ? 'text-emerald-600' : 'text-amber-600'}`}>
+                                        <p className={`mb-2 text-xs font-semibold uppercase tracking-wide ${exportAiUsed ? 'text-emerald-600' : 'text-amber-600'}`}>
                                             {exportAiUsed ? '✨ AI-enhanced — double check before sending' : 'AI unavailable — showing plain list'}
                                         </p>
                                     )}
@@ -798,7 +798,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                     <button
                                         onClick={copyExportList}
                                         disabled={exportLoading || !exportText}
-                                        className="w-full flex items-center justify-center gap-2 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm uppercase tracking-widest rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                        className="w-full flex items-center justify-center gap-2 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm uppercase tracking-wide rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                                     >
                                         <Copy size={16} /> Copy to Clipboard
                                     </button>
@@ -822,10 +822,10 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                             initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }}
                             className="fixed inset-0 z-50 flex items-center justify-center p-6"
                         >
-                            <div className="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+                            <div className="bg-white rounded-2xl shadow-lg w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
                                 <div className="p-6 border-b border-zinc-100 flex justify-between items-start">
                                     <div>
-                                        <h3 className="text-xl font-black text-zinc-900">Merge Categories</h3>
+                                        <h3 className="text-xl font-semibold text-zinc-900">Merge Categories</h3>
                                         <p className="text-xs font-medium text-zinc-500 mt-1">
                                             Select 2 or more categories that represent the same platform, then choose the name they should all become.
                                         </p>
@@ -847,14 +847,14 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                                 />
                                                 <span className="text-sm font-bold text-zinc-900 truncate">{cat}</span>
                                             </div>
-                                            <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest shrink-0">{categoryCounts[cat] ?? 0} services</span>
+                                            <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wide shrink-0">{categoryCounts[cat] ?? 0} services</span>
                                         </label>
                                     ))}
                                 </div>
 
                                 <div className="p-6 bg-zinc-50 border-t border-zinc-100 space-y-3">
                                     <div>
-                                        <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest block mb-1.5">Merge into category name</label>
+                                        <label className="text-xs font-semibold text-zinc-500 uppercase tracking-wide block mb-1.5">Merge into category name</label>
                                         <input
                                             type="text"
                                             value={mergeTarget}
@@ -866,7 +866,7 @@ export default function ServicesIndex({ services, categories, categoryCounts, pr
                                     <button
                                         onClick={mergeCategories}
                                         disabled={merging || selectedCategories.length < 2 || !mergeTarget.trim()}
-                                        className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm uppercase tracking-widest rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                        className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm uppercase tracking-wide rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                                     >
                                         {merging ? 'Merging…' : selectedCategories.length >= 2 ? `Merge ${selectedCategories.length} Categories` : 'Select at least 2 categories'}
                                     </button>

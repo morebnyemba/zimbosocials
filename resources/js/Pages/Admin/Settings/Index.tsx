@@ -161,43 +161,43 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
     };
 
     const tabs = [
-        { id: 'general', label: 'Platform Settings', icon: FaCog },
-        { id: 'mail', label: 'SMTP Infrastructure', icon: FaEnvelope },
-        { id: 'whatsapp', label: 'WhatsApp Terminal', icon: FaWhatsapp },
-        { id: 'referral', label: 'Referral Program', icon: FaUsers },
-        { id: 'monetizer', label: 'Creator Monetizer', icon: FaDollarSign },
+        { id: 'general', label: 'General', icon: FaCog },
+        { id: 'mail', label: 'Email', icon: FaEnvelope },
+        { id: 'whatsapp', label: 'WhatsApp', icon: FaWhatsapp },
+        { id: 'referral', label: 'Referrals', icon: FaUsers },
+        { id: 'monetizer', label: 'Monetizer', icon: FaDollarSign },
         { id: 'currency', label: 'Currencies', icon: FaCoins },
-        { id: 'tawk', label: 'Live Chat (Tawk.to)', icon: FaCommentDots },
-        { id: 'providers', label: 'API Supply Chain', icon: FaServer },
+        { id: 'tawk', label: 'Live chat', icon: FaCommentDots },
+        { id: 'providers', label: 'Suppliers', icon: FaServer },
     ];
 
     return (
         <AdminLayout>
             <Head title="System Configuration" />
 
-            <div className="p-8 max-w-6xl mx-auto space-y-10">
+            <div className="max-w-6xl mx-auto space-y-10">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-4xl font-black text-zinc-900 tracking-tight">System Control Panel</h1>
-                        <p className="text-zinc-500 font-bold uppercase tracking-widest text-[10px] mt-2">Manage infrastructure & external integrations</p>
+                        <h1 className="text-2xl font-semibold text-zinc-900 tracking-tight">Settings</h1>
+                        <p className="mt-1 text-sm text-zinc-500">Email, WhatsApp, referral and monetizer programmes, and integrations.</p>
                     </div>
                     {activeTab !== 'providers' && (
                         <button 
                             onClick={submit}
                             disabled={saving}
-                            className="flex items-center gap-3 px-10 py-4 rounded-2xl bg-zinc-900 text-white text-sm font-black uppercase tracking-widest shadow-2xl hover:bg-zinc-800 transition-all active:scale-95 disabled:opacity-50"
+                            className="flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
                         >
-                            <FaSave className="text-brand-green" /> Deploy Changes
+                            <FaSave /> {saving ? "Saving…" : "Save settings"}
                         </button>
                     )}
                 </div>
 
-                <div className="flex gap-4 p-2 bg-zinc-100 rounded-[2rem] border border-zinc-200 shadow-inner">
+                <div className="flex gap-4 p-2 bg-zinc-100 rounded-2xl border border-zinc-200 shadow-inner">
                     {tabs.map((tab) => (
                         <button
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id)}
-                            className={`flex-1 flex items-center justify-center gap-3 py-4 rounded-[1.5rem] text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === tab.id ? 'bg-white text-zinc-900 shadow-xl shadow-zinc-200/50' : 'text-zinc-500 hover:text-zinc-900'}`}
+                            className={`flex-1 flex items-center justify-center gap-3 py-4 rounded-xl text-xs font-semibold uppercase tracking-wide transition-all ${activeTab === tab.id ? 'bg-white text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'}`}
                         >
                             <tab.icon className={activeTab === tab.id ? 'text-brand-green' : 'opacity-30'} /> {tab.label}
                         </button>
@@ -210,9 +210,9 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
-                        className="bg-white rounded-[3rem] border border-zinc-200 shadow-2xl shadow-zinc-200/40 overflow-hidden"
+                        className="bg-white rounded-2xl border border-zinc-200 overflow-hidden"
                     >
-                        <div className="p-12">
+                        <div className="p-6">
                             {activeTab === 'general' && (
                                 <div className="space-y-8 max-w-2xl">
                                     <div className="grid grid-cols-1 gap-8">
@@ -220,7 +220,7 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
                                         <SettingInput label="Logo URL" value={data.settings.find(s => s.key === 'logo_url')?.value} onChange={(v: string) => updateSetting('logo_url', v)} placeholder="https://..." />
                                     </div>
 
-                                    <label className={`flex items-start gap-4 p-6 rounded-[1.5rem] border-2 cursor-pointer transition-all ${data.settings.find(s => s.key === 'admin_2fa_enabled')?.value === '1' ? 'border-emerald-300 bg-emerald-50' : 'border-zinc-100 bg-zinc-50'}`}>
+                                    <label className={`flex items-start gap-4 p-6 rounded-xl border-2 cursor-pointer transition-all ${data.settings.find(s => s.key === 'admin_2fa_enabled')?.value === '1' ? 'border-emerald-300 bg-emerald-50' : 'border-zinc-100 bg-zinc-50'}`}>
                                         <input
                                             type="checkbox"
                                             checked={data.settings.find(s => s.key === 'admin_2fa_enabled')?.value === '1'}
@@ -228,7 +228,7 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
                                             className="mt-1 rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500"
                                         />
                                         <div>
-                                            <p className="text-sm font-black text-zinc-900 flex items-center gap-2">
+                                            <p className="text-sm font-semibold text-zinc-900 flex items-center gap-2">
                                                 <FaShieldAlt className="text-emerald-600" /> Admin 2FA (emailed login code)
                                             </p>
                                             <p className="text-xs font-medium text-zinc-500 mt-1 leading-relaxed">
@@ -255,10 +255,10 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
                                     </div>
 
                                     {/* Test SMTP with the values in the form, before saving */}
-                                    <div className="p-8 rounded-[2rem] bg-zinc-50 border border-zinc-100 space-y-4">
+                                    <div className="p-8 rounded-2xl bg-zinc-50 border border-zinc-100 space-y-4">
                                         <div className="flex flex-wrap items-center justify-between gap-4">
                                             <div>
-                                                <h3 className="text-sm font-black text-zinc-900 uppercase tracking-widest">Verify Connection</h3>
+                                                <h3 className="text-sm font-semibold text-zinc-900 uppercase tracking-wide">Verify Connection</h3>
                                                 <p className="text-xs font-medium text-zinc-500 mt-1 max-w-md">
                                                     Sends a test email to your own address using the values above (as typed — no need to save first).
                                                     Confirm this works before enabling admin 2FA.
@@ -268,7 +268,7 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
                                                 type="button"
                                                 onClick={sendTestMail}
                                                 disabled={mailTest.status === 'sending'}
-                                                className="flex items-center gap-2 px-8 py-4 rounded-2xl bg-emerald-600 text-white text-xs font-black uppercase tracking-widest shadow-xl hover:bg-emerald-700 transition-all active:scale-95 disabled:opacity-50"
+                                                className="flex items-center gap-2 px-8 py-4 rounded-2xl bg-emerald-600 text-white text-xs font-semibold uppercase tracking-wide shadow-xl hover:bg-emerald-700 transition-all active:scale-95 disabled:opacity-50"
                                             >
                                                 <FaEnvelope /> {mailTest.status === 'sending' ? 'Sending…' : 'Send Test Email'}
                                             </button>
@@ -285,8 +285,8 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
 
                             {activeTab === 'whatsapp' && (
                                 <div className="space-y-10">
-                                    <div className="p-8 rounded-[2rem] bg-emerald-50 border border-emerald-100 mb-8">
-                                        <h3 className="text-emerald-800 font-black text-sm uppercase tracking-widest flex items-center gap-2 mb-2">
+                                    <div className="p-8 rounded-2xl bg-emerald-50 border border-emerald-100 mb-8">
+                                        <h3 className="text-emerald-800 font-semibold text-sm uppercase tracking-wide flex items-center gap-2 mb-2">
                                             <FaShieldAlt /> API Node Security
                                         </h3>
                                         <p className="text-emerald-600/70 text-xs font-medium leading-relaxed">
@@ -300,8 +300,8 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
                                         <SettingInput label="WABA ID" value={data.settings.find(s => s.key === 'waba_id')?.value} onChange={(v: string) => updateSetting('waba_id', v)} placeholder="105..." />
                                     </div>
 
-                                    <div className="p-8 rounded-[2rem] bg-emerald-50 border border-emerald-100 mb-8">
-                                        <h3 className="text-emerald-800 font-black text-sm uppercase tracking-widest flex items-center gap-2 mb-2">
+                                    <div className="p-8 rounded-2xl bg-emerald-50 border border-emerald-100 mb-8">
+                                        <h3 className="text-emerald-800 font-semibold text-sm uppercase tracking-wide flex items-center gap-2 mb-2">
                                             <FaShieldAlt /> Conversational Assistant (Inbound)
                                         </h3>
                                         <p className="text-emerald-600/70 text-xs font-medium leading-relaxed">
@@ -324,8 +324,8 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
 
                             {activeTab === 'tawk' && (
                                 <div className="space-y-10 max-w-3xl">
-                                    <div className="p-8 rounded-[2rem] bg-indigo-50 border border-indigo-100 mb-8">
-                                        <h3 className="text-indigo-800 font-black text-sm uppercase tracking-widest flex items-center gap-2 mb-2">
+                                    <div className="p-8 rounded-2xl bg-indigo-50 border border-indigo-100 mb-8">
+                                        <h3 className="text-indigo-800 font-semibold text-sm uppercase tracking-wide flex items-center gap-2 mb-2">
                                             <FaCommentDots /> Tawk.to Live Chat
                                         </h3>
                                         <p className="text-indigo-600/80 text-xs font-medium leading-relaxed">
@@ -351,8 +351,8 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
 
                             {activeTab === 'referral' && (
                                 <div className="space-y-10 max-w-3xl">
-                                    <div className="p-8 rounded-[2rem] bg-blue-50 border border-blue-100 mb-8">
-                                        <h3 className="text-blue-800 font-black text-sm uppercase tracking-widest flex items-center gap-2 mb-2">
+                                    <div className="p-8 rounded-2xl bg-blue-50 border border-blue-100 mb-8">
+                                        <h3 className="text-blue-800 font-semibold text-sm uppercase tracking-wide flex items-center gap-2 mb-2">
                                             <FaUsers /> Referral Engine
                                         </h3>
                                         <p className="text-blue-600/80 text-xs font-medium leading-relaxed">
@@ -387,8 +387,8 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
 
                             {activeTab === 'monetizer' && (
                                 <div className="space-y-10 max-w-3xl">
-                                    <div className="p-8 rounded-[2rem] bg-emerald-50 border border-emerald-100 mb-8">
-                                        <h3 className="text-emerald-800 font-black text-sm uppercase tracking-widest flex items-center gap-2 mb-2">
+                                    <div className="p-8 rounded-2xl bg-emerald-50 border border-emerald-100 mb-8">
+                                        <h3 className="text-emerald-800 font-semibold text-sm uppercase tracking-wide flex items-center gap-2 mb-2">
                                             <FaDollarSign /> Creator Monetizer
                                         </h3>
                                         <p className="text-emerald-600/80 text-xs font-medium leading-relaxed">
@@ -416,8 +416,8 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
 
                             {activeTab === 'currency' && (
                                 <div className="space-y-8 max-w-3xl">
-                                    <div className="p-8 rounded-[2rem] bg-amber-50 border border-amber-100 mb-8">
-                                        <h3 className="text-amber-800 font-black text-sm uppercase tracking-widest flex items-center gap-2 mb-2">
+                                    <div className="p-8 rounded-2xl bg-amber-50 border border-amber-100 mb-8">
+                                        <h3 className="text-amber-800 font-semibold text-sm uppercase tracking-wide flex items-center gap-2 mb-2">
                                             <FaCoins /> Display Currencies
                                         </h3>
                                         <p className="text-amber-700/80 text-xs font-medium leading-relaxed">
@@ -432,9 +432,9 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
                                             <p className="text-zinc-400 font-bold text-sm text-center py-8">No display currencies configured — users can only choose USD.</p>
                                         )}
                                         {currencies.map((c, i) => (
-                                            <div key={i} className="grid grid-cols-[1fr_1fr_1fr_auto] gap-4 items-end p-6 rounded-[1.5rem] bg-zinc-50 border border-zinc-100">
+                                            <div key={i} className="grid grid-cols-[1fr_1fr_1fr_auto] gap-4 items-end p-6 rounded-xl bg-zinc-50 border border-zinc-100">
                                                 <div className="space-y-2">
-                                                    <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-1 block">Code</label>
+                                                    <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide ml-1 block">Code</label>
                                                     <input
                                                         type="text"
                                                         value={c.code}
@@ -445,7 +445,7 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
                                                     />
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-1 block">Symbol</label>
+                                                    <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide ml-1 block">Symbol</label>
                                                     <input
                                                         type="text"
                                                         value={c.symbol}
@@ -455,7 +455,7 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
                                                     />
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-1 block">Rate (per $1)</label>
+                                                    <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide ml-1 block">Rate (per $1)</label>
                                                     <input
                                                         type="number"
                                                         step="0.0001"
@@ -479,7 +479,7 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
                                     <button
                                         type="button"
                                         onClick={addCurrency}
-                                        className="flex items-center gap-2 px-6 py-3 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-black uppercase tracking-widest hover:bg-zinc-200 transition-all"
+                                        className="flex items-center gap-2 px-6 py-3 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-semibold uppercase tracking-wide hover:bg-zinc-200 transition-all"
                                     >
                                         <FaPlus /> Add Currency
                                     </button>
@@ -489,29 +489,29 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
                             {activeTab === 'providers' && (
                                 <div className="space-y-8">
                                     <div className="flex items-center justify-between mb-8">
-                                        <h3 className="text-lg font-black text-zinc-900 tracking-tight">Upstream API Providers</h3>
-                                        <Link href={route('admin.upstream-providers.index')} className="flex items-center gap-2 px-6 py-3 rounded-xl bg-zinc-100 text-zinc-700 text-[10px] font-black uppercase tracking-widest hover:bg-zinc-200 transition-all">
+                                        <h3 className="text-lg font-semibold text-zinc-900 tracking-tight">Upstream API Providers</h3>
+                                        <Link href={route('admin.upstream-providers.index')} className="flex items-center gap-2 px-6 py-3 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-semibold uppercase tracking-wide hover:bg-zinc-200 transition-all">
                                             Manage Providers <FaGlobe className="text-brand-green" />
                                         </Link>
                                     </div>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         {providers.length > 0 ? providers.map((p: any) => (
-                                            <div key={p.id} className="p-8 rounded-[2rem] border border-zinc-100 bg-zinc-50 flex items-center justify-between group hover:bg-white hover:border-brand-green/20 transition-all">
+                                            <div key={p.id} className="p-8 rounded-2xl border border-zinc-100 bg-zinc-50 flex items-center justify-between group hover:bg-white hover:border-brand-green/20 transition-all">
                                                 <div className="flex items-center gap-5">
                                                     <div className={`h-12 w-12 rounded-xl flex items-center justify-center text-xl shadow-sm ${p.is_active ? 'bg-emerald-100 text-emerald-600' : 'bg-zinc-200 text-zinc-400'}`}>
                                                         <FaServer />
                                                     </div>
                                                     <div>
-                                                        <p className="font-black text-zinc-900">{p.name}</p>
-                                                        <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest truncate max-w-[150px]">{p.url}</p>
+                                                        <p className="font-semibold text-zinc-900">{p.name}</p>
+                                                        <p className="text-xs font-semibold text-zinc-400 uppercase tracking-wide truncate max-w-[150px]">{p.url}</p>
                                                     </div>
                                                 </div>
-                                                <div className={`px-4 py-1.5 rounded-full text-[8px] font-black uppercase tracking-widest border ${p.is_active ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-red-50 text-red-600 border-red-100'}`}>
+                                                <div className={`px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wide border ${p.is_active ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-red-50 text-red-600 border-red-100'}`}>
                                                     {p.is_active ? 'Active' : 'Offline'}
                                                 </div>
                                             </div>
                                         )) : (
-                                            <div className="col-span-2 p-12 text-center bg-zinc-50 rounded-[2rem] border-2 border-dashed border-zinc-200">
+                                            <div className="col-span-2 p-6 text-center bg-zinc-50 rounded-2xl border-2 border-dashed border-zinc-200">
                                                 <p className="text-zinc-400 font-bold text-sm">No upstream providers have been configured yet.</p>
                                             </div>
                                         )}
@@ -529,7 +529,7 @@ export default function SettingsIndex({ settings, providers, referralDefaults, m
 function SettingInput({ label, value, onChange, placeholder, type = 'text' }: any) {
     return (
         <div className="space-y-2">
-            <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-4 block">{label}</label>
+            <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide ml-4 block">{label}</label>
             <input 
                 type={type}
                 value={value || ''}

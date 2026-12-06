@@ -45,7 +45,7 @@ export default function KnowledgeBase({ entries }: Props) {
     return (
         <AdminLayout>
             <Head title="WhatsApp Knowledge Base" />
-            <div className="p-6 md:p-8 max-w-5xl mx-auto space-y-6">
+            <div className="max-w-5xl mx-auto space-y-6">
                 <Link href={route('admin.whatsapp.conversations')} className="inline-flex items-center gap-2 text-sm font-bold text-zinc-500 hover:text-zinc-900">
                     <FaArrowLeft /> Back to conversations
                 </Link>
@@ -53,7 +53,7 @@ export default function KnowledgeBase({ entries }: Props) {
                 <div className="flex items-center gap-3">
                     <div className="h-12 w-12 rounded-2xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center text-2xl"><FaBook /></div>
                     <div>
-                        <h1 className="text-2xl font-black text-zinc-900 tracking-tight">Knowledge Base</h1>
+                        <h1 className="text-2xl font-semibold text-zinc-900 tracking-tight">Knowledge Base</h1>
                         <p className="text-sm text-zinc-500 font-medium">Answers the bot gives before falling back to AI</p>
                     </div>
                     {editing === null && (
@@ -67,7 +67,7 @@ export default function KnowledgeBase({ entries }: Props) {
                 {editing !== null && (
                     <form onSubmit={save} className="bg-white rounded-2xl border-2 border-emerald-200 p-6 space-y-4">
                         <div className="flex items-center justify-between">
-                            <h2 className="font-black text-zinc-900">{editing > 0 ? 'Edit entry' : 'New entry'}</h2>
+                            <h2 className="font-semibold text-zinc-900">{editing > 0 ? 'Edit entry' : 'New entry'}</h2>
                             <button type="button" onClick={cancel} className="text-zinc-400 hover:text-zinc-900"><FaTimes /></button>
                         </div>
                         <div className="grid md:grid-cols-2 gap-4">
@@ -93,10 +93,10 @@ export default function KnowledgeBase({ entries }: Props) {
                         <div key={e.id} className="bg-white rounded-2xl border border-zinc-200 p-5 flex gap-4">
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 mb-1">
-                                    <h3 className="font-black text-zinc-900">{e.title}</h3>
-                                    {!e.status && <span className="px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-400 text-[10px] font-black uppercase">Inactive</span>}
-                                    {e.category && <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-600 text-[10px] font-black uppercase">{e.category}</span>}
-                                    <span className="ml-auto text-[10px] font-black text-zinc-300 uppercase">{e.hits} hits</span>
+                                    <h3 className="font-semibold text-zinc-900">{e.title}</h3>
+                                    {!e.status && <span className="px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-400 text-xs font-semibold uppercase">Inactive</span>}
+                                    {e.category && <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-600 text-xs font-semibold uppercase">{e.category}</span>}
+                                    <span className="ml-auto text-xs font-semibold text-zinc-300 uppercase">{e.hits} hits</span>
                                 </div>
                                 <p className="text-sm text-zinc-600 line-clamp-2">{e.answer}</p>
                                 {e.keywords && <p className="text-[11px] text-zinc-400 mt-1 font-mono">{e.keywords}</p>}

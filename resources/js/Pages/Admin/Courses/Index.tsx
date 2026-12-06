@@ -20,7 +20,7 @@ export default function AdminCoursesIndex({ courses }: { courses: Row[] }) {
     return (
         <AdminLayout>
             <Head title="Courses" />
-            <div className="mx-auto max-w-6xl space-y-8 p-6 md:p-8">
+            <div className="mx-auto max-w-6xl space-y-8">
                 <div className="flex items-center gap-3">
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-700">
                         <GraduationCap size={22} />

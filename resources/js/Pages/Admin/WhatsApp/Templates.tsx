@@ -182,7 +182,7 @@ export default function WhatsAppTemplates({ remoteTemplates, localTemplates, err
         <AdminLayout header={<h2 className="text-xl font-bold text-gray-900">WhatsApp Templates</h2>}>
             <Head title="WhatsApp Templates" />
 
-            <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+            <div className="space-y-6">
                 <div className="sm:flex sm:items-center sm:justify-between bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
                     <div>
                         <h1 className="text-2xl font-bold text-gray-900 tracking-tight">WhatsApp Templates</h1>
@@ -231,7 +231,7 @@ export default function WhatsAppTemplates({ remoteTemplates, localTemplates, err
                                         <tr key={t.id} className={`hover:bg-gray-50 transition-colors ${!t.is_active ? 'opacity-50' : ''}`}>
                                             <td className="py-3 px-5 font-medium text-gray-900 whitespace-nowrap">
                                                 {t.name}
-                                                {!t.is_active && <span className="ml-2 text-[10px] uppercase text-gray-400">inactive</span>}
+                                                {!t.is_active && <span className="ml-2 text-xs uppercase text-gray-400">inactive</span>}
                                             </td>
                                             <td className="py-3 px-5 whitespace-nowrap">{statusChip(remote?.status)}</td>
                                             <td className="py-3 px-5 text-gray-500 whitespace-nowrap">{t.category}</td>

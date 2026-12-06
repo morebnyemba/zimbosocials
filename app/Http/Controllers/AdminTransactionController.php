@@ -28,8 +28,15 @@ class AdminTransactionController extends Controller
         $query = Transaction::with('user:id,name,email');
 
         if ($search = $request->query('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('id', $search)
+            $search = trim((string) $search);
+            // The code customers see and quote is computed, not stored:
+            // ZSD-{Ymd}-{His}-{user_id}-{id}. Resolve it to the row it names.
+            $code = Transaction::parseReferenceCode($search);
+            $query->where(function ($q) use ($search, $code) {
+                if ($code !== null) {
+                    $q->where(fn ($cq) => $cq->where('id', $code['id'])->where('user_id', $code['user_id']));
+                }
+                $q->orWhere('id', $search)
                     ->orWhere('reference', 'like', "%{$search}%")
                     ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
             });
@@ -53,8 +60,19 @@ class AdminTransactionController extends Controller
             return Transaction::where('type', 'withdrawal')->where('status', 'pending')->count();
         });
 
+        // Work queue: what is waiting on a human, oldest first so nobody is
+        // left behind. Deposits with proof come first: they can be decided now.
+        $reviewQueue = Transaction::with('user:id,name,email,balance')
+            ->where('status', 'pending')
+            ->whereIn('type', ['deposit', 'withdrawal'])
+            ->orderByRaw("CASE WHEN type = 'deposit' AND proof_url IS NOT NULL THEN 0 WHEN type = 'withdrawal' THEN 1 ELSE 2 END")
+            ->oldest()
+            ->limit(50)
+            ->get();
+
         return Inertia::render('Admin/Transactions/Index', [
             'transactions' => $transactions,
+            'review_queue' => $reviewQueue,
             'filters' => $request->only(['search', 'type', 'status']),
             'pending_deposits' => $pendingDeposits,
             'pending_withdrawals' => $pendingWithdrawals,
@@ -108,8 +126,13 @@ class AdminTransactionController extends Controller
         return back()->with('success', "Deposit of \${$amount} approved for {$user->name}.");
     }
 
-    public function rejectDeposit(Transaction $transaction): RedirectResponse
+    public function rejectDeposit(Request $request, Transaction $transaction): RedirectResponse
     {
+        $data = $request->validate([
+            'reason' => ['nullable', 'string', 'max:300'],
+        ]);
+        $reason = isset($data['reason']) ? trim($data['reason']) : '';
+
         if ($transaction->type !== 'deposit' || $transaction->status !== 'pending') {
             return back()->with('error', 'Cannot reject this transaction.');
         }
@@ -118,7 +141,11 @@ class AdminTransactionController extends Controller
         // failure, admin manual reject) lands on the same 'rejected' status
         // and notifies the user — this used to write 'failed' here while
         // every other path wrote 'rejected', a silent data inconsistency.
-        $rejected = $this->depositService->reject($transaction, 'admin_rejection');
+        $rejected = $this->depositService->reject(
+            $transaction,
+            'admin_rejection',
+            customerReason: $reason !== '' ? $reason : null,
+        );
 
         if (! $rejected) {
             return back()->with('error', 'Transaction was already processed.');
@@ -127,7 +154,7 @@ class AdminTransactionController extends Controller
         $transaction->update([
             'processed_by' => Auth::id(),
             'processed_at' => now(),
-            'admin_notes' => 'Rejected by admin',
+            'admin_notes' => $reason !== '' ? "Rejected by admin: {$reason}" : 'Rejected by admin',
         ]);
 
         // Bust admin dashboard caches
@@ -181,7 +208,8 @@ class AdminTransactionController extends Controller
             return back()->with('error', 'Cannot reject this withdrawal.');
         }
 
-        $notes = (string) $request->input('notes', 'Rejected by admin');
+        $data = $request->validate(['notes' => ['nullable', 'string', 'max:300']]);
+        $notes = trim((string) ($data['notes'] ?? '')) ?: 'Rejected by admin';
 
         try {
             DB::transaction(function () use ($transaction, $notes): void {

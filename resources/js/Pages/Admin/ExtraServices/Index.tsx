@@ -76,13 +76,13 @@ export default function ExtraServicesIndex({ bookings, filters, statuses, stats 
     return (
         <AdminLayout>
             <Head title="Account help bookings" />
-            <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto">
+            <div className="space-y-8 max-w-7xl mx-auto">
                 <div className="flex items-center gap-3">
                     <div className="h-12 w-12 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
                         <Wrench size={22} />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-black text-zinc-900 tracking-tight">Account help bookings</h1>
+                        <h1 className="text-2xl font-semibold text-zinc-900 tracking-tight">Account help bookings</h1>
                         <p className="text-sm text-zinc-500 font-medium">One-off paid support — ad setup & training, account fixes, recovery</p>
                     </div>
                 </div>
@@ -90,8 +90,8 @@ export default function ExtraServicesIndex({ bookings, filters, statuses, stats 
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                     {tiles.map(t => (
                         <div key={t.label} className="bg-white rounded-2xl border border-zinc-200 p-4">
-                            <div className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2">{t.label}</div>
-                            <p className={`text-2xl font-black ${t.tone}`}>{t.value}</p>
+                            <div className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-2">{t.label}</div>
+                            <p className={`text-2xl font-semibold ${t.tone}`}>{t.value}</p>
                         </div>
                     ))}
                 </div>
@@ -130,8 +130,8 @@ export default function ExtraServicesIndex({ bookings, filters, statuses, stats 
                                 <div className="flex flex-wrap items-start gap-3">
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <span className="font-black text-zinc-900">#{b.id}</span>
-                                            <span className={`px-2 py-0.5 rounded-md border text-[10px] font-black uppercase ${STATUS_STYLE[b.status] ?? ''}`}>
+                                            <span className="font-semibold text-zinc-900">#{b.id}</span>
+                                            <span className={`px-2 py-0.5 rounded-md border text-xs font-semibold uppercase ${STATUS_STYLE[b.status] ?? ''}`}>
                                                 {label(b.status)}
                                             </span>
                                             <span className="text-xs font-bold text-zinc-500">{label(b.item)}</span>

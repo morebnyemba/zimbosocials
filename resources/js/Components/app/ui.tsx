@@ -95,7 +95,7 @@ export const statusTone: Record<string, Tone> = {
     pending: 'amber', pending_setup: 'amber', open: 'amber', awaiting: 'amber',
     processing: 'blue', in_progress: 'blue', active: 'green', answered: 'blue',
     completed: 'green', approved: 'green', closed: 'gray', resolved: 'green',
-    partial: 'orange', cancelled: 'red', rejected: 'red', failed: 'red', denied: 'red', refunded: 'gray',
+    partial: 'orange', cancelled: 'red', rejected: 'red', failed: 'red', expired: 'gray', denied: 'red', refunded: 'gray',
 };
 
 export function StatusBadge({ status, label }: { status: string; label?: ReactNode }) {

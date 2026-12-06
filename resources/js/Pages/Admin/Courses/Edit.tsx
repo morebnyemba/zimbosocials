@@ -128,7 +128,7 @@ export default function AdminCourseEdit({ course, lessons }: { course: Course; l
     return (
         <AdminLayout>
             <Head title={`Edit: ${course.title}`} />
-            <div className="mx-auto max-w-5xl space-y-8 p-6 md:p-8">
+            <div className="mx-auto max-w-5xl space-y-8">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <Link href={route('admin.courses.index')} className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 hover:underline">
                         <ArrowLeft size={16} /> All courses

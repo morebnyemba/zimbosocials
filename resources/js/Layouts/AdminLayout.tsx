@@ -240,7 +240,7 @@ export default function AdminLayout({
                     </div>
                 )}
 
-                <main className="flex-1 overflow-y-auto px-4 pb-8 md:px-6 lg:px-8">
+                <main className="flex-1 overflow-y-auto px-4 pb-10 pt-6 md:px-6 lg:px-8 lg:pt-8">
                     {children}
                 </main>
             </div>

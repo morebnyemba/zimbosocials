@@ -121,7 +121,7 @@ export default function ContractsIndex({ contracts, filters, status_counts }: Pr
                                     <td className="px-6 py-4">
                                         <div>
                                             <Link href={route('admin.contracts.show', c.id)} className="font-bold text-zinc-900 hover:text-brand-green">{c.title}</Link>
-                                            <p className="text-xs text-zinc-500 uppercase font-bold tracking-widest mt-1">{c.platform}</p>
+                                            <p className="text-xs text-zinc-500 uppercase font-bold tracking-wide mt-1">{c.platform}</p>
                                         </div>
                                     </td>
                                     <td className="px-6 py-4 text-zinc-600">

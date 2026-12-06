@@ -52,7 +52,7 @@ export default function LeaderboardResults({ results, year, month, availableMont
         <AdminLayout header={<h2 className="text-xl font-bold text-gray-900">Leaderboard Results</h2>}>
             <Head title={`Leaderboard Results — ${monthLabel}`} />
 
-            <div className="py-8">
+            <div>
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
 
                     <div className="flex flex-wrap justify-between items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-200">

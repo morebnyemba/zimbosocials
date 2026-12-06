@@ -168,7 +168,7 @@ export default function Conversation({ account, messages, session }: Props) {
     return (
         <AdminLayout>
             <Head title={`Chat · ${account.display_name || account.wa_phone}`} />
-            <div className="p-6 md:p-8 max-w-5xl mx-auto space-y-6">
+            <div className="max-w-5xl mx-auto space-y-6">
                 <Link href={route('admin.whatsapp.conversations')} className="inline-flex items-center gap-2 text-sm font-bold text-zinc-500 hover:text-zinc-900">
                     <FaArrowLeft /> Back to conversations
                 </Link>
@@ -179,15 +179,15 @@ export default function Conversation({ account, messages, session }: Props) {
                         <FaWhatsapp />
                     </div>
                     <div className="min-w-0">
-                        <h1 className="text-xl font-black text-zinc-900">{account.display_name || 'Unknown'}</h1>
+                        <h1 className="text-xl font-semibold text-zinc-900">{account.display_name || 'Unknown'}</h1>
                         <p className="text-xs text-zinc-400 font-mono">+{account.wa_phone}</p>
                     </div>
                     <div className="flex flex-wrap gap-2 items-center">
                         {account.user
-                            ? <span className="px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase">{account.user.name}</span>
-                            : <span className="px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-500 text-[10px] font-black uppercase">Guest</span>}
-                        {account.in_handoff && <span className="px-2.5 py-1 rounded-md bg-amber-100 text-amber-700 text-[10px] font-black uppercase">In handoff</span>}
-                        {session?.flow && <span className="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-700 text-[10px] font-black uppercase">Flow: {session.flow}</span>}
+                            ? <span className="px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-700 text-xs font-semibold uppercase">{account.user.name}</span>
+                            : <span className="px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-500 text-xs font-semibold uppercase">Guest</span>}
+                        {account.in_handoff && <span className="px-2.5 py-1 rounded-md bg-amber-100 text-amber-700 text-xs font-semibold uppercase">In handoff</span>}
+                        {session?.flow && <span className="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-700 text-xs font-semibold uppercase">Flow: {session.flow}</span>}
                     </div>
                     <div className="ml-auto flex gap-2">
                         <button onClick={toggleHandoff} className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition ${account.in_handoff ? 'bg-emerald-500 text-white hover:bg-emerald-600' : 'bg-amber-500 text-white hover:bg-amber-600'}`}>
@@ -233,7 +233,7 @@ export default function Conversation({ account, messages, session }: Props) {
                                 {(m.body || !m.media_url) && (
                                     <p className="whitespace-pre-wrap text-sm leading-relaxed">{m.body || <em className="opacity-60">[{m.msg_type}]</em>}</p>
                                 )}
-                                <div className={`mt-1 flex items-center gap-2 text-[10px] ${m.direction === 'out' ? 'text-emerald-100' : 'text-zinc-400'}`}>
+                                <div className={`mt-1 flex items-center gap-2 text-xs ${m.direction === 'out' ? 'text-emerald-100' : 'text-zinc-400'}`}>
                                     <span>{time(m.created_at)}</span>
                                     {m.handled_by && <span className="uppercase font-bold">· {m.handled_by}</span>}
                                     {m.ai_used && <FaRobot title="AI" />}

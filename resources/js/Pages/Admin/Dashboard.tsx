@@ -428,7 +428,7 @@ export default function AdminDashboard({ stats, recent_orders, pending_proofs, d
                                             <p className="text-sm font-medium text-zinc-900 truncate group-hover:text-brand-green transition-colors">{u.name}</p>
                                             <p className="text-xs text-zinc-500 truncate">{u.email}</p>
                                         </div>
-                                        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded bg-zinc-100 text-zinc-600">{u.role}</span>
+                                        <span className="text-xs uppercase font-bold tracking-wider px-2 py-1 rounded bg-zinc-100 text-zinc-600">{u.role}</span>
                                     </Link>
                                 ))}
                             </div>
@@ -450,7 +450,7 @@ export default function AdminDashboard({ stats, recent_orders, pending_proofs, d
                                         <div className="overflow-hidden pr-3">
                                             <p className="text-sm font-semibold text-zinc-900 truncate">{p.marketer?.name}</p>
                                             <p className="text-xs text-zinc-500 truncate">{p.contract_application?.contract?.title}</p>
-                                            <p className="text-[10px] font-bold uppercase tracking-wider text-brand-orange mt-1">{p.contract_application?.contract?.platform}</p>
+                                            <p className="text-xs font-bold uppercase tracking-wider text-brand-orange mt-1">{p.contract_application?.contract?.platform}</p>
                                         </div>
                                         <a href={p.proof_url} target="_blank" rel="noopener" className="shrink-0 text-xs font-semibold text-brand-green hover:text-brand-green/80 px-3 py-1.5 rounded-lg border border-brand-green/20 bg-brand-green/5 hover:bg-brand-green/10 transition-colors">
                                             {t('review')}
