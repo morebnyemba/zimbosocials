@@ -67,6 +67,9 @@ Route::post('/locale', function (Request $req) {
 
 Route::get('/', [MarketingController::class, 'home'])->name('marketing.home');
 Route::get('/contact', [MarketingController::class, 'contact'])->name('marketing.contact');
+// Not in the public-cache group below: the page carries the visitor's auth
+// state in Inertia's shared props, which must never sit in a shared cache.
+Route::get('/advertising', [MarketingController::class, 'advertising'])->name('marketing.advertising');
 
 // Static marketing pages — 5-minute public cache
 Route::middleware('cache.headers:public;max_age=300;etag')->group(function () {

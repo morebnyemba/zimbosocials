@@ -1,6 +1,7 @@
 import { Link, usePage, router } from '@inertiajs/react';
 import { PropsWithChildren, ReactNode, useState, useEffect, useRef } from 'react';
 import { useTranslation } from '@/lib/i18n';
+import WhatsAppFloatingButton from '@/Components/WhatsAppFloatingButton';
 import { useCurrency } from '@/lib/currency';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaGraduationCap, 
@@ -433,6 +434,7 @@ export default function AuthenticatedLayout({ header, children }: PropsWithChild
                 )}
                 <div className="max-w-7xl mx-auto px-6 lg:px-12">
                     {children}
+                    <WhatsAppFloatingButton />
                 </div>
             </main>
 

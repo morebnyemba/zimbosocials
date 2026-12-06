@@ -1,8 +1,18 @@
 import { FaWhatsapp, FaComments, FaExclamationTriangle } from 'react-icons/fa';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
+import { usePage } from '@inertiajs/react';
+import { useTranslation } from '@/lib/i18n';
 
-export default function WhatsAppFloatingButton() {
+/**
+ * mode="sales": guests on marketing pages. One tap opens WhatsApp with a sales
+ * prefill, because WhatsApp is the main way people book adverts.
+ * mode="support": signed-in users. Steers them to live chat first, keeping the
+ * WhatsApp line for emergencies.
+ */
+export default function WhatsAppFloatingButton({ mode = 'support' }: { mode?: 'sales' | 'support' }) {
+    const { t } = useTranslation();
+    const phoneNumber = ((usePage().props as any).contact?.whatsapp as string | undefined) ?? '';
     const [isHovered, setIsHovered] = useState(false);
     const [isVisible, setIsVisible] = useState(false);
     const [showModal, setShowModal] = useState(false);
@@ -13,10 +23,11 @@ export default function WhatsAppFloatingButton() {
         return () => clearTimeout(timer);
     }, []);
 
-    if (!isVisible) return null;
+    if (!isVisible || !phoneNumber) return null;
 
-    const phoneNumber = '263710954504';
-    const message = encodeURIComponent('Hi Admin, I have an emergency issue on Zimbo Socials that needs attention: ');
+    const message = encodeURIComponent(
+        mode === 'sales' ? t('wa_prefill_advertise') : 'Hi Admin, I have an emergency issue on Zimbo Socials that needs attention: ',
+    );
     const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
 
     const openLiveChat = () => {
@@ -36,6 +47,17 @@ export default function WhatsAppFloatingButton() {
                     onMouseEnter={() => setIsHovered(true)}
                     onMouseLeave={() => setIsHovered(false)}
                 >
+                    {mode === 'sales' ? (
+                        <a
+                            href={whatsappUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={t('chat_on_whatsapp')}
+                            className="flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-2xl transition hover:brightness-95"
+                        >
+                            <FaWhatsapp className="h-8 w-8" />
+                        </a>
+                    ) : (<>
                     <AnimatePresence>
                         {isHovered && !showModal && (
                             <motion.div
@@ -71,6 +93,7 @@ export default function WhatsAppFloatingButton() {
                         {/* Ripple effect */}
                         <div className="absolute inset-0 rounded-full border-2 border-white/20 scale-150 opacity-0 group-hover:animate-ping" />
                     </motion.button>
+                    </>)}
                 </div>
             </div>
 

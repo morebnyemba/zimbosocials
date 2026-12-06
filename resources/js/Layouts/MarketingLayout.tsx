@@ -6,19 +6,15 @@ import {
   navigationMenuTriggerStyle,
 } from "@/Components/ui/navigation-menu"
 import SeoHead from "@/Components/SeoHead"
+import WhatsAppFloatingButton from "@/Components/WhatsAppFloatingButton"
 import { cn } from "@/lib/utils"
 import { Link, router, usePage } from "@inertiajs/react"
 import { FiArrowRight, FiLogIn, FiMenu, FiZap, FiX, FiMail } from "react-icons/fi"
 import { FaGlobe, FaChevronDown } from "react-icons/fa"
-import { FaFacebookF, FaInstagram, FaWhatsapp, FaXTwitter } from "react-icons/fa6"
-import { Button } from "@/Components/ui/button"
-import { Input } from "@/Components/ui/input"
+import { FaWhatsapp } from "react-icons/fa6"
 import { PropsWithChildren, useState, useRef, useEffect } from "react"
 import { useTranslation } from "@/lib/i18n"
 import { AnimatePresence, motion } from "framer-motion"
-import LiveActivityFeed from "@/Components/LiveActivityFeed"
-import { useLiveActivity } from "@/lib/useLiveActivity"
-import { Service } from "@/lib/types"
 
 type MarketingLayoutProps = PropsWithChildren<{
   title?: string
@@ -114,7 +110,8 @@ export default function MarketingLayout({
   const legalDropdownRef = useRef<HTMLDivElement>(null)
   const { t } = useTranslation()
   const pageProps = usePage().props as any
-  const liveActivities = useLiveActivity(pageProps.activityServices || [])
+  const signedIn = Boolean(pageProps.auth?.user)
+  const whatsappNumber: string = pageProps.contact?.whatsapp ?? ''
 
   useEffect(() => {
     const onPointerDown = (event: MouseEvent) => {
@@ -170,18 +167,23 @@ export default function MarketingLayout({
         : []),
   ]
 
+  // What we sell leads the nav: adverts first, then courses, then the
+  // growth-services catalogue. Everything else lives under "More".
   const primaryLinks = [
-    { href: route("marketing.home"), name: "marketing.home", label: t('home') },
+    { href: route("marketing.advertising"), name: "marketing.advertising", label: t('nav_advertising') },
+    { href: route("courses.index"), name: "courses.*", label: t('courses_title') },
     { href: route("marketing.services"), name: "marketing.services", label: t('services') },
     { href: route("marketing.contact"), name: "marketing.contact", label: t('contact') },
-    { href: route("marketing.about"), name: "marketing.about", label: t('about') },
-    { href: route("marketing.help"), name: "marketing.help", label: t('help') },
   ]
 
   const secondaryLinks = [
+    { href: route("marketing.about"), name: "marketing.about", label: t('about') },
+    { href: route("marketing.help"), name: "marketing.help", label: t('help') },
+    { href: route("marketing.referral-program"), name: "marketing.referral-program", label: t('referral_program') },
     { href: route("marketing.privacy"), name: "marketing.privacy", label: t('privacy') },
     { href: route("marketing.terms"), name: "marketing.terms", label: t('terms') },
   ]
+  const secondaryActive = secondaryLinks.some((l) => route().current(l.name))
 
   return (
     <>
@@ -196,7 +198,6 @@ export default function MarketingLayout({
         structuredData={mergedStructuredData}
       />
       <div className="min-h-screen bg-white text-zinc-950">
-        <LiveActivityFeed activities={liveActivities} />
         <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white/95 backdrop-blur">
           <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
             <Link href="/" className="inline-flex items-center" aria-label="Zimbo Socials Home">
@@ -230,10 +231,10 @@ export default function MarketingLayout({
                         className={cn(
                           navigationMenuTriggerStyle(),
                           "text-zinc-700 hover:bg-amber-50 hover:text-emerald-700",
-                          (route().current("marketing.privacy") || route().current("marketing.terms")) && "border-emerald-200 bg-emerald-50 font-semibold text-emerald-700"
+                          secondaryActive && "border-emerald-200 bg-emerald-50 font-semibold text-emerald-700"
                         )}
                       >
-                        {t('legal')}
+                        {t('nav_more')}
                         <FaChevronDown className={cn("ml-1 h-3 w-3 text-zinc-400 transition-transform", legalOpen && "rotate-180")} />
                       </button>
 
@@ -273,7 +274,19 @@ export default function MarketingLayout({
               </NavigationMenu>
             </div>
 
-            {canAuth && (
+            {canAuth && signedIn && (
+              <div className="hidden items-center gap-2 md:flex">
+                <LangSwitcher />
+                <Link
+                  href={route("dashboard")}
+                  className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800"
+                >
+                  {t('dashboard')}
+                  <FiArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            )}
+            {canAuth && !signedIn && (
               <div className="hidden items-center gap-2 md:flex">
                 <LangSwitcher />
                 <Link
@@ -321,7 +334,7 @@ export default function MarketingLayout({
               ))}
 
               <div className="pt-2">
-                <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t('legal')}</p>
+                <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{t('nav_more')}</p>
                 {secondaryLinks.map((link) => (
                   <Link
                     key={link.name}
@@ -339,7 +352,16 @@ export default function MarketingLayout({
                 ))}
               </div>
 
-              {canAuth && (
+              {canAuth && signedIn && (
+                <Link
+                  href={route("dashboard")}
+                  className="mt-3 flex items-center justify-center gap-2 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-semibold text-white"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {t('dashboard')} <FiArrowRight className="h-4 w-4" />
+                </Link>
+              )}
+              {canAuth && !signedIn && (
                 <div className="grid grid-cols-2 gap-2 pt-3">
                   <Link
                     href={route("login")}
@@ -367,6 +389,7 @@ export default function MarketingLayout({
         </header>
 
         <main>{children}</main>
+        <WhatsAppFloatingButton mode={signedIn ? "support" : "sales"} />
 
         <footer className="mt-20 border-t border-slate-200 bg-white">
           <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -376,49 +399,48 @@ export default function MarketingLayout({
                 <p className="mb-6 max-w-xs text-sm text-slate-600">
                   {t('footer_tagline')}
                 </p>
-                <div className="flex items-center gap-4 text-slate-400">
-                  <a href="#" className="hover:text-emerald-600 transition"><FaFacebookF className="h-5 w-5" /></a>
-                  <a href="#" className="hover:text-red-500 transition"><FaInstagram className="h-5 w-5" /></a>
-                  <a href="#" className="hover:text-emerald-500 transition"><FaWhatsapp className="h-5 w-5" /></a>
-                  <a href="#" className="hover:text-slate-900 transition"><FaXTwitter className="h-5 w-5" /></a>
-                </div>
+                {whatsappNumber && (
+                  <a
+                    href={`https://wa.me/${whatsappNumber}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-95"
+                  >
+                    <FaWhatsapp className="h-4 w-4" /> {t('chat_on_whatsapp')}
+                  </a>
+                )}
               </div>
 
               <div>
-                <h3 className="mb-4 text-sm font-bold text-slate-900 uppercase tracking-wider">Platform</h3>
+                <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-slate-900">{t('footer_what_we_do')}</h3>
                 <ul className="space-y-3 text-sm text-slate-600">
-                  <li><Link href="/our-services" className="hover:text-emerald-600 transition">{t('browse_services')}</Link></li>
-                  <li><Link href="/contact" className="hover:text-emerald-600 transition">{t('contact')}</Link></li>
-                  <li><Link href="/about" className="hover:text-emerald-600 transition">{t('about')}</Link></li>
-                  <li><Link href={route("marketing.referral-program")} className="hover:text-emerald-600 transition">{t('referral_program')}</Link></li>
+                  <li><Link href={route("marketing.advertising")} className="transition hover:text-emerald-600">{t('nav_advertising')}</Link></li>
+                  <li><Link href={route("courses.index")} className="transition hover:text-emerald-600">{t('courses_title')}</Link></li>
+                  <li><Link href={route("marketing.services")} className="transition hover:text-emerald-600">{t('browse_services')}</Link></li>
+                  <li><Link href={route("marketing.referral-program")} className="transition hover:text-emerald-600">{t('referral_program')}</Link></li>
                 </ul>
               </div>
 
               <div>
-                <h3 className="mb-4 text-sm font-bold text-slate-900 uppercase tracking-wider">Legal</h3>
+                <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-slate-900">{t('footer_company')}</h3>
                 <ul className="space-y-3 text-sm text-slate-600">
-                  <li><Link href="/privacy-policy" className="hover:text-emerald-600 transition">{t('privacy')}</Link></li>
-                  <li><Link href="/terms-of-service" className="hover:text-emerald-600 transition">{t('terms')}</Link></li>
-                  <li><Link href="/help-center" className="hover:text-emerald-600 transition">{t('help_center')}</Link></li>
+                  <li><Link href={route("marketing.about")} className="transition hover:text-emerald-600">{t('about')}</Link></li>
+                  <li><Link href={route("marketing.contact")} className="transition hover:text-emerald-600">{t('contact')}</Link></li>
+                  <li><Link href={route("marketing.help")} className="transition hover:text-emerald-600">{t('help_center')}</Link></li>
                 </ul>
               </div>
 
-              <div className="lg:col-span-1">
-                <h3 className="mb-4 text-sm font-bold text-slate-900 uppercase tracking-wider">Stay Updated</h3>
-                <p className="mb-3 text-sm text-slate-600">Get the latest platform updates and marketing tips.</p>
-                <div className="flex gap-2">
-                  <Input placeholder="Email address" className="bg-slate-50 text-sm" />
-                  <Button size="icon" className="bg-zinc-900 shrink-0 text-white hover:bg-emerald-600 transition">
-                    <FiArrowRight className="h-4 w-4" />
-                  </Button>
-                </div>
-                <div className="mt-8">
-                  <h4 className="mb-3 text-xs font-semibold text-slate-400 uppercase tracking-wider">Accepted Payments</h4>
-                  <div className="flex flex-wrap gap-2">
-                    <span className="inline-flex rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-bold text-slate-600">PAYNOW</span>
-                    <span className="inline-flex rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-bold text-slate-600">ECOCASH</span>
-                    <span className="inline-flex rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[10px] font-bold text-slate-600">INNBUCKS</span>
-                  </div>
+              <div>
+                <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-slate-900">{t('legal')}</h3>
+                <ul className="space-y-3 text-sm text-slate-600">
+                  <li><Link href={route("marketing.privacy")} className="transition hover:text-emerald-600">{t('privacy')}</Link></li>
+                  <li><Link href={route("marketing.terms")} className="transition hover:text-emerald-600">{t('terms')}</Link></li>
+                </ul>
+                <h4 className="mb-3 mt-8 text-xs font-semibold uppercase tracking-wider text-slate-400">{t('footer_payments')}</h4>
+                <div className="flex flex-wrap gap-2">
+                  {['EcoCash', 'InnBucks', 'Paynow'].map((m) => (
+                    <span key={m} className="inline-flex rounded border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-600">{m}</span>
+                  ))}
                 </div>
               </div>
             </div>
