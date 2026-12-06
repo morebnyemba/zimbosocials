@@ -45,27 +45,42 @@ export default function AdminLayout({
             { code: 'en', label: t('english') },
         ];
 
-    const navLinks = [
-        { href: route('admin.dashboard'), name: 'admin.dashboard', label: 'Dashboard', icon: LayoutDashboard },
-        { href: route('admin.users.index'), name: 'admin.users.*', label: 'Users', icon: Users },
-        { href: route('admin.marketers.index'), name: 'admin.marketers.*', label: 'Marketers', icon: UserCheck },
-        { href: route('admin.contracts.index'), name: 'admin.contracts.*', label: 'Contracts', icon: FileText },
-        { href: route('admin.services.index'), name: 'admin.services.*', label: 'Services', icon: Box },
-        { href: route('admin.orders.index'), name: 'admin.orders.index', label: 'Orders', icon: ShoppingCart },
-        { href: route('admin.transactions.index'), name: 'admin.transactions.index', label: 'Transactions', icon: CreditCard },
-        { href: route('admin.revenue'), name: 'admin.revenue', label: 'Revenue', icon: BarChart3 },
-        { href: route('admin.tickets.index'), name: 'admin.tickets.index', label: 'Tickets', icon: Ticket },
-        { href: route('admin.payment-details.index'), name: 'admin.payment-details.index', label: 'Payment Methods', icon: CreditCard },
-        { href: route('admin.upstream-providers.index'), name: 'admin.upstream-providers.index', label: 'API Providers', icon: Plug },
-        { href: route('admin.whatsapp.templates'), name: 'admin.whatsapp.templates', label: 'WhatsApp', icon: MessageSquare },
-        { href: route('admin.whatsapp.conversations'), name: 'admin.whatsapp.conversations', label: 'WA Assistant', icon: Bot },
-        { href: route('admin.adverts.index'), name: 'admin.adverts.*', label: 'Adverts', icon: Megaphone },
-        { href: route('admin.courses.index'), name: 'admin.courses.*', label: 'Courses', icon: GraduationCap },
-        { href: route('admin.extra-services.index'), name: 'admin.extra-services.*', label: 'Account Help', icon: Wrench },
-        { href: route('admin.campaigns.index'), name: 'admin.campaigns.*', label: 'Campaigns', icon: Megaphone },
-        { href: route('admin.seo.index'), name: 'admin.seo.index', label: 'AI SEO', icon: PenTool },
-        { href: route('admin.translations.index'), name: 'admin.translations.index', label: t('translation_review'), icon: Languages },
-        { href: route('admin.settings.index'), name: 'admin.settings.index', label: 'System Settings', icon: Settings },
+    type AdminLink = { href: string; name: string; label: string; icon: any };
+    // Grouped by job so the busiest queues (sell, money, support) sit above
+    // configuration. Flat, the list ran to 20 items with no order.
+    const navGroups: { label: string | null; items: AdminLink[] }[] = [
+        { label: null, items: [
+            { href: route('admin.dashboard'), name: 'admin.dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        ] },
+        { label: 'Sell', items: [
+            { href: route('admin.adverts.index'), name: 'admin.adverts.*', label: 'Adverts', icon: Megaphone },
+            { href: route('admin.courses.index'), name: 'admin.courses.*', label: 'Courses', icon: GraduationCap },
+            { href: route('admin.extra-services.index'), name: 'admin.extra-services.*', label: 'Account Help', icon: Wrench },
+            { href: route('admin.services.index'), name: 'admin.services.*', label: 'Services', icon: Box },
+            { href: route('admin.orders.index'), name: 'admin.orders.*', label: 'Orders', icon: ShoppingCart },
+        ] },
+        { label: 'Money', items: [
+            { href: route('admin.transactions.index'), name: 'admin.transactions.*', label: 'Transactions', icon: CreditCard },
+            { href: route('admin.revenue'), name: 'admin.revenue', label: 'Revenue', icon: BarChart3 },
+            { href: route('admin.payment-details.index'), name: 'admin.payment-details.*', label: 'Payment Methods', icon: CreditCard },
+        ] },
+        { label: 'People', items: [
+            { href: route('admin.users.index'), name: 'admin.users.*', label: 'Users', icon: Users },
+            { href: route('admin.tickets.index'), name: 'admin.tickets.*', label: 'Tickets', icon: Ticket },
+            { href: route('admin.marketers.index'), name: 'admin.marketers.*', label: 'Marketers', icon: UserCheck },
+            { href: route('admin.contracts.index'), name: 'admin.contracts.*', label: 'Contracts', icon: FileText },
+        ] },
+        { label: 'WhatsApp & marketing', items: [
+            { href: route('admin.whatsapp.conversations'), name: 'admin.whatsapp.conversations', label: 'WA Assistant', icon: Bot },
+            { href: route('admin.whatsapp.templates'), name: 'admin.whatsapp.templates', label: 'WA Templates', icon: MessageSquare },
+            { href: route('admin.campaigns.index'), name: 'admin.campaigns.*', label: 'Campaigns', icon: Megaphone },
+            { href: route('admin.seo.index'), name: 'admin.seo.index', label: 'AI SEO', icon: PenTool },
+        ] },
+        { label: 'System', items: [
+            { href: route('admin.upstream-providers.index'), name: 'admin.upstream-providers.*', label: 'API Providers', icon: Plug },
+            { href: route('admin.translations.index'), name: 'admin.translations.index', label: t('translation_review'), icon: Languages },
+            { href: route('admin.settings.index'), name: 'admin.settings.index', label: 'System Settings', icon: Settings },
+        ] },
     ];
 
     return (
@@ -112,26 +127,29 @@ export default function AdminLayout({
                 </div>
 
                 <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-                    <p className="px-3 text-xs font-semibold uppercase tracking-wider text-white/50 mb-2">Management</p>
-                    {navLinks.map((link) => {
-                        const Icon = link.icon;
-                        const isActive = route().current(link.name);
-                        return (
-                            <Link
-                                key={link.name}
-                                href={link.href}
-                                className={cn(
-                                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
-                                    isActive 
-                                        ? "bg-brand-orange text-white" 
-                                        : "hover:bg-white/10 hover:text-white text-white/80"
-                                )}
-                            >
-                                <Icon className={cn("h-5 w-5", isActive ? "text-white" : "text-white/70")} />
-                                {link.label}
-                            </Link>
-                        );
-                    })}
+                    {navGroups.map((group, gi) => (
+                        <div key={gi} className={gi > 0 ? 'pt-4' : ''}>
+                            {group.label && <p className="mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-white/50">{group.label}</p>}
+                            {group.items.map((link) => {
+                                const Icon = link.icon;
+                                const isActive = route().current(link.name);
+                                return (
+                                    <Link
+                                        key={link.name}
+                                        href={link.href}
+                                        aria-current={isActive ? 'page' : undefined}
+                                        className={cn(
+                                            "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                                            isActive ? "bg-brand-orange text-white" : "hover:bg-white/10 hover:text-white text-white/80"
+                                        )}
+                                    >
+                                        <Icon className={cn("h-4 w-4", isActive ? "text-white" : "text-white/70")} />
+                                        {link.label}
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    ))}
                 </div>
 
                 <div className="p-4 border-t border-white/10 bg-black/10">

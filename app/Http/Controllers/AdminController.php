@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdvertBooking;
 use App\Models\AiUsage;
 use App\Models\BusinessContract;
 use App\Models\ContractProofSubmission;
+use App\Models\CourseEnrollment;
 use App\Models\Order;
 use App\Models\Service;
 use App\Models\Ticket;
@@ -13,6 +15,7 @@ use App\Models\User;
 use App\Services\AI\AnalyticsSummarizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -22,7 +25,7 @@ class AdminController extends Controller
     public function index(): Response
     {
         // Cache admin dashboard stats for 60 seconds to avoid query storm on refresh
-        $stats = Cache::remember('admin:dashboard_stats', 60, function () {
+        $stats = Cache::remember('admin:dashboard_stats:v2', 60, function () {
             // User counts — 1 query instead of 4
             $userCounts = User::selectRaw("
                 COUNT(*)                                                             AS total,
@@ -69,6 +72,14 @@ class AdminController extends Controller
                 'pending_deposits' => (int) ($txPending->pending_deposits ?? 0),
                 'pending_withdrawals' => (int) ($txPending->pending_withdrawals ?? 0),
                 'total_contracts' => BusinessContract::count(),
+                // Adverts and courses are the lead products; order revenue
+                // alone understates the month.
+                'pending_adverts' => AdvertBooking::where('status', 'pending_setup')->count(),
+                'live_adverts' => AdvertBooking::where('status', 'active')->count(),
+                'advert_month_revenue' => (float) AdvertBooking::whereIn('status', ['pending_setup', 'active', 'completed'])
+                    ->where('created_at', '>=', now()->startOfMonth())->sum('total'),
+                'course_month_revenue' => (float) CourseEnrollment::where('created_at', '>=', now()->startOfMonth())->sum('price_paid'),
+                'course_month_enrollments' => CourseEnrollment::where('created_at', '>=', now()->startOfMonth())->count(),
             ];
         });
 
@@ -136,7 +147,7 @@ class AdminController extends Controller
             'heartbeat_at' => $heartbeatAt,
             'orders_last_synced_at' => Cache::get('upstream:orders_last_synced_at'),
             'is_stale' => $heartbeatAt === null
-                || \Illuminate\Support\Carbon::parse($heartbeatAt)->lt(now()->subMinutes(10)),
+                || Carbon::parse($heartbeatAt)->lt(now()->subMinutes(10)),
         ];
 
         return Inertia::render('Admin/Dashboard', compact(
@@ -154,7 +165,7 @@ class AdminController extends Controller
         $cacheKey = "admin:ai_summary:{$days}";
 
         $summary = Cache::remember($cacheKey, 3600, function () use ($summarizer, $days) {
-            $stats = Cache::get('admin:dashboard_stats') ?? [];
+            $stats = Cache::get('admin:dashboard_stats:v2') ?? [];
 
             $dailyRevenue = Order::selectRaw('DATE(created_at) as date, SUM(charge) as total, COUNT(*) as count')
                 ->where('created_at', '>=', now()->subDays($days))

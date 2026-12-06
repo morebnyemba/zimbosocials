@@ -4,14 +4,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdvertBooking;
 use App\Models\BusinessContract;
 use App\Models\ContractApplication;
+use App\Models\CourseEnrollment;
 use App\Models\Order;
 use App\Models\Service;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\AI\ServiceRecommendationEngine;
-use App\Services\LeaderboardService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -20,7 +21,7 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function index(ServiceRecommendationEngine $recommendations, LeaderboardService $leaderboard): Response|RedirectResponse
+    public function index(ServiceRecommendationEngine $recommendations): Response|RedirectResponse
     {
         /** @var User $user */
         $user = Auth::user();
@@ -41,8 +42,8 @@ class DashboardController extends Controller
                 SUM(CASE WHEN status IN ('pending','processing','in_progress') THEN 1 ELSE 0 END) AS active_orders,
                 SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END)                       AS completed_orders,
                 SUM(CASE WHEN status NOT IN ('refunded','cancelled') THEN charge ELSE 0 END)                                                                  AS total_spent,
-                SUM(CASE WHEN DATE(created_at) = DATE('now') THEN 1 ELSE 0 END)              AS orders_today
-            ")
+                SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END)                            AS orders_today
+            ", [now()->startOfDay()])
             ->first();
 
         $stats = [
@@ -65,11 +66,40 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        $category_counts = Order::forUser($userId)
-            ->join('services', 'orders.service_id', '=', 'services.id')
-            ->selectRaw('services.category, COUNT(*) as count')
-            ->groupBy('services.category')
-            ->pluck('count', 'category');
+        // Adverts first: the product we lead with. Spend stays out
+        // (AdvertResult::forCustomer()).
+        $campaigns = AdvertBooking::where('user_id', $userId)
+            ->with('latestResult')
+            ->latest()
+            ->limit(3)
+            ->get()
+            ->map(fn (AdvertBooking $b) => [
+                'id' => $b->id,
+                'label' => $b->packageLabel(),
+                'status' => $b->status,
+                'promoting' => $b->promoting,
+                'ends_at' => $b->ends_at?->toIso8601String(),
+                'results' => $b->latestResult?->forCustomer(),
+            ]);
+
+        // Courses in progress, unfinished first. Counts come from two
+        // withCount subqueries, not a query per enrolment.
+        $learning = CourseEnrollment::where('user_id', $userId)
+            ->with(['course' => fn ($q) => $q->select('id', 'slug', 'title')->withCount('lessons')])
+            ->withCount('progress')
+            ->orderByRaw('completed_at IS NOT NULL')
+            ->latest('updated_at')
+            ->limit(3)
+            ->get()
+            ->filter(fn (CourseEnrollment $e) => $e->course !== null)
+            ->map(fn (CourseEnrollment $e) => [
+                'slug' => $e->course->slug,
+                'title' => $e->course->title,
+                'done' => (int) $e->progress_count,
+                'total' => (int) $e->course->lessons_count,
+                'completed' => $e->completed_at !== null,
+            ])
+            ->values();
 
         // Consolidated contract queries — 1 query for contracts + 1 for applications
         $business_contracts = BusinessContract::where('user_id', $userId)
@@ -135,22 +165,16 @@ class DashboardController extends Controller
                 ->toArray();
         });
 
-        $myLeaderboardRanks = [
-            'referrals' => $leaderboard->getUserRank($userId, 'referrals'),
-            'orders' => $leaderboard->getUserRank($userId, 'orders'),
-            'deposits' => $leaderboard->getUserRank($userId, 'deposits'),
-        ];
-
         return Inertia::render('Dashboard', [
             'stats' => $stats,
             'recent_orders' => $recent_orders,
             'recent_transactions' => $recent_transactions,
-            'category_counts' => $category_counts,
+            'campaigns' => $campaigns,
+            'learning' => $learning,
             'business_contracts' => $business_contracts,
             'incoming_contract_applications' => $incoming_contract_applications,
             'contract_stats' => $contract_stats,
             'recommended_services' => $recommendedServices,
-            'myLeaderboardRanks' => $myLeaderboardRanks,
         ]);
     }
 }

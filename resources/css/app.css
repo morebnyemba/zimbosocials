@@ -17,3 +17,10 @@ body.has-mobile-tabbar .whatsapp-float {
         bottom: 1.5rem;
     }
 }
+
+/* Authenticated area: clear the 16rem desktop sidebar. */
+@media (min-width: 1024px) {
+    body.has-mobile-tabbar .whatsapp-float {
+        left: calc(16rem + 1.5rem);
+    }
+}
