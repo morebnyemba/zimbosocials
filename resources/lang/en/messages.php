@@ -639,9 +639,7 @@ return [
     'monetizer_unlocked_message' => 'Your monetizer panel is unlocked.',
     'monetizer_platforms_title' => 'Platform monetization goals',
     'monetizer_unlock_to_access' => 'Unlock to access',
-    'monetizer_need_more' => 'Need :count more — order now',
     'monetizer_requirement_met' => 'Requirement met',
-    'monetizer_from_orders' => 'From orders',
     'monetizer_from_stats' => 'From platforms',
     'monetizer_managers_title' => 'Your monetization team',
     'monetizer_account_manager' => 'Account Manager',
@@ -731,4 +729,16 @@ return [
     'advertise_results_updated' => 'Updated :date',
     'advertise_results_setup' => 'Our team is setting up your advert. We will message you on WhatsApp for your details.',
     'advertise_results_pending' => 'Your first results will appear here once the advert has been running for a day or two.',
+
+    // Monetizer: legitimate next steps
+    'monetizer_to_go' => ':count to go',
+    'monetizer_next_steps_title' => 'How to get there for real',
+    'monetizer_next_steps_body' => 'Platforms check where your audience came from before they pay you. These are the ways to grow that pass the review.',
+    'monetizer_step_course' => 'Take the course',
+    'monetizer_step_course_body' => 'Step-by-step lessons on content, consistency and meeting the rules of each platform.',
+    'monetizer_step_advert' => 'Run a sponsored advert',
+    'monetizer_step_advert_body' => 'Put your best video in front of real people in your area who can follow and watch.',
+    'monetizer_step_help' => 'Get your account reviewed',
+    'monetizer_step_help_body' => 'Our team checks your page setup and tells you what is holding you back.',
+    'monetizer_no_bought_engagement' => 'Bought subscribers, followers, views or watch hours do not count towards monetisation. Platforms detect them, and they can get your application rejected or your account restricted.',
 ];
