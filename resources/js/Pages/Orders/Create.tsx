@@ -128,11 +128,11 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
         <AuthenticatedLayout>
             <Head title={t('deploy_campaign')} />
 
-            <div className="mx-auto max-w-7xl px-4 py-12 pb-28 lg:pb-12 sm:px-6 lg:px-8">
+            <div className="">
 
                 {/* Header */}
                 <div className="mb-10 text-center max-w-2xl mx-auto">
-                    <h1 className="text-4xl font-black tracking-tight text-zinc-900 mb-4">{t('deploy_campaign')}</h1>
+                    <h1 className="text-4xl font-semibold tracking-tight text-zinc-900 mb-4">{t('deploy_campaign')}</h1>
                     <p className="text-zinc-500 font-medium">{t('deploy_campaign_subtitle')}</p>
                 </div>
 
@@ -144,7 +144,7 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
                             
                             {/* Step 1: Platform Selection */}
                             <section>
-                                <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wide mb-4 flex items-center gap-2">
                                     <span className="flex items-center justify-center w-6 h-6 rounded-full bg-zinc-100 text-zinc-500">1</span>
                                     {t('select_platform')}
                                 </h3>
@@ -164,7 +164,7 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
                                                 }`}
                                             >
                                                 <Icon className={`text-4xl ${isSelected ? color : 'text-zinc-300'}`} />
-                                                <span className={`text-[10px] font-black uppercase tracking-widest text-center ${isSelected ? 'text-zinc-900' : 'text-zinc-500'}`}>
+                                                <span className={`text-xs font-semibold uppercase tracking-wide text-center ${isSelected ? 'text-zinc-900' : 'text-zinc-500'}`}>
                                                     {label}
                                                 </span>
                                             </button>
@@ -184,7 +184,7 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                     >
-                                        <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                        <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wide mb-4 flex items-center gap-2">
                                             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-zinc-100 text-zinc-500">2</span>
                                             {t('select_category')}
                                         </h3>
@@ -219,7 +219,7 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
                                         animate={{ opacity: 1, y: 0 }}
                                         className="space-y-6"
                                     >
-                                        <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                        <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wide mb-4 flex items-center gap-2">
                                             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-zinc-100 text-zinc-500">3</span>
                                             {t('configure_metrics')}
                                         </h3>
@@ -229,7 +229,7 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
                                                 so every service carries its own platform icon (a <select><option>
                                                 can't render one). */}
                                             <div>
-                                                <label className="mb-2 block text-xs font-black text-zinc-900 uppercase tracking-widest">{t('select_service')}</label>
+                                                <label className="mb-2 block text-xs font-semibold text-zinc-900 uppercase tracking-wide">{t('select_service')}</label>
                                                 {filteredServices.length === 0 ? (
                                                     <p className="rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50 px-4 py-6 text-center text-sm font-medium text-zinc-400">
                                                         {t('select_service_placeholder')}
@@ -287,7 +287,7 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
                                                             </p>
                                                         )}
                                                         <div className="bg-white p-4 rounded-xl border border-zinc-100">
-                                                            <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2.5">{t('how_it_works')}</p>
+                                                            <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-2.5">{t('how_it_works')}</p>
                                                             <ul className="space-y-2 text-xs font-medium text-zinc-600">
                                                                 <li className="flex items-center gap-2">
                                                                     <FaSyncAlt className={chosenService.is_refill ? 'text-emerald-500' : 'text-zinc-300'} />
@@ -321,7 +321,7 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
                                                 {/* Link Input */}
                                                 <div className="md:col-span-2">
-                                                    <label className="mb-2 block text-xs font-black text-zinc-900 uppercase tracking-widest flex items-center gap-2"><FaLink className="text-zinc-400"/> {t('target_url')}</label>
+                                                    <label className="mb-2 block text-xs font-semibold text-zinc-900 uppercase tracking-wide flex items-center gap-2"><FaLink className="text-zinc-400"/> {t('target_url')}</label>
                                                     <input
                                                         type="url"
                                                         value={data.link}
@@ -335,7 +335,7 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
 
                                                 {/* Quantity Input */}
                                                 <div className="md:col-span-2">
-                                                    <label className="mb-2 block text-xs font-black text-zinc-900 uppercase tracking-widest flex items-center gap-2"><FaListOl className="text-zinc-400"/> {t('order_quantity')}</label>
+                                                    <label className="mb-2 block text-xs font-semibold text-zinc-900 uppercase tracking-wide flex items-center gap-2"><FaListOl className="text-zinc-400"/> {t('order_quantity')}</label>
                                                     {presets.length > 0 && (
                                                         <div className="flex flex-wrap gap-2 mb-3">
                                                             {presets.map((p) => {
@@ -346,7 +346,7 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
                                                                         key={p}
                                                                         type="button"
                                                                         onClick={() => setData('quantity', String(p))}
-                                                                        className={`relative px-4 py-2 rounded-xl text-sm font-black transition-all ${
+                                                                        className={`relative px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
                                                                             isActive
                                                                                 ? 'bg-zinc-900 text-white shadow-md'
                                                                                 : deal
@@ -355,7 +355,7 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
                                                                         }`}
                                                                     >
                                                                         {deal && (
-                                                                            <span className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[9px] font-black uppercase tracking-wide">
+                                                                            <span className="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-semibold uppercase tracking-wide">
                                                                                 {t('deal_tag')}
                                                                             </span>
                                                                         )}
@@ -373,7 +373,7 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
                                                             onChange={(e) => setData('quantity', e.target.value)}
                                                             min={chosenService?.min_qty ?? 1}
                                                             max={chosenService?.max_qty ?? 9999999}
-                                                            className="w-full rounded-2xl border-2 border-zinc-100 bg-zinc-50 px-4 py-4 font-black text-zinc-900 text-xl focus:border-emerald-500 focus:bg-white focus:outline-none transition-all"
+                                                            className="w-full rounded-2xl border-2 border-zinc-100 bg-zinc-50 px-4 py-4 font-semibold text-zinc-900 text-xl focus:border-emerald-500 focus:bg-white focus:outline-none transition-all"
                                                             required
                                                         />
                                                     </div>
@@ -397,7 +397,7 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
                         <div className="sticky top-8 space-y-6">
                             
                             {/* Summary Card */}
-                            <div className="bg-zinc-950 text-white rounded-[2rem] p-8 shadow-2xl relative overflow-hidden">
+                            <div className="bg-zinc-950 text-white rounded-2xl p-8 shadow-lg relative overflow-hidden">
                                 <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-emerald-500/20 to-blue-500/20 rounded-full blur-[60px] pointer-events-none" />
                                 
                                 <div className="relative z-10 space-y-6">
@@ -405,7 +405,7 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
                                         <div className="p-3 bg-white/10 rounded-xl">
                                             <FaShoppingCart className="text-xl text-emerald-400" />
                                         </div>
-                                        <h3 className="text-xl font-black">{t('order_summary')}</h3>
+                                        <h3 className="text-xl font-semibold">{t('order_summary')}</h3>
                                     </div>
 
                                     <div className="space-y-4 pt-4 border-t border-white/10">
@@ -421,8 +421,8 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
 
                                     <div className="pt-4 border-t border-white/10">
                                         <div className="flex justify-between items-end">
-                                            <span className="text-zinc-400 font-bold text-xs uppercase tracking-widest mb-1">{t('charge')}</span>
-                                            <span className="text-4xl font-black text-emerald-400">${charge}</span>
+                                            <span className="text-zinc-400 font-bold text-xs uppercase tracking-wide mb-1">{t('charge')}</span>
+                                            <span className="text-4xl font-semibold text-emerald-400">${charge}</span>
                                         </div>
                                     </div>
 
@@ -430,7 +430,7 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
                                         type="submit"
                                         form="order-form"
                                         disabled={processing || !chosenService || isInsufficient || isQtyInvalid}
-                                        className="w-full py-4 px-6 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black uppercase tracking-widest text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-[0_0_40px_-10px_rgba(16,185,129,0.5)]"
+                                        className="w-full py-4 px-6 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold uppercase tracking-wide text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-[0_0_40px_-10px_rgba(16,185,129,0.5)]"
                                     >
                                         {processing ? t('processing_btn') : t('confirm_payment')}
                                     </button>
@@ -438,10 +438,10 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
                             </div>
 
                             {/* Wallet Status Card */}
-                            <div className={`p-6 rounded-[2rem] border-2 transition-colors ${isInsufficient ? 'bg-red-50 border-red-200' : 'bg-white border-zinc-200'}`}>
+                            <div className={`p-6 rounded-2xl border-2 transition-colors ${isInsufficient ? 'bg-red-50 border-red-200' : 'bg-white border-zinc-200'}`}>
                                 <div className="flex items-center gap-3 mb-4">
                                     <FaWallet className={isInsufficient ? 'text-red-500' : 'text-zinc-400'} />
-                                    <h4 className="text-xs font-black uppercase tracking-widest text-zinc-900">{t('wallet_status')}</h4>
+                                    <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-900">{t('wallet_status')}</h4>
                                 </div>
                                 
                                 <div className="space-y-3">
@@ -451,7 +451,7 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
                                     </div>
                                     <div className="flex justify-between items-center text-sm pt-2 border-t border-zinc-100">
                                         <span className="text-zinc-500 font-medium">{t('remaining_after')}</span>
-                                        <span className={`font-black ${isInsufficient ? 'text-red-600' : 'text-emerald-600'}`}>
+                                        <span className={`font-semibold ${isInsufficient ? 'text-red-600' : 'text-emerald-600'}`}>
                                             ${balanceAfter.toFixed(2)}
                                         </span>
                                     </div>
@@ -480,15 +480,15 @@ export default function OrderCreate({ auth, services, platforms, selected }: Pro
             {/* Sticky order bar — mobile only, keeps the total and buy button in reach */}
             <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-zinc-200 bg-white/95 backdrop-blur px-4 py-3 flex items-center gap-4 shadow-[0_-8px_30px_-12px_rgba(0,0,0,0.25)]">
                 <div className="flex-1 min-w-0">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{t('charge')}</p>
-                    <p className="text-2xl font-black text-zinc-900 leading-none">${charge}</p>
-                    {isInsufficient && <p className="text-[10px] font-bold text-red-500 mt-1">{t('insufficient_funds_campaign')}</p>}
+                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('charge')}</p>
+                    <p className="text-2xl font-semibold text-zinc-900 leading-none">${charge}</p>
+                    {isInsufficient && <p className="text-xs font-bold text-red-500 mt-1">{t('insufficient_funds_campaign')}</p>}
                 </div>
                 <button
                     type="submit"
                     form="order-form"
                     disabled={processing || !chosenService || isInsufficient || isQtyInvalid}
-                    className="shrink-0 py-3.5 px-8 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black uppercase tracking-widest text-sm rounded-xl transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="shrink-0 py-3.5 px-8 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold uppercase tracking-wide text-sm rounded-xl transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     {processing ? t('processing_btn') : t('confirm_payment')}
                 </button>

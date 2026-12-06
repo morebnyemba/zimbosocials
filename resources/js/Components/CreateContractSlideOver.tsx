@@ -79,7 +79,7 @@ export default function CreateContractSlideOver({ isOpen, onClose, t }: CreateCo
                         animate={{ x: 0 }}
                         exit={{ x: '100%' }}
                         transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
-                        className="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-white shadow-2xl overflow-y-auto border-l border-zinc-200"
+                        className="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-white shadow-lg overflow-y-auto border-l border-zinc-200"
                     >
                         <form onSubmit={handleSubmit} className="flex flex-col min-h-full">
                             {/* Header */}
@@ -92,9 +92,9 @@ export default function CreateContractSlideOver({ isOpen, onClose, t }: CreateCo
                                             <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center border border-white/20 text-emerald-400">
                                                 <FaRocket className="text-xl" />
                                             </div>
-                                            <span className="px-3 py-1 bg-white/10 rounded-full text-[10px] font-black uppercase tracking-widest border border-white/10">Contract Terminal</span>
+                                            <span className="px-3 py-1 bg-white/10 rounded-full text-xs font-semibold uppercase tracking-wide border border-white/10">Contract Terminal</span>
                                         </div>
-                                        <h2 className="text-4xl font-black tracking-tight mb-2">Deploy Mission</h2>
+                                        <h2 className="text-4xl font-semibold tracking-tight mb-2">Deploy Mission</h2>
                                         <p className="text-zinc-400 text-sm font-medium max-w-md leading-relaxed">
                                             Draft a highly specific mission brief to attract the best talent on the platform. Escrow funding is required.
                                         </p>
@@ -113,13 +113,13 @@ export default function CreateContractSlideOver({ isOpen, onClose, t }: CreateCo
                             <div className="p-8 space-y-10 flex-1">
                                 {/* Section 1: Mission Details */}
                                 <section>
-                                    <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                                    <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wide mb-6 flex items-center gap-2">
                                         <span className="h-px w-8 bg-zinc-200" /> Mission Details
                                     </h3>
                                     
                                     <div className="space-y-6">
                                         <div>
-                                            <label className="block text-xs font-black text-zinc-900 uppercase tracking-widest mb-2">Mission Title</label>
+                                            <label className="block text-xs font-semibold text-zinc-900 uppercase tracking-wide mb-2">Mission Title</label>
                                             <input 
                                                 type="text" 
                                                 value={data.title}
@@ -132,7 +132,7 @@ export default function CreateContractSlideOver({ isOpen, onClose, t }: CreateCo
                                         </div>
 
                                         <div>
-                                            <label className="block text-xs font-black text-zinc-900 uppercase tracking-widest mb-4">Target Platform</label>
+                                            <label className="block text-xs font-semibold text-zinc-900 uppercase tracking-wide mb-4">Target Platform</label>
                                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                                 {platforms.map(p => {
                                                     const Icon = p.icon;
@@ -149,7 +149,7 @@ export default function CreateContractSlideOver({ isOpen, onClose, t }: CreateCo
                                                             }`}
                                                         >
                                                             <Icon className={`text-3xl ${isSelected ? p.color : 'text-zinc-400'}`} />
-                                                            <span className={`text-[10px] font-black uppercase tracking-widest ${isSelected ? 'text-zinc-900' : 'text-zinc-500'}`}>
+                                                            <span className={`text-xs font-semibold uppercase tracking-wide ${isSelected ? 'text-zinc-900' : 'text-zinc-500'}`}>
                                                                 {p.name}
                                                             </span>
                                                         </button>
@@ -175,7 +175,7 @@ export default function CreateContractSlideOver({ isOpen, onClose, t }: CreateCo
 
                                 {/* Section 2: Mission Briefing */}
                                 <section>
-                                    <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                                    <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wide mb-6 flex items-center gap-2">
                                         <span className="h-px w-8 bg-zinc-200" /> Briefing
                                     </h3>
                                     
@@ -195,13 +195,13 @@ export default function CreateContractSlideOver({ isOpen, onClose, t }: CreateCo
 
                                 {/* Section 3: Financials & Logistics */}
                                 <section>
-                                    <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                                    <h3 className="text-xs font-semibold text-zinc-400 uppercase tracking-wide mb-6 flex items-center gap-2">
                                         <span className="h-px w-8 bg-zinc-200" /> Logistics
                                     </h3>
                                     
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div>
-                                            <label className="block text-xs font-black text-zinc-900 uppercase tracking-widest mb-2 flex items-center gap-2">
+                                            <label className="block text-xs font-semibold text-zinc-900 uppercase tracking-wide mb-2 flex items-center gap-2">
                                                 <FaMoneyBillWave className="text-emerald-500" /> Budget Per Talent
                                             </label>
                                             <div className="relative">
@@ -214,7 +214,7 @@ export default function CreateContractSlideOver({ isOpen, onClose, t }: CreateCo
                                                     value={data.budget}
                                                     onChange={e => setData('budget', e.target.value)}
                                                     placeholder="50.00"
-                                                    className="w-full bg-zinc-50 border-2 border-zinc-100 rounded-[1rem] pl-10 pr-5 py-4 font-black text-zinc-900 text-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition-all"
+                                                    className="w-full bg-zinc-50 border-2 border-zinc-100 rounded-[1rem] pl-10 pr-5 py-4 font-semibold text-zinc-900 text-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition-all"
                                                     required
                                                 />
                                             </div>
@@ -222,7 +222,7 @@ export default function CreateContractSlideOver({ isOpen, onClose, t }: CreateCo
                                         </div>
 
                                         <div>
-                                            <label className="block text-xs font-black text-zinc-900 uppercase tracking-widest mb-2 flex items-center gap-2">
+                                            <label className="block text-xs font-semibold text-zinc-900 uppercase tracking-wide mb-2 flex items-center gap-2">
                                                 <FaUsers className="text-indigo-500" /> Talent Slots
                                             </label>
                                             <div className="relative">
@@ -231,18 +231,18 @@ export default function CreateContractSlideOver({ isOpen, onClose, t }: CreateCo
                                                     min="1"
                                                     value={data.slots}
                                                     onChange={e => setData('slots', e.target.value)}
-                                                    className="w-full bg-zinc-50 border-2 border-zinc-100 rounded-[1rem] px-5 py-4 font-black text-zinc-900 text-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition-all"
+                                                    className="w-full bg-zinc-50 border-2 border-zinc-100 rounded-[1rem] px-5 py-4 font-semibold text-zinc-900 text-xl focus:outline-none focus:border-emerald-500 focus:bg-white transition-all"
                                                     required
                                                 />
                                                 <div className="absolute inset-y-0 right-0 pr-5 flex items-center pointer-events-none">
-                                                    <span className="text-zinc-400 font-bold text-xs uppercase tracking-widest">Marketers</span>
+                                                    <span className="text-zinc-400 font-bold text-xs uppercase tracking-wide">Marketers</span>
                                                 </div>
                                             </div>
                                             {errors.slots && <p className="text-red-500 text-xs mt-2 font-bold">{errors.slots}</p>}
                                         </div>
 
                                         <div className="md:col-span-2">
-                                            <label className="block text-xs font-black text-zinc-900 uppercase tracking-widest mb-2 flex items-center gap-2">
+                                            <label className="block text-xs font-semibold text-zinc-900 uppercase tracking-wide mb-2 flex items-center gap-2">
                                                 <FaCalendarAlt className="text-amber-500" /> Delivery Deadline (Optional)
                                             </label>
                                             <input 
@@ -257,18 +257,18 @@ export default function CreateContractSlideOver({ isOpen, onClose, t }: CreateCo
 
                                     {/* Cost Summary Preview */}
                                     {data.budget && data.slots && (
-                                        <div className="mt-8 p-6 rounded-[1.5rem] bg-emerald-50 border-2 border-emerald-100">
+                                        <div className="mt-8 p-6 rounded-xl bg-emerald-50 border-2 border-emerald-100">
                                             <div className="flex justify-between items-center mb-2">
                                                 <span className="text-emerald-800 text-xs font-bold">Subtotal ({data.slots} × ${data.budget})</span>
-                                                <span className="text-emerald-900 font-black">${(Number(data.budget) * Number(data.slots)).toFixed(2)}</span>
+                                                <span className="text-emerald-900 font-semibold">${(Number(data.budget) * Number(data.slots)).toFixed(2)}</span>
                                             </div>
                                             <div className="flex justify-between items-center mb-4 pb-4 border-b border-emerald-200/50">
                                                 <span className="text-emerald-800 text-xs font-bold">Platform Fee (10%)</span>
-                                                <span className="text-emerald-900 font-black">${(Number(data.budget) * Number(data.slots) * 0.1).toFixed(2)}</span>
+                                                <span className="text-emerald-900 font-semibold">${(Number(data.budget) * Number(data.slots) * 0.1).toFixed(2)}</span>
                                             </div>
                                             <div className="flex justify-between items-center">
-                                                <span className="text-emerald-900 text-sm font-black uppercase tracking-widest">Total Escrow</span>
-                                                <span className="text-emerald-600 text-2xl font-black">${(Number(data.budget) * Number(data.slots) * 1.1).toFixed(2)}</span>
+                                                <span className="text-emerald-900 text-sm font-semibold uppercase tracking-wide">Total Escrow</span>
+                                                <span className="text-emerald-600 text-2xl font-semibold">${(Number(data.budget) * Number(data.slots) * 1.1).toFixed(2)}</span>
                                             </div>
                                         </div>
                                     )}
@@ -280,14 +280,14 @@ export default function CreateContractSlideOver({ isOpen, onClose, t }: CreateCo
                                 <button 
                                     type="button" 
                                     onClick={onClose}
-                                    className="px-8 py-4 rounded-[1rem] text-zinc-500 font-black text-xs uppercase tracking-widest hover:bg-zinc-50 transition-colors"
+                                    className="px-8 py-4 rounded-[1rem] text-zinc-500 font-semibold text-xs uppercase tracking-wide hover:bg-zinc-50 transition-colors"
                                 >
                                     Cancel
                                 </button>
                                 <button 
                                     type="submit" 
                                     disabled={processing}
-                                    className="px-10 py-4 rounded-[1rem] bg-zinc-900 text-white font-black text-xs uppercase tracking-widest shadow-xl shadow-zinc-900/20 hover:bg-zinc-800 hover:scale-105 transition-all active:scale-95 disabled:opacity-50 flex items-center gap-3"
+                                    className="px-10 py-4 rounded-[1rem] bg-zinc-900 text-white font-semibold text-xs uppercase tracking-wide hover:bg-zinc-800 transition-all active:scale-95 disabled:opacity-50 flex items-center gap-3"
                                 >
                                     {processing ? 'Deploying...' : 'Deploy Contract'}
                                 </button>

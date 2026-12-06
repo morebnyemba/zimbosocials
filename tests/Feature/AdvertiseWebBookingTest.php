@@ -54,6 +54,37 @@ class AdvertiseWebBookingTest extends TestCase
         $this->assertDatabaseHas('transactions', ['user_id' => $user->id, 'type' => 'order_charge', 'amount' => -25.0]);
     }
 
+    public function test_the_optional_brief_is_saved_with_the_booking(): void
+    {
+        $user = User::factory()->create(['balance' => 100]);
+
+        $this->actingAs($user)->post(route('advertise.store'), [
+            'package' => 'day3',
+            'promoting' => 'Chiedza Hair Studio',
+            'target_link' => 'https://facebook.com/chiedzahair',
+            'target_audience' => 'Women 20-40 in Harare',
+        ])->assertRedirect(route('advertise.index'));
+
+        $this->assertDatabaseHas('advert_bookings', [
+            'user_id' => $user->id,
+            'promoting' => 'Chiedza Hair Studio',
+            'target_link' => 'https://facebook.com/chiedzahair',
+            'target_audience' => 'Women 20-40 in Harare',
+        ]);
+    }
+
+    public function test_a_non_http_link_is_rejected_and_nothing_is_charged(): void
+    {
+        $user = User::factory()->create(['balance' => 100]);
+
+        $this->actingAs($user)
+            ->post(route('advertise.store'), ['package' => 'day3', 'target_link' => 'javascript:alert(1)'])
+            ->assertSessionHasErrors('target_link');
+
+        $this->assertSame(100.0, (float) $user->fresh()->balance);
+        $this->assertDatabaseCount('advert_bookings', 0);
+    }
+
     public function test_insufficient_balance_blocks_the_booking(): void
     {
         $user = User::factory()->create(['balance' => 5]);

@@ -37,9 +37,9 @@ export default function AccountHelpIndex({ auth, items }: Props) {
         <AuthenticatedLayout>
             <Head title="Account Help" />
 
-            <div className="mx-auto max-w-7xl px-4 py-12 pb-28 lg:pb-12 sm:px-6 lg:px-8">
+            <div className="">
                 <div className="mb-10 text-center max-w-2xl mx-auto">
-                    <h1 className="text-4xl font-black tracking-tight text-zinc-900 mb-4 flex items-center justify-center gap-3">
+                    <h1 className="text-4xl font-semibold tracking-tight text-zinc-900 mb-4 flex items-center justify-center gap-3">
                         <FaTools className="text-emerald-500" /> {t('account_help_title')}
                     </h1>
                     <p className="text-zinc-500 font-medium">{t('account_help_subtitle')}</p>
@@ -61,8 +61,8 @@ export default function AccountHelpIndex({ auth, items }: Props) {
                                     }`}
                                 >
                                     <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-                                        <span className="text-lg font-black text-zinc-900">{item.label}</span>
-                                        <span className="text-2xl font-black text-emerald-600">${Number(item.price).toFixed(2)}</span>
+                                        <span className="text-lg font-semibold text-zinc-900">{item.label}</span>
+                                        <span className="text-2xl font-semibold text-emerald-600">${Number(item.price).toFixed(2)}</span>
                                     </div>
                                     <p className="text-sm font-medium text-zinc-600 leading-relaxed">{item.blurb}</p>
                                 </button>
@@ -74,14 +74,14 @@ export default function AccountHelpIndex({ auth, items }: Props) {
                     <div className="lg:col-span-4">
                         <div className="sticky top-8 space-y-6">
                             <form onSubmit={submit} id="account-help-form">
-                                <div className="bg-zinc-950 text-white rounded-[2rem] p-8 shadow-2xl relative overflow-hidden">
+                                <div className="bg-zinc-950 text-white rounded-2xl p-8 shadow-lg relative overflow-hidden">
                                     <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-emerald-500/20 to-teal-500/20 rounded-full blur-[60px] pointer-events-none" />
                                     <div className="relative z-10 space-y-6">
                                         <div className="flex items-center gap-3">
                                             <div className="p-3 bg-white/10 rounded-xl">
                                                 <FaTools className="text-xl text-emerald-400" />
                                             </div>
-                                            <h3 className="text-xl font-black">{t('account_help_booking_summary')}</h3>
+                                            <h3 className="text-xl font-semibold">{t('account_help_booking_summary')}</h3>
                                         </div>
 
                                         {chosen && (
@@ -95,15 +95,15 @@ export default function AccountHelpIndex({ auth, items }: Props) {
 
                                         <div className="pt-4 border-t border-white/10">
                                             <div className="flex justify-between items-end">
-                                                <span className="text-zinc-400 font-bold text-xs uppercase tracking-widest mb-1">{t('charge')}</span>
-                                                <span className="text-4xl font-black text-emerald-400">${total.toFixed(2)}</span>
+                                                <span className="text-zinc-400 font-bold text-xs uppercase tracking-wide mb-1">{t('charge')}</span>
+                                                <span className="text-4xl font-semibold text-emerald-400">${total.toFixed(2)}</span>
                                             </div>
                                         </div>
 
                                         <button
                                             type="submit"
                                             disabled={processing || !chosen || isInsufficient}
-                                            className="w-full py-4 px-6 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black uppercase tracking-widest text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed"
+                                            className="w-full py-4 px-6 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold uppercase tracking-wide text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed"
                                         >
                                             {processing ? t('processing_btn') : t('account_help_pay')}
                                         </button>
@@ -112,10 +112,10 @@ export default function AccountHelpIndex({ auth, items }: Props) {
                                 </div>
                             </form>
 
-                            <div className={`p-6 rounded-[2rem] border-2 transition-colors ${isInsufficient ? 'bg-red-50 border-red-200' : 'bg-white border-zinc-200'}`}>
+                            <div className={`p-6 rounded-2xl border-2 transition-colors ${isInsufficient ? 'bg-red-50 border-red-200' : 'bg-white border-zinc-200'}`}>
                                 <div className="flex items-center gap-3 mb-4">
                                     <FaWallet className={isInsufficient ? 'text-red-500' : 'text-zinc-400'} />
-                                    <h4 className="text-xs font-black uppercase tracking-widest text-zinc-900">{t('wallet_status')}</h4>
+                                    <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-900">{t('wallet_status')}</h4>
                                 </div>
                                 <div className="space-y-3">
                                     <div className="flex justify-between items-center text-sm">
@@ -124,7 +124,7 @@ export default function AccountHelpIndex({ auth, items }: Props) {
                                     </div>
                                     <div className="flex justify-between items-center text-sm pt-2 border-t border-zinc-100">
                                         <span className="text-zinc-500 font-medium">{t('remaining_after')}</span>
-                                        <span className={`font-black ${isInsufficient ? 'text-red-600' : 'text-emerald-600'}`}>
+                                        <span className={`font-semibold ${isInsufficient ? 'text-red-600' : 'text-emerald-600'}`}>
                                             ${balanceAfter.toFixed(2)}
                                         </span>
                                     </div>
@@ -149,14 +149,14 @@ export default function AccountHelpIndex({ auth, items }: Props) {
 
             <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-zinc-200 bg-white/95 backdrop-blur px-4 py-3 flex items-center gap-4 shadow-[0_-8px_30px_-12px_rgba(0,0,0,0.25)]">
                 <div className="flex-1 min-w-0">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{t('charge')}</p>
-                    <p className="text-2xl font-black text-zinc-900 leading-none">${total.toFixed(2)}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('charge')}</p>
+                    <p className="text-2xl font-semibold text-zinc-900 leading-none">${total.toFixed(2)}</p>
                 </div>
                 <button
                     type="submit"
                     form="account-help-form"
                     disabled={processing || !chosen || isInsufficient}
-                    className="shrink-0 py-3.5 px-8 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black uppercase tracking-widest text-sm rounded-xl transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="shrink-0 py-3.5 px-8 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold uppercase tracking-wide text-sm rounded-xl transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     {processing ? t('processing_btn') : t('account_help_pay')}
                 </button>

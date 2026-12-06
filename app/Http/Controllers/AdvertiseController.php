@@ -65,6 +65,10 @@ class AdvertiseController extends Controller
     {
         $data = $request->validate([
             'package' => ['required', 'string'],
+            // Optional brief, so setup can start without a WhatsApp round trip.
+            'promoting' => ['nullable', 'string', 'max:160'],
+            'target_link' => ['nullable', 'url:http,https', 'max:500'],
+            'target_audience' => ['nullable', 'string', 'max:300'],
         ]);
 
         $pkg = AdvertBooking::package($data['package']);
@@ -90,6 +94,9 @@ class AdvertiseController extends Controller
                     'days' => $days,
                     'total' => $total,
                     'status' => 'pending_setup',
+                    'promoting' => $data['promoting'] ?? null,
+                    'target_link' => $data['target_link'] ?? null,
+                    'target_audience' => $data['target_audience'] ?? null,
                 ]);
 
                 $charged = $locked->deductBalance(
@@ -120,8 +127,13 @@ class AdvertiseController extends Controller
                 "New advert booking #{$booking->id}",
                 "{$user->name} paid {$booking->total} for a {$booking->durationLabel()} advert"
                 .($booking->includesVideo() ? ' 🎬 (GENERATE AI VIDEO). ' : ' (boost-only). ')
-                .'MESSAGE THEM to collect: what they\'re promoting, their page link, and the target areas. '
-                .'Then set the campaign up and reply on WhatsApp.',
+                .($booking->promoting
+                    ? "Brief: {$booking->promoting}"
+                        .($booking->target_link ? " | {$booking->target_link}" : '')
+                        .($booking->target_audience ? " | Audience: {$booking->target_audience}" : '')
+                        .'. Confirm anything missing, set the campaign up and reply on WhatsApp.'
+                    : 'MESSAGE THEM to collect: what they\'re promoting, their page link, and the target areas. '
+                        .'Then set the campaign up and reply on WhatsApp.'),
                 [
                     'advert_booking_id' => $booking->id,
                     'wa_phone' => $booking->wa_phone,

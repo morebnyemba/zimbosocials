@@ -1,4 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { PageHeader, inputClass } from '@/Components/app/ui';
 import { PageProps } from '@/types';
 import { useTranslation } from '@/lib/i18n';
 import { getPlatformMeta, dominantPlatform } from '@/lib/platformIcons';
@@ -62,30 +63,25 @@ export default function Services({ services, categories }: Props) {
         <AuthenticatedLayout>
             <Head title={t('service_catalog')} />
 
-            <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-12">
+            <div className="space-y-6">
                 
-                {/* Hero Section */}
-                <div className="relative rounded-[2rem] md:rounded-[3rem] bg-zinc-950 p-8 md:p-16 overflow-hidden shadow-2xl">
-                    <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-emerald-500/20 to-blue-500/20 rounded-full blur-[80px] pointer-events-none" />
-                    
-                    <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
-                        <div className="max-w-2xl">
-                            <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight mb-4">{t('services_hero_title')}</h1>
-                            <p className="text-zinc-400 font-medium text-sm md:text-base leading-relaxed">
-                                {t('services_hero_subtitle')}
-                            </p>
-                        </div>
-
-                        <div className="relative w-full md:max-w-md group">
-                            <FaSearch className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-emerald-400 transition-colors" />
-                            <input 
-                                type="text" 
+                <div>
+                    <PageHeader title={t('services_hero_title')} subtitle={t('services_hero_subtitle')} />
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+                        <div className="relative w-full lg:max-w-md">
+                            <FaSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-zinc-400" />
+                            <input
+                                type="search"
+                                aria-label={t('search_services')}
                                 placeholder={t('search_services')}
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                className="w-full bg-white/10 border-2 border-white/10 rounded-full pl-14 pr-8 py-4 font-bold text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 focus:bg-white/15 transition-all shadow-xl backdrop-blur-md"
+                                className={inputClass + ' pl-10'}
                             />
                         </div>
+                        <Link href={route('advertise.index')} className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900 hover:border-emerald-400 lg:ml-auto">
+                            {t('services_advert_nudge')} <span className="font-semibold underline underline-offset-2">{t('nav_advertise')}</span>
+                        </Link>
                     </div>
                 </div>
 
@@ -96,7 +92,7 @@ export default function Services({ services, categories }: Props) {
                         <select
                             value={active}
                             onChange={(e) => setActive(e.target.value)}
-                            className="w-full bg-white border-2 border-zinc-200 rounded-2xl px-4 py-4 font-black text-zinc-900 focus:outline-none focus:border-emerald-500 transition-all shadow-sm appearance-none"
+                            className="w-full bg-white border-2 border-zinc-200 rounded-2xl px-4 py-4 font-semibold text-zinc-900 focus:outline-none focus:border-emerald-500 transition-all shadow-sm appearance-none"
                         >
                             {categories.map((cat) => (
                                 <option key={cat} value={cat}>{cat}</option>
@@ -113,13 +109,14 @@ export default function Services({ services, categories }: Props) {
                                 <button
                                     key={cat}
                                     onClick={() => setActive(cat)}
-                                    className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm transition-all duration-300 ${
-                                        isSelected 
-                                        ? 'bg-zinc-900 text-white shadow-lg scale-105'
-                                        : 'bg-white text-zinc-500 hover:bg-zinc-100 border border-zinc-200'
+                                    aria-pressed={isSelected}
+                                    className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium capitalize transition ${
+                                        isSelected
+                                        ? 'border-emerald-600 bg-emerald-50 text-emerald-900'
+                                        : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300'
                                     }`}
                                 >
-                                    <meta.icon className={isSelected ? 'text-emerald-400' : meta.color} />
+                                    <meta.icon className={meta.color} />
                                     {cat}
                                 </button>
                             );
@@ -134,12 +131,12 @@ export default function Services({ services, categories }: Props) {
                             <motion.div 
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
-                                className="col-span-full py-32 text-center bg-white rounded-[3rem] border-2 border-dashed border-zinc-200"
+                                className="col-span-full py-32 text-center bg-white rounded-2xl border-2 border-dashed border-zinc-200"
                             >
                                 <div className="h-16 w-16 rounded-3xl bg-zinc-50 flex items-center justify-center mx-auto mb-6 text-zinc-300 text-2xl">
                                     <FaFilter />
                                 </div>
-                                <h3 className="text-xl font-black text-zinc-900 tracking-tight">{t('no_matching_services')}</h3>
+                                <h3 className="text-xl font-semibold text-zinc-900 tracking-tight">{t('no_matching_services')}</h3>
                                 <p className="text-zinc-500 text-sm font-medium mt-2">{t('no_matching_services_hint')}</p>
                             </motion.div>
                         ) : (
@@ -155,7 +152,7 @@ export default function Services({ services, categories }: Props) {
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ delay: idx * 0.05 }}
-                                        className="bg-white rounded-[2rem] border-2 border-zinc-100 p-6 flex flex-col justify-between hover:border-emerald-500 hover:shadow-2xl hover:shadow-emerald-500/10 transition-all group"
+                                        className="bg-white rounded-2xl border-2 border-zinc-100 p-6 flex flex-col justify-between hover:border-emerald-500 hover:shadow-lg hover:shadow-emerald-500/10 transition-all group"
                                     >
                                         <div className="space-y-6">
                                             <div className="flex items-start justify-between">
@@ -163,18 +160,18 @@ export default function Services({ services, categories }: Props) {
                                                     <meta.icon />
                                                 </div>
                                                 <div className="flex flex-col items-end">
-                                                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{t('rate_per_1k')}</p>
-                                                    <p className="text-2xl font-black text-emerald-600 tracking-tighter">${Number(service.rate).toFixed(2)}</p>
+                                                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('rate_per_1k')}</p>
+                                                    <p className="text-2xl font-semibold text-emerald-600 tracking-tight">${Number(service.rate).toFixed(2)}</p>
                                                 </div>
                                             </div>
 
                                             <div className="space-y-2">
-                                                <h3 className="text-lg font-black text-zinc-900 leading-tight group-hover:text-emerald-600 transition-colors">{service.name}</h3>
+                                                <h3 className="text-lg font-semibold text-zinc-900 leading-tight group-hover:text-emerald-600 transition-colors">{service.name}</h3>
                                                 <p className="text-zinc-500 text-xs font-medium leading-relaxed line-clamp-3">
                                                     {service.description || t('service_desc_fallback')}
                                                 </p>
                                                 {cheapestDeal && (
-                                                    <p className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-black">
+                                                    <p className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold">
                                                         🔥 {t('deal_from', { quantity: Number(cheapestDeal.quantity).toLocaleString(), price: Number(cheapestDeal.price).toFixed(2) })}
                                                     </p>
                                                 )}
@@ -182,12 +179,12 @@ export default function Services({ services, categories }: Props) {
 
                                             <div className="grid grid-cols-2 gap-3">
                                                 <div className="px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-100">
-                                                    <p className="text-[9px] font-black uppercase tracking-widest text-zinc-400 mb-1">{t('avg_speed')}</p>
-                                                    <p className="text-xs font-black text-zinc-900 flex items-center gap-1.5"><FaClock className="text-emerald-500" /> {formatTime(service.avg_time_minutes)}</p>
+                                                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-1">{t('avg_speed')}</p>
+                                                    <p className="text-xs font-semibold text-zinc-900 flex items-center gap-1.5"><FaClock className="text-emerald-500" /> {formatTime(service.avg_time_minutes)}</p>
                                                 </div>
                                                 <div className="px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-100">
-                                                    <p className="text-[9px] font-black uppercase tracking-widest text-zinc-400 mb-1">{t('refill')}</p>
-                                                    <p className="text-xs font-black text-zinc-900 flex items-center gap-1.5">
+                                                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-1">{t('refill')}</p>
+                                                    <p className="text-xs font-semibold text-zinc-900 flex items-center gap-1.5">
                                                         {service.is_refill ? <><FaSync className="text-emerald-500" /> {t('yes')}</> : <span className="text-zinc-400">{t('no')}</span>}
                                                     </p>
                                                 </div>
@@ -195,12 +192,12 @@ export default function Services({ services, categories }: Props) {
                                         </div>
 
                                         <div className="mt-6 pt-6 border-t border-zinc-100 flex items-center justify-between">
-                                            <div className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">
+                                            <div className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">
                                                 {Number(service.min_qty).toLocaleString()} - {Number(service.max_qty).toLocaleString()}
                                             </div>
                                             <Link
                                                 href={route('orders.create', { service_id: service.id })}
-                                                className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 text-white pl-5 pr-4 py-2.5 text-sm font-black hover:bg-emerald-500 transition-all shadow-md hover:shadow-emerald-500/30"
+                                                className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 text-white pl-5 pr-4 py-2.5 text-sm font-semibold hover:bg-emerald-500 transition-all shadow-md hover:shadow-emerald-500/30"
                                             >
                                                 {t('order_now')} <FaArrowRight className="text-xs" />
                                             </Link>

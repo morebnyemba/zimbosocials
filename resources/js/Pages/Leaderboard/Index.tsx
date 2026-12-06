@@ -58,21 +58,21 @@ function PodiumCard({ entry, prize, categoryColor }: { entry: RankingEntry; priz
     const isFirst = entry.rank === 1;
 
     return (
-        <div className={`relative flex flex-col items-center rounded-2xl border bg-gradient-to-b ${style.bg} ${style.border} p-5 shadow-lg ${style.glow} transition-all duration-300 hover:scale-105 ${isFirst ? 'order-1 md:-mt-6 z-10' : entry.rank === 2 ? 'order-0' : 'order-2'}`}>
+        <div className={`relative flex flex-col items-center rounded-2xl border bg-gradient-to-b ${style.bg} ${style.border} p-5 shadow-lg ${style.glow} transition-all duration-300  ${isFirst ? 'order-1 md:-mt-6 z-10' : entry.rank === 2 ? 'order-0' : 'order-2'}`}>
             {isFirst && (
-                <div className="absolute -top-4 flex items-center gap-1 rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 px-3 py-1 text-xs font-black text-white shadow-lg">
+                <div className="absolute -top-4 flex items-center gap-1 rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 px-3 py-1 text-xs font-semibold text-white shadow-lg">
                     <Crown className="h-3 w-3" /> CHAMPION
                 </div>
             )}
             <span className="text-4xl mb-2">{style.icon}</span>
-            <div className={`flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-gray-800 to-gray-900 text-xl font-black text-white shadow-inner ${isFirst ? 'ring-4 ring-yellow-400/50' : ''}`}>
+            <div className={`flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-gray-800 to-gray-900 text-xl font-semibold text-white shadow-inner ${isFirst ? 'ring-4 ring-yellow-400/50' : ''}`}>
                 {entry.user_name.charAt(0).toUpperCase()}
             </div>
             <h4 className="mt-3 text-sm font-bold text-gray-900 text-center truncate max-w-[140px]">{entry.user_name}</h4>
-            <p className={`mt-1 text-2xl font-black ${style.text}`}>{formatScore(entry.score)}</p>
+            <p className={`mt-1 text-2xl font-semibold ${style.text}`}>{formatScore(entry.score)}</p>
             {prize && (
                 <div className="mt-3 rounded-lg bg-white/70 px-3 py-2 text-center border border-gray-200/50">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Prize</p>
+                    <p className="text-xs font-bold uppercase tracking-wide text-gray-400">Prize</p>
                     <p className="text-xs font-bold text-gray-800 mt-0.5">{prize.title}</p>
                 </div>
             )}
@@ -93,7 +93,7 @@ function formatScore(score: number): string {
 function RankBadge({ rank }: { rank: number }) {
     if (rank <= 3) {
         const colors = { 1: 'bg-yellow-400 text-yellow-900', 2: 'bg-gray-300 text-gray-700', 3: 'bg-orange-400 text-orange-900' };
-        return <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-black ${colors[rank as 1 | 2 | 3]}`}>{rank}</span>;
+        return <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold ${colors[rank as 1 | 2 | 3]}`}>{rank}</span>;
     }
     return <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-xs font-bold text-gray-500">{rank}</span>;
 }
@@ -121,14 +121,14 @@ export default function LeaderboardIndex({ rankings, myRanks, previousWinners, p
                 <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-8">
 
                     {/* Hero Section */}
-                    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-8 text-white shadow-2xl">
+                    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-8 text-white shadow-lg">
                         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9InAiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTTAgMGg2MHY2MEgweiIgZmlsbD0ibm9uZSIvPjxjaXJjbGUgY3g9IjMwIiBjeT0iMzAiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjcCkiLz48L3N2Zz4=')] opacity-40" />
                         <div className="relative z-10 flex flex-col items-center text-center">
                             <div className="mb-4 flex items-center gap-2 rounded-full bg-yellow-500/20 px-4 py-2 text-sm font-bold text-yellow-400 border border-yellow-500/30">
                                 <Trophy className="h-4 w-4" />
                                 Monthly Champions
                             </div>
-                            <h1 className="text-3xl md:text-4xl font-black tracking-tight">{monthLabel}</h1>
+                            <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">{monthLabel}</h1>
                             <p className="mt-2 max-w-lg text-gray-400">
                                 Compete for real prizes! Refer friends, place orders, and fund your wallet to climb the ranks.
                             </p>
@@ -161,7 +161,7 @@ export default function LeaderboardIndex({ rankings, myRanks, previousWinners, p
                                             </div>
                                             {rank.rank <= 3 && <Flame className="h-4 w-4 text-orange-500 animate-pulse" />}
                                         </div>
-                                        <p className="mt-2 text-3xl font-black text-gray-900">#{rank.rank}</p>
+                                        <p className="mt-2 text-3xl font-semibold text-gray-900">#{rank.rank}</p>
                                         <p className="text-xs text-gray-500 mt-1">Score: {formatScore(rank.score)}</p>
                                     </button>
                                 );
@@ -196,7 +196,7 @@ export default function LeaderboardIndex({ rankings, myRanks, previousWinners, p
                                         <span className="text-lg">{MEDAL_STYLES[prize.rank]?.icon ?? `#${prize.rank}`}</span>
                                         <p className="mt-1 text-xs font-bold text-gray-900 line-clamp-2">{prize.title}</p>
                                         {prize.bonus_amount != null && prize.bonus_amount > 0 && (
-                                            <p className="mt-1 text-[10px] font-semibold text-emerald-600">+ ${prize.bonus_amount} bonus</p>
+                                            <p className="mt-1 text-xs font-semibold text-emerald-600">+ ${prize.bonus_amount} bonus</p>
                                         )}
                                     </div>
                                 ))}
@@ -243,7 +243,7 @@ export default function LeaderboardIndex({ rankings, myRanks, previousWinners, p
                                                     <td className="px-6 py-4"><RankBadge rank={entry.rank} /></td>
                                                     <td className="px-6 py-4 font-medium text-gray-900">
                                                         {entry.user_name}
-                                                        {isMe && <span className="ml-2 text-[10px] font-black text-brand-green bg-brand-green/10 px-2 py-0.5 rounded-full">YOU</span>}
+                                                        {isMe && <span className="ml-2 text-xs font-semibold text-brand-green bg-brand-green/10 px-2 py-0.5 rounded-full">YOU</span>}
                                                     </td>
                                                     <td className="px-6 py-4 text-right font-mono font-bold text-gray-900">{formatScore(entry.score)}</td>
                                                     <td className="px-6 py-4 text-right text-xs text-gray-500">{prize?.title ?? '—'}</td>

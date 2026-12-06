@@ -1,4 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout'
+import { PageHeader, btn } from '@/Components/app/ui';
 import { PageProps } from '@/types'
 import { Head, Link, router, useForm } from '@inertiajs/react'
 import { ArrowRight, BriefcaseBusiness, CheckCircle, CircleDollarSign, ExternalLink, Link2, LifeBuoy, Plus, Trash2, Wallet } from 'lucide-react'
@@ -165,7 +166,7 @@ function SocialLinksPanel({ social_links }: { social_links: SocialLink[] }) {
     }
 
     return (
-        <div className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <h3 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
@@ -313,7 +314,7 @@ function ProofSubmitPanel({ approved_apps }: { approved_apps: ApprovedApp[] }) {
     }
 
     return (
-        <div className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <h3 className="text-lg font-semibold text-slate-900">{t('proof_of_work_approved_contracts')}</h3>
@@ -445,17 +446,10 @@ export default function MarketerDashboard({
     ]
 
     return (
-        <AuthenticatedLayout header={
-            <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold text-slate-900">{t('dashboard')}</h2>
-                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700 capitalize">
-                    {auth.user.role ?? 'marketer'}
-                </span>
-            </div>
-        }>
+        <AuthenticatedLayout>
             <Head title={t('dashboard')} />
 
-            <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+            <div className="space-y-6">
                 {(auth.user as any).marketer_status !== 'approved' && (
                     <div className={`p-4 rounded-2xl border flex items-center gap-4 ${
                         (auth.user as any).marketer_status === 'rejected'
@@ -478,56 +472,15 @@ export default function MarketerDashboard({
                     </div>
                 )}
 
-                <section className="overflow-hidden rounded-[28px] border border-slate-200 bg-[radial-gradient(circle_at_top_left,_rgba(56,189,248,0.22),_transparent_30%),linear-gradient(135deg,#082f49_0%,#0f172a_45%,#172554_100%)] text-white shadow-xl shadow-slate-900/10">
-                    <div className="grid gap-8 px-5 py-6 sm:px-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.95fr)] lg:px-10 lg:py-10">
-                        <div className="min-w-0 space-y-5">
-                            <span className="inline-flex w-fit items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-sky-100">
-                                {t('partner_workspace')}
-                            </span>
-                            <div className="space-y-3">
-                                <h1 className="max-w-3xl break-words text-3xl font-semibold tracking-tight sm:text-4xl">
-                                    {t('marketer_hero_title')}
-                                </h1>
-                                <p className="max-w-2xl break-words text-sm leading-6 text-slate-300 sm:text-base">
-                                    {t('marketer_hero_subtitle')}
-                                </p>
-                            </div>
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                                <Link href={route('orders.create')} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-sky-300 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-200">
-                                    <Plus className="h-4 w-4" />
-                                    {t('new_order')}
-                                </Link>
-                                <Link href={route('wallet.index')} className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/15">
-                                    <Wallet className="h-4 w-4" />
-                                    {t('wallet')}
-                                </Link>
-                                <Link href={route('tickets.index')} className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10">
-                                    <LifeBuoy className="h-4 w-4" />
-                                    {t('support')}
-                                </Link>
-                            </div>
-                        </div>
-
-                        <div className="min-w-0 rounded-[24px] border border-white/10 bg-white/10 p-5 backdrop-blur">
-                            <p className="text-sm font-medium text-slate-300">{t('wallet_balance')}</p>
-                            <p className="mt-2 break-all text-3xl font-semibold tracking-tight sm:text-4xl">{formatCurrency(stats.balance)}</p>
-                            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                                <div className="min-w-0 rounded-2xl border border-white/10 bg-slate-950/20 p-4">
-                                    <p className="truncate text-xs uppercase tracking-[0.2em] text-slate-400">{t('approved_contracts')}</p>
-                                    <p className="mt-2 text-2xl font-semibold">{contract_stats.my_approved_contracts}</p>
-                                </div>
-                                <div className="min-w-0 rounded-2xl border border-white/10 bg-slate-950/20 p-4">
-                                    <p className="truncate text-xs uppercase tracking-[0.2em] text-slate-400">{t('social_accounts')}</p>
-                                    <p className="mt-2 text-2xl font-semibold">{social_links.length}</p>
-                                </div>
-                            </div>
-                            <Link href={route('services.index')} className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-sky-200 transition hover:text-white">
-                                {t('browse_services')}
-                                <ArrowRight className="h-4 w-4" />
-                            </Link>
-                        </div>
-                    </div>
-                </section>
+                <PageHeader
+                    title={t('marketer_hero_title')}
+                    subtitle={t('marketer_hero_subtitle')}
+                    actions={<>
+                        <Link href={route('contracts.index')} className={btn.primary}><BriefcaseBusiness className="h-4 w-4" /> {t('available_contracts')}</Link>
+                        <Link href={route('wallet.index')} className={btn.secondary}><Wallet className="h-4 w-4" /> {t('nav_wallet')}</Link>
+                        <Link href={route('tickets.index')} className={btn.secondary}><LifeBuoy className="h-4 w-4" /> {t('nav_support')}</Link>
+                    </>}
+                />
 
                 <SocialLinksPanel social_links={social_links} />
 
@@ -539,7 +492,7 @@ export default function MarketerDashboard({
                     {statCards.map((card) => {
                         const Icon = card.icon
                         return (
-                            <div key={card.label} className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/70">
+                            <div key={card.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/70">
                                 <div className="flex items-start justify-between gap-4">
                                     <div>
                                         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">{card.label}</p>
@@ -558,14 +511,14 @@ export default function MarketerDashboard({
                 <section className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.95fr)]">
                     {/* Rating summary widget */}
                     {stats.review_count > 0 && (
-                        <div className="xl:col-span-2 rounded-[24px] border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-6 shadow-sm flex flex-wrap items-center justify-between gap-6">
+                        <div className="xl:col-span-2 rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-6 shadow-sm flex flex-wrap items-center justify-between gap-6">
                             <div className="flex items-center gap-5">
                                 <div className="flex flex-col items-center justify-center h-16 w-16 rounded-2xl bg-amber-400/10 border border-amber-200">
-                                    <span className="text-2xl font-black text-amber-500">{stats.avg_rating.toFixed(1)}</span>
-                                    <span className="text-[9px] font-black text-amber-400 uppercase tracking-widest">/ 5</span>
+                                    <span className="text-2xl font-semibold text-amber-500">{stats.avg_rating.toFixed(1)}</span>
+                                    <span className="text-xs font-semibold text-amber-400 uppercase tracking-wide">/ 5</span>
                                 </div>
                                 <div>
-                                    <p className="text-base font-black text-slate-900">Your Rating</p>
+                                    <p className="text-base font-semibold text-slate-900">Your Rating</p>
                                     <div className="flex items-center gap-0.5 mt-1">
                                         {[1,2,3,4,5].map(s => (
                                             <svg key={s} className={`w-4 h-4 ${s <= Math.round(stats.avg_rating) ? 'text-amber-400' : 'text-slate-200'}`} viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
@@ -585,7 +538,7 @@ export default function MarketerDashboard({
                                             </div>
                                             <div className="min-w-0">
                                                 {review.comment && <p className="text-xs text-slate-600 font-medium italic truncate">"{review.comment}"</p>}
-                                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-0.5">
+                                                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mt-0.5">
                                                     {review.reviewer?.name ?? 'Business'}{review.contract ? ` · ${review.contract.title}` : ''}
                                                 </p>
                                             </div>
@@ -595,7 +548,7 @@ export default function MarketerDashboard({
                             )}
                         </div>
                     )}
-                    <div className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/70">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/70">
                         <div className="flex items-center justify-between gap-3">
                             <div>
                                 <h3 className="text-lg font-semibold text-slate-900">{t('available_contracts')}</h3>
@@ -657,7 +610,7 @@ export default function MarketerDashboard({
                         </div>
                     </div>
 
-                    <div className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/70">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/70">
                         <h3 className="text-lg font-semibold text-slate-900">{t('my_contract_applications')}</h3>
                         <p className="mt-1 text-sm text-slate-500">{t('marketer_applications_subtitle')}</p>
 
@@ -684,7 +637,7 @@ export default function MarketerDashboard({
                 </section>
 
                 <section className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.9fr)]">
-                    <div className="rounded-[24px] border border-slate-200 bg-white shadow-sm shadow-slate-200/70">
+                    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/70">
                         <div className="flex items-center justify-between px-6 pt-6 pb-4">
                             <div>
                                 <h3 className="text-lg font-semibold text-slate-900">{t('recent_orders')}</h3>
@@ -712,7 +665,7 @@ export default function MarketerDashboard({
                     </div>
 
                     <div className="space-y-6">
-                        <div className="rounded-[24px] border border-slate-200 bg-slate-950 p-6 text-white shadow-lg shadow-slate-900/10">
+                        <div className="rounded-2xl border border-slate-200 bg-slate-950 p-6 text-white shadow-lg shadow-slate-900/10">
                             <p className="text-sm uppercase tracking-[0.22em] text-slate-400">{t('how_it_works')}</p>
                             <div className="mt-4 space-y-3 text-sm text-slate-300">
                                 <p>{t('how_it_works_1')}</p>

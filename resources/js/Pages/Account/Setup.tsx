@@ -32,13 +32,13 @@ export default function AccountSetup({ current, is_placeholder_email }: Props) {
                     <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-indigo-500/10 text-indigo-500 text-2xl">
                         <FaShieldAlt />
                     </div>
-                    <h1 className="text-3xl font-black tracking-tight text-zinc-900 mb-3">{t('account_setup_title')}</h1>
+                    <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 mb-3">{t('account_setup_title')}</h1>
                     <p className="text-zinc-500 font-medium">{t('account_setup_subtitle')}</p>
                 </div>
 
-                <form onSubmit={submit} className="bg-white rounded-[2rem] border-2 border-zinc-100 p-8 space-y-6 shadow-sm">
+                <form onSubmit={submit} className="bg-white rounded-2xl border-2 border-zinc-100 p-8 space-y-6 shadow-sm">
                     <div>
-                        <label className="mb-2 block text-xs font-black text-zinc-900 uppercase tracking-widest flex items-center gap-2">
+                        <label className="mb-2 block text-xs font-semibold text-zinc-900 uppercase tracking-wide flex items-center gap-2">
                             <FaUserCircle className="text-zinc-400" /> {t('account_setup_username')}
                         </label>
                         <input
@@ -53,7 +53,7 @@ export default function AccountSetup({ current, is_placeholder_email }: Props) {
                     </div>
 
                     <div>
-                        <label className="mb-2 block text-xs font-black text-zinc-900 uppercase tracking-widest flex items-center gap-2">
+                        <label className="mb-2 block text-xs font-semibold text-zinc-900 uppercase tracking-wide flex items-center gap-2">
                             <FaAt className="text-zinc-400" /> {t('account_setup_email')}
                         </label>
                         <input
@@ -75,7 +75,7 @@ export default function AccountSetup({ current, is_placeholder_email }: Props) {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div>
-                            <label className="mb-2 block text-xs font-black text-zinc-900 uppercase tracking-widest flex items-center gap-2">
+                            <label className="mb-2 block text-xs font-semibold text-zinc-900 uppercase tracking-wide flex items-center gap-2">
                                 <FaLock className="text-zinc-400" /> {t('account_setup_password')}
                             </label>
                             <input
@@ -89,7 +89,7 @@ export default function AccountSetup({ current, is_placeholder_email }: Props) {
                             {errors.password && <p className="mt-2 text-xs font-bold text-red-500 flex items-center gap-1"><FaExclamationCircle /> {errors.password}</p>}
                         </div>
                         <div>
-                            <label className="mb-2 block text-xs font-black text-zinc-900 uppercase tracking-widest">{t('account_setup_password_confirm')}</label>
+                            <label className="mb-2 block text-xs font-semibold text-zinc-900 uppercase tracking-wide">{t('account_setup_password_confirm')}</label>
                             <input
                                 type="password"
                                 value={data.password_confirmation}
@@ -106,14 +106,14 @@ export default function AccountSetup({ current, is_placeholder_email }: Props) {
                             href={route('account.setup.skip')}
                             method="post"
                             as="button"
-                            className="text-xs font-black uppercase tracking-widest text-zinc-400 hover:text-zinc-600 transition-colors"
+                            className="text-xs font-semibold uppercase tracking-wide text-zinc-400 hover:text-zinc-600 transition-colors"
                         >
                             {t('account_setup_skip')}
                         </Link>
                         <button
                             type="submit"
                             disabled={processing}
-                            className="py-3.5 px-8 bg-indigo-500 hover:bg-indigo-400 text-white font-black uppercase tracking-widest text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:hover:scale-100"
+                            className="py-3.5 px-8 bg-indigo-500 hover:bg-indigo-400 text-white font-semibold uppercase tracking-wide text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:hover:scale-100"
                         >
                             {processing ? t('processing_btn') : t('account_setup_save')}
                         </button>

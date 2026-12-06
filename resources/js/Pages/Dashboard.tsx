@@ -1,12 +1,13 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import CreateContractSlideOver from '@/Components/CreateContractSlideOver';
+import { Empty, Panel, PanelLink } from '@/Components/app/ui';
 import { useTranslation } from '@/lib/i18n';
 import { useCurrency } from '@/lib/currency';
 import { cn } from '@/lib/utils';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { FiArrowRight, FiCheck, FiCircle, FiHelpCircle, FiPlus } from 'react-icons/fi';
+import { FiCheck, FiCircle, FiHelpCircle, FiPlus } from 'react-icons/fi';
 import { LuGraduationCap, LuMegaphone, LuWallet } from 'react-icons/lu';
 
 type Order = { id: number; charge: number; status: string; created_at: string; service?: { name: string; category: string } };
@@ -49,35 +50,6 @@ const ORDER_STATUS: Record<string, string> = {
     cancelled: 'bg-red-50 text-red-600',
     refunded: 'bg-zinc-100 text-zinc-600',
 };
-
-function Panel({ title, action, children, className }: { title: string; action?: ReactNode; children: ReactNode; className?: string }) {
-    return (
-        <section className={cn('rounded-2xl border border-zinc-200 bg-white', className)}>
-            <header className="flex items-center justify-between gap-4 border-b border-zinc-100 px-5 py-4">
-                <h2 className="font-semibold text-zinc-900">{title}</h2>
-                {action}
-            </header>
-            <div className="p-5">{children}</div>
-        </section>
-    );
-}
-
-function PanelLink({ href, children }: { href: string; children: ReactNode }) {
-    return (
-        <Link href={href} className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 hover:underline">
-            {children} <FiArrowRight className="h-4 w-4" />
-        </Link>
-    );
-}
-
-function Empty({ text, cta }: { text: string; cta?: ReactNode }) {
-    return (
-        <div className="rounded-xl border border-dashed border-zinc-200 px-4 py-6 text-center">
-            <p className="text-sm text-zinc-500">{text}</p>
-            {cta && <div className="mt-3">{cta}</div>}
-        </div>
-    );
-}
 
 export default function Dashboard({
     auth, stats, recent_orders, recent_transactions, campaigns = [], learning = [],
@@ -172,7 +144,7 @@ export default function Dashboard({
                 )}
 
                 <div className="grid gap-6 lg:grid-cols-3">
-                    <div className="space-y-6 lg:col-span-2">
+                    <div className="min-w-0 space-y-6 lg:col-span-2">
                         {isBusiness && (
                             <Panel
                                 title={t('dash_contracts')}
@@ -270,7 +242,7 @@ export default function Dashboard({
                         </Panel>
                     </div>
 
-                    <div className="space-y-6">
+                    <div className="min-w-0 space-y-6">
                         <Panel title={t('dash_learning')} action={<PanelLink href={route('courses.index')}>{t('home_courses_all')}</PanelLink>}>
                             {learning.length === 0 ? (
                                 <Empty text={t('dash_learning_empty')} />

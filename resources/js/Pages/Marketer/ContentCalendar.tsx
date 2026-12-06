@@ -109,7 +109,7 @@ export default function ContentCalendar() {
 
                 <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-4">
                     <div>
-                        <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">
+                        <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">
                             {t('ai_brief_placeholder')}
                         </label>
                         <textarea
@@ -123,7 +123,7 @@ export default function ContentCalendar() {
 
                     <div className="grid gap-4 md:grid-cols-2">
                         <div>
-                            <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">
+                            <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">
                                 {t('ai_calendar_platform')}
                             </label>
                             <select
@@ -140,7 +140,7 @@ export default function ContentCalendar() {
                         </div>
 
                         <div>
-                            <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">
+                            <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">
                                 {t('ai_calendar_tone')}
                             </label>
                             <input
@@ -171,7 +171,7 @@ export default function ContentCalendar() {
                             <h2 className="text-lg font-bold text-gray-900">
                                 {t('ai_generate_calendar')}
                             </h2>
-                            <span className="text-xs font-semibold uppercase tracking-widest text-gray-500">
+                            <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
                                 {result.platform}
                             </span>
                         </div>
@@ -196,7 +196,7 @@ export default function ContentCalendar() {
                                         return (
                                             <div key={key} className="rounded-lg bg-gray-50 p-3 space-y-2">
                                                 <div className="flex items-center justify-between">
-                                                    <span className="text-xs font-bold uppercase tracking-widest text-gray-500">
+                                                    <span className="text-xs font-bold uppercase tracking-wide text-gray-500">
                                                         {t(label)}
                                                     </span>
                                                     <button

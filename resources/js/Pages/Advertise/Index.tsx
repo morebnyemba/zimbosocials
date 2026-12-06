@@ -1,8 +1,11 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { Badge, Field, PageHeader, Panel, btn, inputClass } from '@/Components/app/ui';
 import { PageProps } from '@/types';
 import { useTranslation } from '@/lib/i18n';
-import { Head, useForm } from '@inertiajs/react';
-import { FaBullhorn, FaExclamationCircle, FaFilm, FaStar, FaWallet } from 'react-icons/fa';
+import { useCurrency } from '@/lib/currency';
+import { cn } from '@/lib/utils';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { FiAlertCircle, FiFilm, FiStar } from 'react-icons/fi';
 
 interface Package {
     key: string;
@@ -32,235 +35,169 @@ interface Props extends PageProps {
     campaigns: Campaign[];
 }
 
-const CAMPAIGN_STATUS: Record<string, { key: string; className: string }> = {
-    pending_setup: { key: 'advertise_status_setup', className: 'bg-amber-50 text-amber-700' },
-    active: { key: 'advertise_status_live', className: 'bg-emerald-50 text-emerald-700' },
-    completed: { key: 'advertise_status_done', className: 'bg-zinc-100 text-zinc-600' },
-    cancelled: { key: 'advertise_status_cancelled', className: 'bg-red-50 text-red-600' },
+const CAMPAIGN_STATUS: Record<string, { key: string; tone: 'amber' | 'green' | 'gray' | 'red' }> = {
+    pending_setup: { key: 'advertise_status_setup', tone: 'amber' },
+    active: { key: 'advertise_status_live', tone: 'green' },
+    completed: { key: 'advertise_status_done', tone: 'gray' },
+    cancelled: { key: 'advertise_status_cancelled', tone: 'red' },
 };
 
 const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '');
 
-function MyCampaigns({ campaigns }: { campaigns: Campaign[] }) {
+function CampaignCard({ c }: { c: Campaign }) {
     const { t } = useTranslation();
-    if (campaigns.length === 0) return null;
-
+    const st = CAMPAIGN_STATUS[c.status] ?? { key: c.status, tone: 'gray' as const };
+    const r = c.results;
     return (
-        <section className="mb-12">
-            <h2 className="mb-4 text-xl font-bold text-zinc-900">{t('advertise_my_campaigns')}</h2>
-            <div className="grid gap-4 md:grid-cols-2">
-                {campaigns.map((c) => {
-                    const st = CAMPAIGN_STATUS[c.status] ?? { key: c.status, className: 'bg-zinc-100 text-zinc-600' };
-                    const r = c.results;
-                    return (
-                        <div key={c.id} className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-                            <div className="flex items-start justify-between gap-3">
-                                <div className="min-w-0">
-                                    <p className="font-semibold text-zinc-900">{t('advertise_campaign_label', { label: c.label })}</p>
-                                    {c.promoting && <p className="mt-0.5 truncate text-sm text-zinc-500">{c.promoting}</p>}
-                                </div>
-                                <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${st.className}`}>{t(st.key)}</span>
-                            </div>
-                            <p className="mt-2 text-xs text-zinc-500">
-                                {c.started_at
-                                    ? t('advertise_runs', { start: fmtDate(c.started_at), end: fmtDate(c.ends_at) })
-                                    : t('advertise_booked_on', { date: fmtDate(c.booked_at) })}
-                            </p>
-
-                            {r ? (
-                                <div className="mt-4">
-                                    <div className="grid grid-cols-3 gap-2 text-center">
-                                        {([['reach', r.reach], ['clicks', r.clicks], ['messages', r.messages]] as const).map(([k, v]) => (
-                                            <div key={k} className="rounded-xl bg-zinc-50 py-3">
-                                                <p className="text-lg font-bold text-zinc-900">{v === null ? '—' : v.toLocaleString()}</p>
-                                                <p className="text-xs text-zinc-500">{t(`advertise_metric_${k}`)}</p>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    {r.notes && <p className="mt-3 whitespace-pre-line text-sm text-zinc-600">{r.notes}</p>}
-                                    <p className="mt-2 text-xs text-zinc-400">{t('advertise_results_updated', { date: fmtDate(r.captured_at) })}</p>
-                                </div>
-                            ) : (
-                                c.status !== 'cancelled' && (
-                                    <p className="mt-4 rounded-xl bg-zinc-50 p-3 text-sm text-zinc-500">
-                                        {c.status === 'pending_setup' ? t('advertise_results_setup') : t('advertise_results_pending')}
-                                    </p>
-                                )
-                            )}
-                        </div>
-                    );
-                })}
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+            <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                    <p className="font-semibold text-zinc-900">{t('advertise_campaign_label', { label: c.label })}</p>
+                    {c.promoting && <p className="mt-0.5 truncate text-sm text-zinc-500">{c.promoting}</p>}
+                </div>
+                <Badge tone={st.tone}>{t(st.key)}</Badge>
             </div>
-        </section>
+            <p className="mt-1 text-xs text-zinc-500">
+                {c.started_at ? t('advertise_runs', { start: fmtDate(c.started_at), end: fmtDate(c.ends_at) }) : t('advertise_booked_on', { date: fmtDate(c.booked_at) })}
+            </p>
+            {r ? (
+                <div className="mt-4">
+                    <dl className="grid grid-cols-3 gap-2 text-center">
+                        {([['reach', r.reach], ['clicks', r.clicks], ['messages', r.messages]] as const).map(([k, v]) => (
+                            <div key={k} className="rounded-xl bg-zinc-50 py-3">
+                                <dd className="text-lg font-bold text-zinc-900">{v === null ? '—' : v.toLocaleString()}</dd>
+                                <dt className="text-xs text-zinc-500">{t(`advertise_metric_${k}`)}</dt>
+                            </div>
+                        ))}
+                    </dl>
+                    {r.notes && <p className="mt-3 whitespace-pre-line text-sm text-zinc-600">{r.notes}</p>}
+                    <p className="mt-2 text-xs text-zinc-400">{t('advertise_results_updated', { date: fmtDate(r.captured_at) })}</p>
+                </div>
+            ) : (
+                c.status !== 'cancelled' && (
+                    <p className="mt-4 rounded-xl bg-zinc-50 p-3 text-sm text-zinc-500">
+                        {c.status === 'pending_setup' ? t('advertise_results_setup') : t('advertise_results_pending')}
+                    </p>
+                )
+            )}
+        </div>
     );
 }
 
 export default function AdvertiseIndex({ auth, packages, recommended, campaigns = [] }: Props) {
     const { t } = useTranslation();
+    const { formatUSD } = useCurrency();
     const { data, setData, post, processing, errors } = useForm({
         package: recommended ?? packages[0]?.key ?? '',
+        promoting: '',
+        target_link: '',
+        target_audience: '',
     });
 
     const chosen = packages.find((p) => p.key === data.package);
-    const userBalance = auth.user?.balance !== undefined ? Number(auth.user.balance) : 0;
+    const balance = Number(auth.user?.balance ?? 0);
     const total = chosen ? Number(chosen.price) : 0;
-    const balanceAfter = userBalance - total;
-    const isInsufficient = balanceAfter < 0;
+    const shortfall = Math.max(0, Math.round((total - balance) * 100) / 100);
+    const isInsufficient = shortfall > 0;
 
     function submit(e: React.FormEvent) {
         e.preventDefault();
-        if (!chosen) return;
+        if (!chosen || isInsufficient) return;
         post(route('advertise.store'), { preserveScroll: true });
     }
 
+    const errs = errors as Record<string, string | undefined>;
+
     return (
         <AuthenticatedLayout>
-            <Head title="Advertise" />
+            <Head title={t('nav_advertise')} />
+            <PageHeader title={t('advertise_title')} subtitle={t('advertise_subtitle')} />
 
-            <div className="mx-auto max-w-7xl px-4 py-12 pb-28 lg:pb-12 sm:px-6 lg:px-8">
-                <div className="mb-10 text-center max-w-2xl mx-auto">
-                    <h1 className="text-4xl font-black tracking-tight text-zinc-900 mb-4 flex items-center justify-center gap-3">
-                        <FaBullhorn className="text-indigo-500" /> {t('advertise_title')}
-                    </h1>
-                    <p className="text-zinc-500 font-medium">{t('advertise_subtitle')}</p>
-                </div>
-
-                <MyCampaigns campaigns={campaigns} />
-
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-                    <div className="lg:col-span-8 space-y-4">
-                        {packages.map((pkg) => {
-                            const isSelected = data.package === pkg.key;
-                            return (
-                                <button
-                                    key={pkg.key}
-                                    type="button"
-                                    onClick={() => setData('package', pkg.key)}
-                                    className={`w-full text-left p-6 rounded-3xl border-2 transition-all duration-200 ${
-                                        isSelected
-                                            ? 'border-indigo-500 bg-indigo-50/50 shadow-md scale-[1.01]'
-                                            : 'border-zinc-100 bg-white hover:border-zinc-200 hover:bg-zinc-50'
-                                    }`}
-                                >
-                                    <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-lg font-black text-zinc-900">{pkg.label}</span>
-                                            {pkg.includes_video && (
-                                                <span className="px-2 py-0.5 rounded-md bg-purple-100 text-purple-700 text-[10px] font-black uppercase tracking-widest flex items-center gap-1">
-                                                    <FaFilm size={10} /> {t('advertise_ai_video_tag')}
-                                                </span>
-                                            )}
-                                            {pkg.key === recommended && (
-                                                <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 text-[10px] font-black uppercase tracking-widest flex items-center gap-1">
-                                                    <FaStar size={10} /> {t('advertise_most_popular')}
-                                                </span>
-                                            )}
-                                        </div>
-                                        <span className="text-2xl font-black text-indigo-600">${Number(pkg.price).toFixed(2)}</span>
-                                    </div>
-                                    <p className="text-sm font-medium text-zinc-600 leading-relaxed">{pkg.blurb}</p>
-                                </button>
-                            );
-                        })}
-                        {errors.package && <p className="text-xs font-bold text-red-500 flex items-center gap-1"><FaExclamationCircle /> {errors.package}</p>}
+            {campaigns.length > 0 && (
+                <section className="mb-8">
+                    <h2 className="mb-3 font-semibold text-zinc-900">{t('advertise_my_campaigns')}</h2>
+                    <div className="grid gap-4 md:grid-cols-2">
+                        {campaigns.map((c) => <CampaignCard key={c.id} c={c} />)}
                     </div>
+                </section>
+            )}
 
-                    <div className="lg:col-span-4">
-                        <div className="sticky top-8 space-y-6">
-                            <form onSubmit={submit} id="advertise-form">
-                                <div className="bg-zinc-950 text-white rounded-[2rem] p-8 shadow-2xl relative overflow-hidden">
-                                    <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-indigo-500/20 to-purple-500/20 rounded-full blur-[60px] pointer-events-none" />
-                                    <div className="relative z-10 space-y-6">
-                                        <div className="flex items-center gap-3">
-                                            <div className="p-3 bg-white/10 rounded-xl">
-                                                <FaBullhorn className="text-xl text-indigo-400" />
-                                            </div>
-                                            <h3 className="text-xl font-black">{t('advertise_booking_summary')}</h3>
+            <form onSubmit={submit} className="grid gap-6 lg:grid-cols-5">
+                <div className="min-w-0 space-y-6 lg:col-span-3">
+                    <Panel title={t('advertise_step_package')}>
+                        <div role="radiogroup" aria-label={t('advertise_step_package')} className="grid gap-3 sm:grid-cols-2">
+                            {packages.map((pkg) => {
+                                const selected = data.package === pkg.key;
+                                return (
+                                    <button
+                                        key={pkg.key}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={selected}
+                                        onClick={() => setData('package', pkg.key)}
+                                        className={cn('flex flex-col justify-start rounded-xl border p-4 text-left transition', selected ? 'border-emerald-600 bg-emerald-50/60 ring-1 ring-emerald-600' : 'border-zinc-200 hover:border-zinc-300')}
+                                    >
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="font-semibold text-zinc-900">{pkg.label}</span>
+                                            <span className="text-lg font-bold text-zinc-900">{formatUSD(Number(pkg.price))}</span>
                                         </div>
-
-                                        {chosen && (
-                                            <div className="space-y-4 pt-4 border-t border-white/10 text-sm">
-                                                <div className="flex justify-between items-center">
-                                                    <span className="text-zinc-400 font-medium">{t('advertise_package_label')}</span>
-                                                    <span className="font-bold">{chosen.label}</span>
-                                                </div>
-                                                {chosen.includes_video && (
-                                                    <div className="flex justify-between items-center">
-                                                        <span className="text-zinc-400 font-medium">{t('advertise_includes')}</span>
-                                                        <span className="font-bold text-purple-300">{t('advertise_includes_video')}</span>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
-
-                                        <div className="pt-4 border-t border-white/10">
-                                            <div className="flex justify-between items-end">
-                                                <span className="text-zinc-400 font-bold text-xs uppercase tracking-widest mb-1">{t('charge')}</span>
-                                                <span className="text-4xl font-black text-indigo-400">${total.toFixed(2)}</span>
-                                            </div>
+                                        <div className="mt-1 flex flex-wrap gap-1.5">
+                                            {pkg.key === recommended && <Badge tone="green"><FiStar className="mr-1 h-3 w-3" />{t('advertise_most_popular')}</Badge>}
+                                            {pkg.includes_video && <Badge tone="blue"><FiFilm className="mr-1 h-3 w-3" />{t('advertise_ai_video_tag')}</Badge>}
                                         </div>
-
-                                        <button
-                                            type="submit"
-                                            disabled={processing || !chosen || isInsufficient}
-                                            className="w-full py-4 px-6 bg-indigo-500 hover:bg-indigo-400 text-zinc-950 font-black uppercase tracking-widest text-sm rounded-xl transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed"
-                                        >
-                                            {processing ? t('processing_btn') : t('advertise_pay_book')}
-                                        </button>
-                                        <p className="text-[11px] text-zinc-400 text-center">{t('advertise_pay_note')}</p>
-                                    </div>
-                                </div>
-                            </form>
-
-                            <div className={`p-6 rounded-[2rem] border-2 transition-colors ${isInsufficient ? 'bg-red-50 border-red-200' : 'bg-white border-zinc-200'}`}>
-                                <div className="flex items-center gap-3 mb-4">
-                                    <FaWallet className={isInsufficient ? 'text-red-500' : 'text-zinc-400'} />
-                                    <h4 className="text-xs font-black uppercase tracking-widest text-zinc-900">{t('wallet_status')}</h4>
-                                </div>
-                                <div className="space-y-3">
-                                    <div className="flex justify-between items-center text-sm">
-                                        <span className="text-zinc-500 font-medium">{t('current_balance')}</span>
-                                        <span className="font-bold">${userBalance.toFixed(2)}</span>
-                                    </div>
-                                    <div className="flex justify-between items-center text-sm pt-2 border-t border-zinc-100">
-                                        <span className="text-zinc-500 font-medium">{t('remaining_after')}</span>
-                                        <span className={`font-black ${isInsufficient ? 'text-red-600' : 'text-emerald-600'}`}>
-                                            ${balanceAfter.toFixed(2)}
-                                        </span>
-                                    </div>
-                                </div>
-                                {isInsufficient && (
-                                    <div className="mt-4 p-3 bg-red-100 text-red-800 rounded-xl text-xs font-bold flex gap-2">
-                                        <FaExclamationCircle className="shrink-0 mt-0.5" />
-                                        <span>{t('advertise_insufficient')}</span>
-                                    </div>
-                                )}
-                                {(errors as any).balance && (
-                                    <div className="mt-4 p-3 bg-red-100 text-red-800 rounded-xl text-xs font-bold flex gap-2">
-                                        <FaExclamationCircle className="shrink-0 mt-0.5" />
-                                        <span>{(errors as any).balance}</span>
-                                    </div>
-                                )}
-                            </div>
+                                        <p className="mt-2 text-sm leading-relaxed text-zinc-600">{pkg.blurb}</p>
+                                    </button>
+                                );
+                            })}
                         </div>
-                    </div>
-                </div>
-            </div>
+                        {errs.package && <p className="mt-3 flex items-center gap-1 text-sm text-red-600"><FiAlertCircle /> {errs.package}</p>}
+                    </Panel>
 
-            <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-zinc-200 bg-white/95 backdrop-blur px-4 py-3 flex items-center gap-4 shadow-[0_-8px_30px_-12px_rgba(0,0,0,0.25)]">
-                <div className="flex-1 min-w-0">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{t('charge')}</p>
-                    <p className="text-2xl font-black text-zinc-900 leading-none">${total.toFixed(2)}</p>
+                    <Panel title={t('advertise_step_brief')} description={t('advertise_brief_optional')}>
+                        <div className="space-y-4">
+                            <Field label={t('advertise_promoting')} htmlFor="ad-promoting" error={errs.promoting} hint={t('advertise_promoting_hint')}>
+                                <input id="ad-promoting" maxLength={160} value={data.promoting} onChange={(e) => setData('promoting', e.target.value)} className={inputClass} />
+                            </Field>
+                            <Field label={t('advertise_link')} htmlFor="ad-link" error={errs.target_link} hint={t('advertise_link_hint')}>
+                                <input id="ad-link" type="url" inputMode="url" placeholder="https://facebook.com/yourpage" value={data.target_link} onChange={(e) => setData('target_link', e.target.value)} className={inputClass} />
+                            </Field>
+                            <Field label={t('advertise_audience')} htmlFor="ad-audience" error={errs.target_audience} hint={t('advertise_audience_hint')}>
+                                <textarea id="ad-audience" rows={2} maxLength={300} value={data.target_audience} onChange={(e) => setData('target_audience', e.target.value)} className={inputClass} />
+                            </Field>
+                        </div>
+                    </Panel>
                 </div>
-                <button
-                    type="submit"
-                    form="advertise-form"
-                    disabled={processing || !chosen || isInsufficient}
-                    className="shrink-0 py-3.5 px-8 bg-indigo-500 hover:bg-indigo-400 text-zinc-950 font-black uppercase tracking-widest text-sm rounded-xl transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                    {processing ? t('processing_btn') : t('advertise_pay_book')}
-                </button>
-            </div>
+
+                <div className="min-w-0 lg:col-span-2">
+                    <Panel title={t('advertise_booking_summary')} className="lg:sticky lg:top-24">
+                        {chosen && (
+                            <dl className="space-y-2 text-sm">
+                                <div className="flex justify-between"><dt className="text-zinc-500">{t('advertise_package_label')}</dt><dd className="font-medium text-zinc-900">{chosen.label}</dd></div>
+                                {chosen.includes_video && <div className="flex justify-between"><dt className="text-zinc-500">{t('advertise_includes')}</dt><dd className="font-medium text-zinc-900">{t('advertise_includes_video')}</dd></div>}
+                                <div className="flex justify-between"><dt className="text-zinc-500">{t('current_balance')}</dt><dd className="font-medium text-zinc-900">{formatUSD(balance)}</dd></div>
+                                <div className="flex items-end justify-between border-t border-zinc-100 pt-3"><dt className="font-medium text-zinc-900">{t('charge')}</dt><dd className="text-2xl font-bold text-zinc-900">{formatUSD(total)}</dd></div>
+                            </dl>
+                        )}
+
+                        {isInsufficient ? (
+                            <div className="mt-4 space-y-3">
+                                <p className="flex gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+                                    <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {t('advertise_short_by', { amount: formatUSD(shortfall) })}
+                                </p>
+                                <Link href={route('wallet.index', { amount: shortfall.toFixed(2) })} className={cn(btn.primary, 'w-full py-3')}>
+                                    {t('advertise_top_up_amount', { amount: formatUSD(shortfall) })}
+                                </Link>
+                            </div>
+                        ) : (
+                            <button type="submit" disabled={processing || !chosen} className={cn(btn.primary, 'mt-4 w-full py-3')}>
+                                {processing ? t('processing_btn') : t('advertise_pay_book')}
+                            </button>
+                        )}
+                        {errs.balance && <p className="mt-3 text-sm text-red-600">{errs.balance}</p>}
+                        <p className="mt-3 text-xs text-zinc-500">{t('advertise_pay_note')}</p>
+                    </Panel>
+                </div>
+            </form>
         </AuthenticatedLayout>
     );
 }

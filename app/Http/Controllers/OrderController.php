@@ -6,14 +6,19 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Service;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Services\NotificationService;
 use App\Services\OrderService;
 use App\Services\Upstream\OrderDispatchService;
+use App\Services\Upstream\OrderStatusSyncService;
+use App\Services\Upstream\UpstreamProviderClient;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -25,6 +30,12 @@ class OrderController extends Controller
     public function create(Request $request): Response
     {
         $services = Service::active()->with('promoBundles')->orderBy('category')->orderBy('display_order')->get();
+
+        // A service with no platform (e.g. created outside the admin form)
+        // would otherwise be unreachable here: the form filters by platform.
+        $services->each(function (Service $s): void {
+            $s->platform = $s->platform ?: Service::inferPlatform((string) $s->category);
+        });
 
         // Platform tabs in a stable, sensible order (Service::PLATFORMS) rather
         // than however they happen to sort — restricted to platforms that
@@ -93,7 +104,7 @@ class OrderController extends Controller
                 ['order_id' => $order->id, 'user_name' => $user->name, 'service_name' => $service->name, 'amount' => "\${$order->charge}"]
             );
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('admin_new_order notify failed', ['order_id' => $order->id, 'message' => $e->getMessage()]);
+            Log::error('admin_new_order notify failed', ['order_id' => $order->id, 'message' => $e->getMessage()]);
         }
 
         if (! $result['dispatch']['ok']) {
@@ -143,7 +154,7 @@ class OrderController extends Controller
         $order->load('service');
 
         // Full money trail for this order: the charge plus any refunds.
-        $transactions = \App\Models\Transaction::where('order_id', $order->id)
+        $transactions = Transaction::where('order_id', $order->id)
             ->orderBy('created_at')
             ->get(['id', 'type', 'amount', 'status', 'notes', 'created_at']);
 
@@ -167,8 +178,8 @@ class OrderController extends Controller
      */
     public function syncStatus(
         Order $order,
-        \App\Services\Upstream\OrderStatusSyncService $syncService,
-        \App\Services\Upstream\UpstreamProviderClient $client
+        OrderStatusSyncService $syncService,
+        UpstreamProviderClient $client
     ): RedirectResponse {
         $this->authorize('view', $order);
 
@@ -178,7 +189,7 @@ class OrderController extends Controller
 
         // At most one upstream status call per order per 60s, shared across
         // everyone viewing it (Cache::add is atomic — first caller wins).
-        if (! \Illuminate\Support\Facades\Cache::add("order:user_sync:{$order->id}", true, 60)) {
+        if (! Cache::add("order:user_sync:{$order->id}", true, 60)) {
             return back()->with('info', __('Status was checked moments ago — try again shortly.'));
         }
 
