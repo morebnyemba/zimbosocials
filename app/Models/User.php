@@ -379,6 +379,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $candidate;
     }
 
+    public function courseEnrollments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(CourseEnrollment::class);
+    }
+
     /**
      * Deduct from balance and record a transaction.
      * Returns false if insufficient funds.

@@ -67,6 +67,9 @@ Route::post('/locale', function (Request $req) {
 
 Route::get('/', [MarketingController::class, 'home'])->name('marketing.home');
 Route::get('/contact', [MarketingController::class, 'contact'])->name('marketing.contact');
+// Not in the public-cache group below: the page carries the visitor's auth
+// state in Inertia's shared props, which must never sit in a shared cache.
+Route::get('/advertising', [MarketingController::class, 'advertising'])->name('marketing.advertising');
 
 // Static marketing pages — 5-minute public cache
 Route::middleware('cache.headers:public;max_age=300;etag')->group(function () {
@@ -77,6 +80,11 @@ Route::middleware('cache.headers:public;max_age=300;etag')->group(function () {
     Route::get('/privacy-policy', [MarketingController::class, 'privacy'])->name('marketing.privacy');
     Route::get('/terms-of-service', [MarketingController::class, 'terms'])->name('marketing.terms');
 });
+
+// Courses: catalogue and course pages are public landing pages; enrolling
+// and lessons are in the auth group below.
+Route::get('/courses', [\App\Http\Controllers\CourseController::class, 'index'])->name('courses.index');
+Route::get('/courses/{course}', [\App\Http\Controllers\CourseController::class, 'show'])->name('courses.show');
 
 // Public marketer portfolio
 Route::get('/marketers/{user}', [PortfolioController::class, 'show'])->name('portfolio.show');
@@ -152,6 +160,13 @@ Route::middleware('auth')->group(function () {
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    // Courses (enrol + learn)
+    Route::post('/courses/{course}/enroll', [\App\Http\Controllers\CourseController::class, 'enroll'])
+        ->middleware('throttle:10,1')->name('courses.enroll');
+    Route::get('/courses/{course}/lessons/{lesson}', [\App\Http\Controllers\CourseController::class, 'lesson'])->name('courses.lesson');
+    Route::post('/courses/{course}/lessons/{lesson}/complete', [\App\Http\Controllers\CourseController::class, 'complete'])
+        ->middleware('throttle:60,1')->name('courses.lesson.complete');
+
     // ─── Admin panel ──────────────────────────────────────────────────────────
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');
@@ -205,11 +220,22 @@ Route::middleware('auth')->group(function () {
         Route::put('/services/{service}', [AdminServiceController::class, 'update'])->name('services.update');
         Route::delete('/services/{service}', [AdminServiceController::class, 'destroy'])->name('services.destroy');
 
+        // Courses
+        Route::get('/courses', [\App\Http\Controllers\AdminCourseController::class, 'index'])->name('courses.index');
+        Route::post('/courses', [\App\Http\Controllers\AdminCourseController::class, 'store'])->name('courses.store');
+        Route::get('/courses/{course}/edit', [\App\Http\Controllers\AdminCourseController::class, 'edit'])->whereNumber('course')->name('courses.edit');
+        Route::put('/courses/{course}', [\App\Http\Controllers\AdminCourseController::class, 'update'])->whereNumber('course')->name('courses.update');
+        Route::delete('/courses/{course}', [\App\Http\Controllers\AdminCourseController::class, 'destroy'])->whereNumber('course')->name('courses.destroy');
+        Route::post('/courses/{course}/lessons', [\App\Http\Controllers\AdminCourseController::class, 'storeLesson'])->whereNumber('course')->name('courses.lessons.store');
+        Route::put('/courses/{course}/lessons/{lesson}', [\App\Http\Controllers\AdminCourseController::class, 'updateLesson'])->whereNumber(['course', 'lesson'])->name('courses.lessons.update');
+        Route::delete('/courses/{course}/lessons/{lesson}', [\App\Http\Controllers\AdminCourseController::class, 'destroyLesson'])->whereNumber(['course', 'lesson'])->name('courses.lessons.destroy');
+
         // Sponsored advert bookings (human-fulfilled campaigns)
         Route::get('/adverts', [\App\Http\Controllers\AdminAdvertController::class, 'index'])->name('adverts.index');
         Route::post('/adverts/{advert}/status', [\App\Http\Controllers\AdminAdvertController::class, 'updateStatus'])->name('adverts.status');
         Route::post('/adverts/{advert}/refund', [\App\Http\Controllers\AdminAdvertController::class, 'refund'])->name('adverts.refund');
         Route::post('/adverts/{advert}/message', [\App\Http\Controllers\AdminAdvertController::class, 'message'])->name('adverts.message');
+        Route::post('/adverts/{advert}/results', [\App\Http\Controllers\AdminAdvertController::class, 'recordResults'])->name('adverts.results');
         // Deliver the finished advert video (or a picture) straight into the chat.
         Route::post('/adverts/{advert}/media', [\App\Http\Controllers\AdminAdvertController::class, 'media'])->name('adverts.media');
 

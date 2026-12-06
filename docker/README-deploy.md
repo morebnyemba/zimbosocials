@@ -106,7 +106,8 @@ re-subscribe to `messages`.
 
 ```bash
 docker compose logs -f app        # application log
-docker compose logs -f queue      # queue worker
+docker compose logs -f queue      # notifications/default worker
+docker compose logs -f queue-whatsapp  # inbound WhatsApp worker (the bot)
 docker compose ps                 # health
 docker compose exec app php artisan schedule:list
 docker compose up -d --build      # deploy after a git pull
@@ -116,8 +117,33 @@ docker compose up -d --build      # deploy after a git pull
 
 | | cPanel | here |
 |---|---|---|
-| Queue | cron once a minute | real `queue:work` |
+| Queue | cron once a minute | real `queue:work` (+ a dedicated `queue-whatsapp` worker) |
 | Scheduler | crontab + full php path | `schedule:work` container |
-| Webhook | processed inline (8–13s replies) | can be queued |
+| Webhook | processed inline (8–13s replies) | queued: Meta gets its 200 in milliseconds |
+| Queue/cache/locks | MariaDB rows | Redis (after the cutover below) |
 | ffmpeg | unavailable | installable (Opus voice notes) |
 | PUT/PATCH/DELETE | blocked by mod_security | work normally |
+
+## Moving queue, cache and sessions to Redis
+
+The `redis` container starts with the stack, but nothing uses it until `.env`
+says so, so you choose when to switch. To cut over:
+
+```bash
+# 1. Let the database queue drain so no queued reply is stranded in it.
+docker compose exec queue php artisan queue:monitor database:whatsapp,database:notifications,database:default
+#    (wait until all three show 0)
+
+# 2. Point the app at Redis.
+sed -i -E 's/^QUEUE_CONNECTION=.*/QUEUE_CONNECTION=redis/; s/^CACHE_STORE=.*/CACHE_STORE=redis/; s/^SESSION_DRIVER=.*/SESSION_DRIVER=redis/' .env
+
+# 3. Recreate everything so every container reads the new .env.
+./scripts/deploy.sh --no-pull
+```
+
+Switching `SESSION_DRIVER` signs every web user out once. Leave it on
+`database` if that matters on the day; queue and cache are the parts that help.
+
+To roll back, set the three values back to `database` and deploy again.
+Anything still queued in Redis at that point has to be drained first, with
+`docker compose exec queue php artisan queue:work redis --queue=whatsapp,notifications,default --stop-when-empty`.

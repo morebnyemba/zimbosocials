@@ -4,8 +4,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdvertBooking;
+use App\Models\Course;
 use App\Models\ManualPaymentDetail;
 use App\Models\Service;
+use App\Services\PublicProofService;
 use App\Services\ReferralService;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
@@ -13,32 +16,59 @@ use Inertia\Response;
 
 class MarketingController extends Controller
 {
-    public function home(): Response
+    public function home(PublicProofService $proof): Response
     {
-        $activityServices = Service::active()
-            ->select(['id', 'name', 'name_sn', 'category'])
-            ->inRandomOrder()
-            ->limit(80)
-            ->get();
-
-        $categories = Service::active()
-            ->select('category')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category');
-
-        // Real, self-updating headline numbers so the homepage never advertises
-        // figures that drift away from the actual catalog.
-        $stats = [
-            'services' => Service::active()->count(),
-            'categories' => $categories->count(),
-        ];
-
         return Inertia::render('Marketing/Home', [
-            'activityServices' => $activityServices,
-            'categories' => $categories,
-            'stats' => $stats,
+            'packages' => $this->advertPackages(),
+            'courses' => Course::published()
+                ->withCount('lessons')
+                ->orderBy('sort_order')->orderBy('id')
+                ->limit(3)
+                ->get()
+                ->map(fn (Course $c) => [
+                    'slug' => $c->slug,
+                    'title' => $c->title,
+                    'summary' => $c->summary,
+                    'cover_image' => $c->cover_image,
+                    'price' => (float) $c->price,
+                    'lessons_count' => $c->lessons_count,
+                ]),
+            'platforms' => Cache::remember('marketing:platforms:v1', now()->addHour(), fn () => Service::active()
+                ->select('category')->distinct()->orderBy('category')->pluck('category')),
+            'proof' => $proof->figures(),
         ]);
+    }
+
+    /** Public landing page for sponsored adverts (where ads and shared links point). */
+    public function advertising(PublicProofService $proof): Response
+    {
+        return Inertia::render('Marketing/Advertising', [
+            'packages' => $this->advertPackages(),
+            'proof' => $proof->figures(),
+        ]);
+    }
+
+    /**
+     * Current advert packages for visitors. Grandfathered prices only apply to
+     * signed-in existing customers (AdvertiseController), never here.
+     */
+    private function advertPackages(): array
+    {
+        $recommended = AdvertBooking::recommendedKey();
+
+        return collect(AdvertBooking::packages())
+            ->map(fn (array $pkg, string $key) => [
+                'key' => $key,
+                'label' => $pkg['label'],
+                'days' => (int) $pkg['days'],
+                'price' => AdvertBooking::priceFor($key),
+                'includes_video' => (bool) ($pkg['includes_video'] ?? false),
+                'blurb' => $pkg['blurb'] ?? '',
+                'image' => isset($pkg['image']) ? '/'.ltrim($pkg['image'], '/') : null,
+                'recommended' => $key === $recommended,
+            ])
+            ->values()
+            ->all();
     }
 
     public function services(): Response

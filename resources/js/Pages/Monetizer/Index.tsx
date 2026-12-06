@@ -2,26 +2,16 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
-import { Lock, Unlock, TrendingUp, Wallet, ShoppingCart, CheckCircle, ExternalLink, User, Headphones, Link2 } from 'lucide-react';
-
-interface Service {
-    id: number;
-    name: string;
-    min_qty: number;
-    max_qty: number;
-    rate: number;
-}
+import { Lock, Unlock, TrendingUp, Wallet, ShoppingCart, CheckCircle, User, Headphones, Link2, GraduationCap, Megaphone, AlertTriangle } from 'lucide-react';
 
 interface Requirement {
     key: string;
     label: string;
     target: number | null;
     current: number;
-    order_quantity: number;
-    stat_quantity: number;
+    tracked: boolean;
     progress: number;
     gap: number | null;
-    services: Service[];
 }
 
 interface Platform {
@@ -292,29 +282,10 @@ export default function Index({
                                                 </div>
                                             )}
 
-                                            <div className="flex items-center gap-3 text-xs text-gray-500">
-                                                <span>{t('monetizer_from_orders')}: {req.order_quantity.toLocaleString()}</span>
-                                                <span>{t('monetizer_from_stats')}: {req.stat_quantity.toLocaleString()}</span>
-                                            </div>
-
-                                            {req.gap !== null && req.gap > 0 && req.services.length > 0 && (
-                                                <div className="pt-1">
-                                                    <p className="text-xs text-gray-500 mb-2">
-                                                        {t('monetizer_need_more', { count: req.gap.toLocaleString() })}
-                                                    </p>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {req.services.slice(0, 2).map(service => (
-                                                            <Link
-                                                                key={service.id}
-                                                                href={route('orders.create', { service_id: service.id })}
-                                                                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-brand-green/10 text-brand-green hover:bg-brand-green/20 transition-colors"
-                                                            >
-                                                                {service.name}
-                                                                <ExternalLink className="w-3 h-3" />
-                                                            </Link>
-                                                        ))}
-                                                    </div>
-                                                </div>
+                                            {req.tracked && req.gap !== null && req.gap > 0 && (
+                                                <p className="text-xs text-gray-500">
+                                                    {t('monetizer_to_go', { count: req.gap.toLocaleString() })}
+                                                </p>
                                             )}
 
                                             {req.target !== null && req.current >= req.target && (
@@ -329,6 +300,32 @@ export default function Index({
                             </div>
                         ))}
                     </div>
+                </div>
+
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-6 shadow-sm">
+                    <h2 className="text-lg font-bold text-gray-900">{t('monetizer_next_steps_title')}</h2>
+                    <p className="mt-1 text-sm text-gray-600">{t('monetizer_next_steps_body')}</p>
+                    <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                        <Link href={route('courses.index')} className="rounded-lg border border-emerald-100 bg-white p-4 hover:border-emerald-300">
+                            <GraduationCap className="mb-2 h-5 w-5 text-brand-green" />
+                            <p className="font-semibold text-gray-900">{t('monetizer_step_course')}</p>
+                            <p className="mt-1 text-xs text-gray-500">{t('monetizer_step_course_body')}</p>
+                        </Link>
+                        <Link href={route('advertise.index')} className="rounded-lg border border-emerald-100 bg-white p-4 hover:border-emerald-300">
+                            <Megaphone className="mb-2 h-5 w-5 text-brand-green" />
+                            <p className="font-semibold text-gray-900">{t('monetizer_step_advert')}</p>
+                            <p className="mt-1 text-xs text-gray-500">{t('monetizer_step_advert_body')}</p>
+                        </Link>
+                        <Link href={route('account-help.index')} className="rounded-lg border border-emerald-100 bg-white p-4 hover:border-emerald-300">
+                            <Headphones className="mb-2 h-5 w-5 text-brand-green" />
+                            <p className="font-semibold text-gray-900">{t('monetizer_step_help')}</p>
+                            <p className="mt-1 text-xs text-gray-500">{t('monetizer_step_help_body')}</p>
+                        </Link>
+                    </div>
+                    <p className="mt-4 flex items-start gap-2 text-xs text-amber-800">
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                        {t('monetizer_no_bought_engagement')}
+                    </p>
                 </div>
 
                 <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-4">

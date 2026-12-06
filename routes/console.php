@@ -21,17 +21,16 @@ Schedule::call(function (): void {
 Schedule::command('upstream:sync-orders')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('upstream:sync-services')->dailyAt('02:00')->withoutOverlapping();
 
-// Process queued jobs (WhatsApp/email notifications, etc). QUEUE_CONNECTION=database
-// has no persistent worker on shared hosting, so this is the standard
-// cron-driven substitute: process whatever's queued, then exit — self-limited
-// to 50s so it never runs into (or blocks) the next minute's scheduler tick.
-//
-// --queue is REQUIRED: notifications (emails, WhatsApp, marketing broadcasts)
-// are dispatched onto the 'notifications' queue while order/audit jobs use
-// 'default'. Plain `queue:work` only drains 'default', which silently stranded
-// every notification email forever. List 'notifications' first so time-
-// sensitive mail (login codes, order updates) is sent ahead of bookkeeping.
-Schedule::command('queue:work --queue=notifications,default --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping();
+// Queued jobs are NOT processed from here any more. On the VPS the `queue`
+// and `queue-whatsapp` containers (docker-compose.yml) are long-running
+// workers. The old cron-driven `queue:work --stop-when-empty` was the cPanel
+// substitute for that; left in place it started a second, short-lived worker
+// every minute that competed with the real ones and could tie up the
+// scheduler for 50s during a broadcast. Set QUEUE_VIA_SCHEDULER=true only on a
+// host with no long-running worker.
+if (config('queue.via_scheduler')) {
+    Schedule::command('queue:work --queue=whatsapp,notifications,default --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping();
+}
 
 // Actively poll recently-started Paynow deposits so their status
 // auto-updates (credit/reject) — WhatsApp express payments have no other

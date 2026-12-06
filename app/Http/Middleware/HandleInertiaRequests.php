@@ -69,6 +69,7 @@ class HandleInertiaRequests extends Middleware
                 )
                 : 0,
             'locale' => app()->getLocale(),
+            'contact' => ['whatsapp' => config('marketing.whatsapp_number')],
             'translations' => fn () => app(TranslationService::class)->messages(app()->getLocale()),
             // Cached (rates change rarely) — USD-per-unit rates for any
             // admin-configured display currency. Frontend converts/formats

@@ -28,6 +28,23 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # Queue, cache, locks and sessions. Before this, all of those were rows in
+  # MariaDB: the queue worker polled it every second and every per-phone
+  # WhatsApp session lock was a DB write. AOF persistence so queued jobs
+  # (customer replies waiting to go out) survive a restart; noeviction so Redis
+  # refuses writes rather than silently dropping a queued job under pressure.
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
   app:
     build:
       context: .
@@ -43,12 +60,15 @@ services:
       - LOG_CHANNEL=stderr
       - DB_HOST=db
       - DB_PORT=3306
+      - REDIS_HOST=redis
     volumes:
       # Persist user uploads (payment proofs) and logs across rebuilds.
       - storage_app:/var/www/html/storage/app
       - storage_logs:/var/www/html/storage/logs
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     restart: unless-stopped
 
@@ -97,12 +117,46 @@ services:
       - LOG_CHANNEL=stderr
       - DB_HOST=db
       - DB_PORT=3306
+      - REDIS_HOST=redis
     command: php artisan queue:work --queue=notifications,default --sleep=1 --tries=3 --max-time=3600
     volumes:
       - storage_app:/var/www/html/storage/app
       - storage_logs:/var/www/html/storage/logs
     depends_on:
       db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Inbound WhatsApp messages only. Kept apart from `queue` so a marketing
+  # broadcast or an email backlog on 'notifications' can never sit in front of
+  # a customer waiting for a reply. Two processes so one slow Gemini call
+  # doesn't stall everyone; messages from the SAME phone are still handled one
+  # at a time by the per-phone lock in ProcessInboundWhatsApp.
+  # --timeout must stay above the job's $timeout (75) and below the queue's
+  # retry_after (90), or a slow job is picked up twice and the customer gets
+  # two replies.
+  queue-whatsapp:
+    build:
+      context: .
+      target: app
+    env_file: .env
+    environment:
+      - LOG_CHANNEL=stderr
+      - DB_HOST=db
+      - DB_PORT=3306
+      - REDIS_HOST=redis
+    command: php artisan queue:work --queue=whatsapp --sleep=1 --timeout=80 --max-time=3600
+    deploy:
+      replicas: 2
+    volumes:
+      - storage_app:/var/www/html/storage/app
+      - storage_logs:/var/www/html/storage/logs
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     restart: unless-stopped
 
@@ -118,6 +172,7 @@ services:
       - LOG_CHANNEL=stderr
       - DB_HOST=db
       - DB_PORT=3306
+      - REDIS_HOST=redis
     command: php artisan schedule:work
     volumes:
       - storage_app:/var/www/html/storage/app
@@ -125,10 +180,13 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
   db_data:
+  redis_data:
   storage_app:
   storage_logs:
 

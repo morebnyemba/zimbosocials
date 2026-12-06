@@ -5,7 +5,6 @@ import { createInertiaApp, router } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
 import AppErrorBoundary from './Components/AppErrorBoundary';
-import WhatsAppFloatingButton from './Components/WhatsAppFloatingButton';
 import PwaInstallPrompt from './Components/PwaInstallPrompt';
 import { registerServiceWorker } from './registerSW';
 
@@ -43,7 +42,6 @@ createInertiaApp({
         root.render(
             <AppErrorBoundary>
                 <App {...props} />
-                <WhatsAppFloatingButton />
                 <PwaInstallPrompt />
             </AppErrorBoundary>,
         );
