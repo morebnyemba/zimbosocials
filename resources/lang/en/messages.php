@@ -715,4 +715,20 @@ return [
     'courses_next_lesson' => 'Next lesson',
     'courses_mark_complete' => 'Mark complete and continue',
     'courses_enroll_to_continue' => 'Enrol to continue',
+
+    // Advert campaigns
+    'advertise_my_campaigns' => 'My campaigns',
+    'advertise_campaign_label' => ':label advert',
+    'advertise_status_setup' => 'Setting up',
+    'advertise_status_live' => 'Live',
+    'advertise_status_done' => 'Finished',
+    'advertise_status_cancelled' => 'Cancelled',
+    'advertise_runs' => 'Runs :start to :end',
+    'advertise_booked_on' => 'Booked :date',
+    'advertise_metric_reach' => 'People reached',
+    'advertise_metric_clicks' => 'Clicks',
+    'advertise_metric_messages' => 'Messages',
+    'advertise_results_updated' => 'Updated :date',
+    'advertise_results_setup' => 'Our team is setting up your advert. We will message you on WhatsApp for your details.',
+    'advertise_results_pending' => 'Your first results will appear here once the advert has been running for a day or two.',
 ];

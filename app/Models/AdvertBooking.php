@@ -4,6 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
 /**
  * A paid sponsored-advert campaign booking. Priced flat per week and set up by
@@ -15,6 +18,7 @@ class AdvertBooking extends Model
     protected $fillable = [
         'user_id', 'wa_phone', 'package', 'days', 'weeks', 'weekly_price',
         'total', 'promoting', 'target_link', 'target_audience', 'status', 'notes',
+        'started_at', 'ends_at', 'meta_campaign_id',
     ];
 
     protected $casts = [
@@ -22,11 +26,23 @@ class AdvertBooking extends Model
         'weeks' => 'integer',
         'weekly_price' => 'decimal:2',
         'total' => 'decimal:2',
+        'started_at' => 'datetime',
+        'ends_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function results(): HasMany
+    {
+        return $this->hasMany(AdvertResult::class)->orderByDesc('captured_at');
+    }
+
+    public function latestResult(): HasOne
+    {
+        return $this->hasOne(AdvertResult::class)->latestOfMany('captured_at');
     }
 
     /** All configured packages, keyed by slug. */
@@ -84,7 +100,7 @@ class AdvertBooking extends Model
      * out from under someone mid-conversation. A brand new contact always
      * sees the current price. See config/adverts.php for the actual dates.
      */
-    public static function priceFor(string $key, ?\Illuminate\Support\Carbon $contactSince = null): float
+    public static function priceFor(string $key, ?Carbon $contactSince = null): float
     {
         $pkg = self::package($key);
         if (! $pkg) {
@@ -95,7 +111,7 @@ class AdvertBooking extends Model
         $graceDays = (int) config('adverts.reprice_grace_days', 0);
 
         if ($repricedAt && $graceDays > 0 && $contactSince !== null) {
-            $cutover = \Illuminate\Support\Carbon::parse($repricedAt);
+            $cutover = Carbon::parse($repricedAt);
             if ($contactSince->lt($cutover) && now()->lt($cutover->copy()->addDays($graceDays))) {
                 $old = config("adverts.previous_packages.{$key}.price");
                 if ($old !== null) {

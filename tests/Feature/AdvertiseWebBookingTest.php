@@ -28,7 +28,7 @@ class AdvertiseWebBookingTest extends TestCase
             ->get(route('advertise.index'))
             ->assertInertia(fn (AssertableInertia $p) => $p
                 ->component('Advertise/Index')
-                ->has('packages', 5)
+                ->has('packages', 4)
                 ->where('packages.2.key', 'week1')
                 ->where('packages.2.price', fn ($v) => (float) $v === 25.0)
             );
@@ -85,11 +85,12 @@ class AdvertiseWebBookingTest extends TestCase
         $user->forceFill(['created_at' => now()->subDays(3)])->save();
 
         $this->actingAs($user)
-            ->post(route('advertise.store'), ['package' => 'week1'])
+            ->post(route('advertise.store'), ['package' => 'month1'])
             ->assertSessionHas('success');
 
-        // Grandfathered to the previous $20 price, not the current $25.
-        $this->assertDatabaseHas('advert_bookings', ['user_id' => $user->id, 'total' => 20.00]);
-        $this->assertSame(80.0, (float) $user->fresh()->balance);
+        // month1 is the tier that moved in the last repricing: grandfathered
+        // to the previous $65, not the current $80.
+        $this->assertDatabaseHas('advert_bookings', ['user_id' => $user->id, 'total' => 65.00]);
+        $this->assertSame(35.0, (float) $user->fresh()->balance);
     }
 }

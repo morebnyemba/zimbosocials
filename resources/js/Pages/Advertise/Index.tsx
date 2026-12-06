@@ -14,12 +14,88 @@ interface Package {
     recommended?: boolean;
 }
 
+interface Campaign {
+    id: number;
+    label: string;
+    status: 'pending_setup' | 'active' | 'completed' | 'cancelled' | string;
+    promoting: string | null;
+    total: number;
+    booked_at: string | null;
+    started_at: string | null;
+    ends_at: string | null;
+    results: { reach: number | null; impressions: number | null; clicks: number | null; messages: number | null; notes: string | null; captured_at: string | null } | null;
+}
+
 interface Props extends PageProps {
     packages: Package[];
     recommended: string | null;
+    campaigns: Campaign[];
 }
 
-export default function AdvertiseIndex({ auth, packages, recommended }: Props) {
+const CAMPAIGN_STATUS: Record<string, { key: string; className: string }> = {
+    pending_setup: { key: 'advertise_status_setup', className: 'bg-amber-50 text-amber-700' },
+    active: { key: 'advertise_status_live', className: 'bg-emerald-50 text-emerald-700' },
+    completed: { key: 'advertise_status_done', className: 'bg-zinc-100 text-zinc-600' },
+    cancelled: { key: 'advertise_status_cancelled', className: 'bg-red-50 text-red-600' },
+};
+
+const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '');
+
+function MyCampaigns({ campaigns }: { campaigns: Campaign[] }) {
+    const { t } = useTranslation();
+    if (campaigns.length === 0) return null;
+
+    return (
+        <section className="mb-12">
+            <h2 className="mb-4 text-xl font-bold text-zinc-900">{t('advertise_my_campaigns')}</h2>
+            <div className="grid gap-4 md:grid-cols-2">
+                {campaigns.map((c) => {
+                    const st = CAMPAIGN_STATUS[c.status] ?? { key: c.status, className: 'bg-zinc-100 text-zinc-600' };
+                    const r = c.results;
+                    return (
+                        <div key={c.id} className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                    <p className="font-semibold text-zinc-900">{t('advertise_campaign_label', { label: c.label })}</p>
+                                    {c.promoting && <p className="mt-0.5 truncate text-sm text-zinc-500">{c.promoting}</p>}
+                                </div>
+                                <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${st.className}`}>{t(st.key)}</span>
+                            </div>
+                            <p className="mt-2 text-xs text-zinc-500">
+                                {c.started_at
+                                    ? t('advertise_runs', { start: fmtDate(c.started_at), end: fmtDate(c.ends_at) })
+                                    : t('advertise_booked_on', { date: fmtDate(c.booked_at) })}
+                            </p>
+
+                            {r ? (
+                                <div className="mt-4">
+                                    <div className="grid grid-cols-3 gap-2 text-center">
+                                        {([['reach', r.reach], ['clicks', r.clicks], ['messages', r.messages]] as const).map(([k, v]) => (
+                                            <div key={k} className="rounded-xl bg-zinc-50 py-3">
+                                                <p className="text-lg font-bold text-zinc-900">{v === null ? '—' : v.toLocaleString()}</p>
+                                                <p className="text-xs text-zinc-500">{t(`advertise_metric_${k}`)}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    {r.notes && <p className="mt-3 whitespace-pre-line text-sm text-zinc-600">{r.notes}</p>}
+                                    <p className="mt-2 text-xs text-zinc-400">{t('advertise_results_updated', { date: fmtDate(r.captured_at) })}</p>
+                                </div>
+                            ) : (
+                                c.status !== 'cancelled' && (
+                                    <p className="mt-4 rounded-xl bg-zinc-50 p-3 text-sm text-zinc-500">
+                                        {c.status === 'pending_setup' ? t('advertise_results_setup') : t('advertise_results_pending')}
+                                    </p>
+                                )
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+        </section>
+    );
+}
+
+export default function AdvertiseIndex({ auth, packages, recommended, campaigns = [] }: Props) {
     const { t } = useTranslation();
     const { data, setData, post, processing, errors } = useForm({
         package: recommended ?? packages[0]?.key ?? '',
@@ -48,6 +124,8 @@ export default function AdvertiseIndex({ auth, packages, recommended }: Props) {
                     </h1>
                     <p className="text-zinc-500 font-medium">{t('advertise_subtitle')}</p>
                 </div>
+
+                <MyCampaigns campaigns={campaigns} />
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
                     <div className="lg:col-span-8 space-y-4">

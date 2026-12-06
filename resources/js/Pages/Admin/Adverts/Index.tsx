@@ -1,7 +1,7 @@
 import AdminLayout from '@/Layouts/AdminLayout';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import { Megaphone, Search, Loader2, Send, RotateCcw, CheckCircle2, PlayCircle, Paperclip } from 'lucide-react';
+import { Megaphone, Search, Loader2, Send, RotateCcw, CheckCircle2, PlayCircle, Paperclip, BarChart3 } from 'lucide-react';
 
 interface Booking {
     id: number;
@@ -18,6 +18,9 @@ interface Booking {
     status: string;
     notes: string | null;
     created_at: string;
+    started_at: string | null;
+    ends_at: string | null;
+    latest_result: { reach: number | null; clicks: number | null; messages: number | null; spend: string | null; captured_at: string } | null;
 }
 
 interface Props {
@@ -36,11 +39,43 @@ const STATUS_STYLE: Record<string, string> = {
 
 const label = (s: string) => s.replace('_', ' ');
 
+/** Results snapshot entry for one booking. Spend stays admin-only. */
+function ResultsForm({ booking, onDone }: { booking: Booking; onDone: () => void }) {
+    const form = useForm({ reach: '', clicks: '', messages: '', impressions: '', spend: '', notes: '', notify: true });
+    const field = 'w-full rounded-xl border-2 border-zinc-100 bg-zinc-50 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none';
+
+    return (
+        <form
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.transform((d) => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v === '' ? null : v])));
+                form.post(route('admin.adverts.results', booking.id), { preserveScroll: true, onSuccess: onDone });
+            }}
+            className="grid grid-cols-2 gap-2 rounded-xl bg-indigo-50/50 p-3 sm:grid-cols-5"
+        >
+            {(['reach', 'clicks', 'messages', 'impressions'] as const).map((k) => (
+                <input key={k} type="number" min="0" placeholder={k} value={form.data[k]} onChange={(e) => form.setData(k, e.target.value)} className={field} />
+            ))}
+            <input type="number" min="0" step="0.01" placeholder="ad spend $ (private)" value={form.data.spend} onChange={(e) => form.setData('spend', e.target.value)} className={field} />
+            <textarea rows={2} placeholder="Note for the customer (optional)" value={form.data.notes} onChange={(e) => form.setData('notes', e.target.value)} className={`${field} col-span-2 sm:col-span-4`} />
+            <div className="col-span-2 flex flex-col justify-between gap-2 sm:col-span-1">
+                <label className="flex items-center gap-1.5 text-xs font-semibold text-zinc-600">
+                    <input type="checkbox" checked={form.data.notify} onChange={(e) => form.setData('notify', e.target.checked)} className="rounded border-zinc-300" />
+                    Send to customer
+                </label>
+                <button disabled={form.processing} className="rounded-xl bg-indigo-600 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-40">Save</button>
+            </div>
+            {Object.values(form.errors)[0] && <p className="col-span-full text-xs text-red-600">{Object.values(form.errors)[0]}</p>}
+        </form>
+    );
+}
+
 export default function AdvertsIndex({ bookings, filters, statuses, stats }: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
     const [busy, setBusy] = useState<number | null>(null);
     const [messaging, setMessaging] = useState<number | null>(null);
     const [draft, setDraft] = useState('');
+    const [recording, setRecording] = useState<number | null>(null);
 
     const go = (params: Record<string, string>) =>
         router.get(route('admin.adverts.index'), { ...filters, ...params }, { preserveState: true, replace: true });
@@ -182,6 +217,12 @@ export default function AdvertsIndex({ bookings, filters, statuses, stats }: Pro
                                                 {busy === b.id ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />} Complete
                                             </button>
                                         )}
+                                        {(b.status === 'active' || b.status === 'completed') && (
+                                            <button onClick={() => setRecording(recording === b.id ? null : b.id)}
+                                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100">
+                                                <BarChart3 size={14} /> Results
+                                            </button>
+                                        )}
                                         <button onClick={() => setMessaging(messaging === b.id ? null : b.id)}
                                             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-100 text-zinc-600 text-xs font-bold hover:bg-zinc-200">
                                             <Send size={14} /> Message
@@ -225,6 +266,26 @@ export default function AdvertsIndex({ bookings, filters, statuses, stats }: Pro
                                         </label>
                                     </div>
                                 )}
+
+                                {b.latest_result && (
+                                    <p className="text-xs text-zinc-600">
+                                        📊 {[
+                                            b.latest_result.reach !== null && `${b.latest_result.reach.toLocaleString()} reach`,
+                                            b.latest_result.clicks !== null && `${b.latest_result.clicks.toLocaleString()} clicks`,
+                                            b.latest_result.messages !== null && `${b.latest_result.messages.toLocaleString()} messages`,
+                                        ].filter(Boolean).join(' · ')}
+                                        {b.latest_result.spend !== null && (
+                                            <span className="ml-2 font-semibold text-zinc-800">
+                                                spend ${Number(b.latest_result.spend).toFixed(2)} · margin ${(Number(b.total) - Number(b.latest_result.spend)).toFixed(2)}
+                                            </span>
+                                        )}
+                                        <span className="ml-2 text-zinc-400">{new Date(b.latest_result.captured_at).toLocaleDateString()}</span>
+                                    </p>
+                                )}
+                                {b.ends_at && b.status === 'active' && (
+                                    <p className="text-xs text-zinc-500">Live until {new Date(b.ends_at).toLocaleDateString()}</p>
+                                )}
+                                {recording === b.id && <ResultsForm booking={b} onDone={() => setRecording(null)} />}
 
                                 {b.notes && <p className="text-xs text-zinc-500 italic">Note: {b.notes}</p>}
                             </div>

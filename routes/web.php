@@ -232,6 +232,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/adverts/{advert}/status', [\App\Http\Controllers\AdminAdvertController::class, 'updateStatus'])->name('adverts.status');
         Route::post('/adverts/{advert}/refund', [\App\Http\Controllers\AdminAdvertController::class, 'refund'])->name('adverts.refund');
         Route::post('/adverts/{advert}/message', [\App\Http\Controllers\AdminAdvertController::class, 'message'])->name('adverts.message');
+        Route::post('/adverts/{advert}/results', [\App\Http\Controllers\AdminAdvertController::class, 'recordResults'])->name('adverts.results');
         // Deliver the finished advert video (or a picture) straight into the chat.
         Route::post('/adverts/{advert}/media', [\App\Http\Controllers\AdminAdvertController::class, 'media'])->name('adverts.media');
 

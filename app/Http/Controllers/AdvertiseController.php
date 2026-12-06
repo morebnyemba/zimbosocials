@@ -35,9 +35,29 @@ class AdvertiseController extends Controller
             return $pkg;
         })->values();
 
+        // The customer's own campaigns with their latest results. Spend is
+        // deliberately left out (see AdvertResult::forCustomer()).
+        $campaigns = AdvertBooking::where('user_id', $user->id)
+            ->with('latestResult')
+            ->latest()
+            ->limit(20)
+            ->get()
+            ->map(fn (AdvertBooking $b) => [
+                'id' => $b->id,
+                'label' => $b->packageLabel(),
+                'status' => $b->status,
+                'promoting' => $b->promoting,
+                'total' => (float) $b->total,
+                'booked_at' => $b->created_at?->toIso8601String(),
+                'started_at' => $b->started_at?->toIso8601String(),
+                'ends_at' => $b->ends_at?->toIso8601String(),
+                'results' => $b->latestResult?->forCustomer(),
+            ]);
+
         return Inertia::render('Advertise/Index', [
             'packages' => $packages,
             'recommended' => AdvertBooking::recommendedKey(),
+            'campaigns' => $campaigns,
         ]);
     }
 
