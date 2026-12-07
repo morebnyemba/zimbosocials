@@ -8,7 +8,7 @@ import { useState } from 'react';
 interface TxUser { id: number; name: string; email: string; balance?: string }
 interface Tx {
     id: number; user?: TxUser; type: string; amount: string; status: string;
-    method?: string; reference?: string; reference_code?: string; notes?: string;
+    method?: string; reference?: string; reference_code?: string; payout_reference?: string | null; notes?: string;
     proof_url?: string | null; created_at: string;
 }
 interface Props {
@@ -100,7 +100,7 @@ export default function TransactionsIndex({ transactions, review_queue = [], fil
                         <form onSubmit={e => { e.preventDefault(); go({ search: search || undefined }); }} className="flex gap-2">
                             <div className="relative flex-1">
                                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Name, email, #id or code (ZSD-…)" className={cn(inputClass, 'pl-9')} />
+                                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Name, email, #id, ZSD-… or payout reference" className={cn(inputClass, 'pl-9')} />
                             </div>
                             <button type="submit" className={btn.primary}>Search</button>
                         </form>
@@ -149,6 +149,7 @@ export default function TransactionsIndex({ transactions, review_queue = [], fil
                                         <td className="px-5 py-3"><StatusBadge status={tx.status} /></td>
                                         <td className="px-5 py-3 text-xs text-gray-500">
                                             {tx.method || '—'}
+                                            {tx.payout_reference && <div className="select-all font-mono text-gray-400" title="Payout reference">Paid: {tx.payout_reference}</div>}
                                             {tx.proof_url && <a href={tx.proof_url} target="_blank" rel="noopener noreferrer" className="ml-2 font-medium text-brand-green hover:underline">Proof</a>}
                                         </td>
                                         <td className="whitespace-nowrap px-5 py-3 text-right text-xs text-gray-500">{new Date(tx.created_at).toLocaleDateString()}</td>
@@ -254,6 +255,14 @@ function DepositReview({ tx, onClose }: { tx: Tx; onClose: () => void }) {
 
 function WithdrawalConfirm({ tx, onClose, onReject }: { tx: Tx; onClose: () => void; onReject: () => void }) {
     const [busy, setBusy] = useState(false);
+    const [payoutRef, setPayoutRef] = useState('');
+    const [error, setError] = useState<string | undefined>();
+    const ready = payoutRef.trim().length >= 3;
+    const submit = () => router.post(
+        route('admin.transactions.process-withdrawal', tx.id),
+        { payout_reference: payoutRef.trim() },
+        { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false), onSuccess: onClose, onError: e => setError(e.payout_reference) },
+    );
     return (
         <Modal open onClose={onClose} title="Pay out withdrawal" size="sm">
             <div className="space-y-4">
@@ -266,13 +275,16 @@ function WithdrawalConfirm({ tx, onClose, onReject }: { tx: Tx; onClose: () => v
                     <Row k="Requested">{new Date(tx.created_at).toLocaleString()}</Row>
                 </dl>
                 <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
-                    Send the money first, then mark it paid. Marking it paid tells the marketer the money is on its way and can't be undone.
+                    Send the money first, then record the reference from your EcoCash or bank confirmation. The marketer is sent this reference, and it can't be undone.
                 </p>
+                <Field label="Payment reference" hint="The transaction ID on your EcoCash, InnBucks or bank confirmation." error={error} htmlFor="payout-ref">
+                    <input id="payout-ref" autoFocus value={payoutRef} maxLength={120} onChange={e => { setPayoutRef(e.target.value); setError(undefined); }}
+                        onKeyDown={e => { if (e.key === 'Enter' && ready && !busy) submit(); }} className={cn(inputClass, 'font-mono')} />
+                </Field>
                 <div className="flex gap-2">
                     <button type="button" onClick={onReject} className={cn(btn.secondary, 'flex-1')}>Reject &amp; refund</button>
-                    <button type="button" disabled={busy} className={cn(btn.primary, 'flex-1')}
-                        onClick={() => router.post(route('admin.transactions.process-withdrawal', tx.id), {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false), onSuccess: onClose })}>
-                        I've sent it
+                    <button type="button" disabled={busy || !ready} className={cn(btn.primary, 'flex-1')} onClick={submit}>
+                        Mark as paid
                     </button>
                 </div>
             </div>

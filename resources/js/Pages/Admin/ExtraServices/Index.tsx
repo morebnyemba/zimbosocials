@@ -1,6 +1,8 @@
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { btn, Modal } from '@/Components/app/ui';
+import { cn } from '@/lib/utils';
 import { Wrench, Search, Loader2, Send, RotateCcw, CheckCircle2, PlayCircle } from 'lucide-react';
 
 interface Booking {
@@ -47,8 +49,9 @@ export default function ExtraServicesIndex({ bookings, filters, statuses, stats 
         });
     };
 
+    const [refunding, setRefunding] = useState<Booking | null>(null);
     const refund = (b: Booking) => {
-        if (!confirm(`Cancel booking #${b.id} and refund $${b.total} to ${b.user?.name ?? 'the customer'}?`)) return;
+        setRefunding(null);
         setBusy(b.id);
         router.post(route('admin.extra-services.refund', b.id), {}, {
             preserveScroll: true,
@@ -162,7 +165,7 @@ export default function ExtraServicesIndex({ bookings, filters, statuses, stats 
                                             <Send size={14} /> Message
                                         </button>
                                         {b.status !== 'cancelled' && b.status !== 'completed' && (
-                                            <button onClick={() => refund(b)} disabled={busy === b.id}
+                                            <button onClick={() => setRefunding(b)} disabled={busy === b.id}
                                                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100 disabled:opacity-50">
                                                 <RotateCcw size={14} /> Refund
                                             </button>
@@ -206,6 +209,20 @@ export default function ExtraServicesIndex({ bookings, filters, statuses, stats 
                     )}
                 </div>
             </div>
+
+            <Modal open={!!refunding} onClose={() => setRefunding(null)} title="Cancel and refund" size="sm">
+                {refunding && (
+                    <div className="space-y-4">
+                        <p className="text-sm text-gray-600">
+                            Booking #{refunding.id} is cancelled and <strong className="text-gray-900">${Number(refunding.total).toFixed(2)}</strong> goes back to {refunding.user?.name ?? 'the customer'}'s wallet. Stop any work in progress first.
+                        </p>
+                        <div className="flex gap-2">
+                            <button type="button" onClick={() => setRefunding(null)} className={cn(btn.secondary, 'flex-1')}>Keep it</button>
+                            <button type="button" onClick={() => refund(refunding)} className={cn(btn.danger, 'flex-1')}>Refund ${Number(refunding.total).toFixed(2)}</button>
+                        </div>
+                    </div>
+                )}
+            </Modal>
         </AdminLayout>
     );
 }

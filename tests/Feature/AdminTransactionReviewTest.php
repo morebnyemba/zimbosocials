@@ -98,4 +98,40 @@ class AdminTransactionReviewTest extends TestCase
                 ->where('review_queue.1.id', $withdrawal->id)
                 ->where('review_queue.2.id', $noProof->id));
     }
+
+    public function test_marking_a_withdrawal_paid_requires_and_records_the_payout_reference(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $marketer = User::factory()->create(['role' => 'marketer']);
+        $w = $this->tx($marketer, ['type' => 'withdrawal', 'amount' => -25, 'method' => 'ecocash', 'reference' => '0771234567']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.transactions.process-withdrawal', $w))
+            ->assertSessionHasErrors('payout_reference');
+        $this->assertSame('pending', $w->fresh()->status);
+
+        $this->actingAs($admin)
+            ->post(route('admin.transactions.process-withdrawal', $w), ['payout_reference' => '  MP241207.1530.A12345  '])
+            ->assertRedirect();
+
+        $w->refresh();
+        $this->assertSame('completed', $w->status);
+        $this->assertSame('MP241207.1530.A12345', $w->payout_reference);
+        $this->assertSame($admin->id, (int) $w->processed_by);
+
+        $note = Notification::where('user_id', $marketer->id)->where('type', 'withdrawal_processed')->first();
+        $this->assertNotNull($note);
+        $this->assertStringContainsString('MP241207.1530.A12345', $note->body);
+
+        // Already paid: a second submit must not overwrite the reference.
+        $this->actingAs($admin)
+            ->post(route('admin.transactions.process-withdrawal', $w), ['payout_reference' => 'OTHER-REF'])
+            ->assertSessionHas('error');
+        $this->assertSame('MP241207.1530.A12345', $w->fresh()->payout_reference);
+
+        // Disputes: find it by the reference on the marketer's SMS.
+        $this->actingAs($admin)
+            ->get(route('admin.transactions.index', ['search' => 'A12345']))
+            ->assertInertia(fn (Assert $page) => $page->has('transactions.data', 1)->where('transactions.data.0.id', $w->id));
+    }
 }

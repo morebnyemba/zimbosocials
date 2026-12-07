@@ -16,7 +16,7 @@ class Transaction extends Model
         'user_id', 'order_id', 'type', 'amount',
         'balance_before', 'balance_after',
         'method', 'reference', 'status', 'notes', 'gateway_meta',
-        'proof_url', 'processed_by', 'processed_at', 'admin_notes',
+        'proof_url', 'processed_by', 'processed_at', 'admin_notes', 'payout_reference',
     ];
 
     /** Always include the computed display reference code in serialized output. */

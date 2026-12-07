@@ -38,6 +38,7 @@ class AdminTransactionController extends Controller
                 }
                 $q->orWhere('id', $search)
                     ->orWhere('reference', 'like', "%{$search}%")
+                    ->orWhere('payout_reference', 'like', "%{$search}%")
                     ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
             });
         }
@@ -163,34 +164,59 @@ class AdminTransactionController extends Controller
         return back()->with('success', 'Deposit rejected.');
     }
 
-    public function processWithdrawal(Transaction $transaction): RedirectResponse
+    /**
+     * Mark a manual withdrawal as paid. The admin must record the reference
+     * of the transfer they made (EcoCash/bank/InnBucks), so a disputed payout
+     * can be traced to a real payment instead of "I think I sent it".
+     */
+    public function processWithdrawal(Request $request, Transaction $transaction): RedirectResponse
     {
-        if ($transaction->type !== 'withdrawal' || $transaction->status !== 'pending') {
-            return back()->with('error', 'Cannot process this withdrawal.');
+        $data = $request->validate([
+            'payout_reference' => ['required', 'string', 'min:3', 'max:120'],
+        ], [
+            'payout_reference.required' => 'Enter the reference of the payment you sent.',
+        ]);
+        $payoutReference = trim($data['payout_reference']);
+
+        try {
+            DB::transaction(function () use ($transaction, $payoutReference): void {
+                $locked = Transaction::lockForUpdate()->findOrFail($transaction->id);
+
+                if ($locked->type !== 'withdrawal' || $locked->status !== 'pending') {
+                    throw new \RuntimeException('Cannot process this withdrawal.');
+                }
+
+                $locked->update([
+                    'status' => 'completed',
+                    'payout_reference' => $payoutReference,
+                    'processed_by' => Auth::id(),
+                    'processed_at' => now(),
+                ]);
+
+                AuditLog::dispatchLog(
+                    action: 'transaction.withdrawal_processed',
+                    userId: (int) Auth::id(),
+                    modelType: Transaction::class,
+                    modelId: (int) $locked->id,
+                    oldValues: ['status' => 'pending'],
+                    newValues: ['status' => 'completed', 'payout_reference' => $payoutReference],
+                );
+
+                NotificationService::notify(
+                    $locked->user_id,
+                    'withdrawal_processed',
+                    'Withdrawal Processed',
+                    'Your withdrawal of $'.number_format(abs((float) $locked->amount), 2)." has been sent. Payment reference: {$payoutReference}.",
+                    ['transaction_id' => $locked->id, 'payout_reference' => $payoutReference]
+                );
+            });
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
         }
 
-        $oldStatus = (string) $transaction->status;
-
-        $transaction->update([
-            'status' => 'completed', 'processed_by' => Auth::id(), 'processed_at' => now(),
-        ]);
-
-        AuditLog::dispatchLog(
-            action: 'transaction.withdrawal_processed',
-            userId: (int) Auth::id(),
-            modelType: Transaction::class,
-            modelId: (int) $transaction->id,
-            oldValues: ['status' => $oldStatus],
-            newValues: ['status' => 'completed'],
-        );
-
-        NotificationService::notify($transaction->user_id, 'withdrawal_processed', 'Withdrawal Processed',
-            'Your withdrawal of $'.abs((float) $transaction->amount).' has been processed.');
-
-        // Bust admin dashboard caches
         Cache::forget('admin:pending_withdrawals');
 
-        return back()->with('success', 'Withdrawal processed.');
+        return back()->with('success', 'Withdrawal marked as paid.');
     }
 
     /**
