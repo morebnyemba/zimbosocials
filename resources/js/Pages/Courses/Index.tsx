@@ -1,5 +1,6 @@
 import { useTranslation } from '@/lib/i18n';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { PageHero } from '@/Components/Marketing/Kit';
 import { BookOpen, CheckCircle2, GraduationCap, PlayCircle } from 'lucide-react';
 import CourseShell from './CourseShell';
 
@@ -20,19 +21,23 @@ export default function CoursesIndex({ courses }: { courses: CourseCard[] }) {
     const { t } = useTranslation();
     const mine = courses.filter((c) => c.enrolled);
     const others = courses.filter((c) => !c.enrolled);
+    // Visitors get the public-site hero; signed-in customers stay in dashboard style.
+    const guest = !(usePage().props as any).auth?.user;
 
     return (
         <CourseShell title={t('courses_title')} description={t('courses_subtitle')}>
             <Head title={t('courses_title')} />
 
-            <div className="mx-auto max-w-6xl px-4 py-10 pb-28 sm:px-6 lg:px-8 lg:pb-12">
-                <header className="mb-10 max-w-2xl">
+            {guest && <PageHero eyebrow={t('courses_eyebrow')} title={t('courses_title')} subtitle={t('courses_subtitle')} />}
+
+            <div className={guest ? 'mx-auto max-w-7xl px-5 py-16 sm:px-6 lg:px-8' : 'mx-auto max-w-6xl px-4 py-10 pb-28 sm:px-6 lg:px-8 lg:pb-12'}>
+                {!guest && <header className="mb-10 max-w-2xl">
                     <p className="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700">
                         <GraduationCap className="h-4 w-4" /> {t('courses_eyebrow')}
                     </p>
                     <h1 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">{t('courses_title')}</h1>
                     <p className="mt-3 text-zinc-600">{t('courses_subtitle')}</p>
-                </header>
+                </header>}
 
                 {mine.length > 0 && (
                     <section className="mb-12">

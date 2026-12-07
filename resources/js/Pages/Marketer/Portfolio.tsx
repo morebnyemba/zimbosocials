@@ -1,4 +1,5 @@
 import MarketingLayout from '@/Layouts/MarketingLayout';
+import { HeroGlow } from '@/Components/Marketing/Kit';
 import { Head } from '@inertiajs/react';
 
 interface PortfolioItem { id: number; title: string; platform: string; url: string; thumbnail_url?: string; description?: string; metrics?: any; }
@@ -14,53 +15,51 @@ export default function Portfolio({ marketer, portfolio, socials, stats }: Props
     return (
         <MarketingLayout>
             <Head title={`${marketer.name} - Portfolio`} />
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
-                {/* Profile Header */}
-                <div className="text-center space-y-4">
-                    <div className="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white text-3xl font-bold">
-                        {marketer.profile_image_url ? <img src={marketer.profile_image_url} alt={marketer.name} className="w-full h-full rounded-full object-cover" /> : marketer.name.charAt(0).toUpperCase()}
+            {/* Profile header on the site's dark band so white text is readable. */}
+            <section className="relative overflow-hidden bg-brand-ink text-white">
+                <HeroGlow />
+                <div className="relative mx-auto max-w-4xl space-y-5 px-5 py-14 text-center sm:px-6">
+                    <div className="mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-brand-gold font-display text-3xl font-bold text-brand-ink ring-4 ring-white/10">
+                        {marketer.profile_image_url ? <img src={marketer.profile_image_url} alt={marketer.name} className="h-full w-full object-cover" /> : marketer.name.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                        <h1 className="text-3xl font-bold text-white">{marketer.name}</h1>
-                        {marketer.company_name && <p className="text-gray-400">{marketer.company_name}</p>}
-                        {marketer.bio && <p className="text-gray-500 mt-2 max-w-lg mx-auto">{marketer.bio}</p>}
+                        <h1 className="font-display text-4xl font-extrabold tracking-tight">{marketer.name}</h1>
+                        {marketer.company_name && <p className="mt-1 text-white/70">{marketer.company_name}</p>}
+                        {marketer.bio && <p className="mx-auto mt-3 max-w-lg leading-relaxed text-white/70">{marketer.bio}</p>}
                     </div>
-                    <div className="flex justify-center gap-4">
-                        <div className="px-4 py-2 rounded-xl bg-gray-900/60 border border-white/5"><span className="text-white font-bold">{stats.completed_contracts}</span> <span className="text-gray-400 text-sm">contracts</span></div>
-                        <div className="px-4 py-2 rounded-xl bg-gray-900/60 border border-white/5"><span className="text-white font-bold">{stats.social_accounts}</span> <span className="text-gray-400 text-sm">platforms</span></div>
+                    <div className="flex justify-center gap-3">
+                        <div className="rounded-full bg-white/10 px-4 py-2"><span className="font-bold">{stats.completed_contracts}</span> <span className="text-sm text-white/65">contracts</span></div>
+                        <div className="rounded-full bg-white/10 px-4 py-2"><span className="font-bold">{stats.social_accounts}</span> <span className="text-sm text-white/65">platforms</span></div>
                     </div>
-
-                    {/* Social Links */}
                     {socials.length > 0 && (
-                        <div className="flex justify-center gap-3 flex-wrap">
+                        <div className="flex flex-wrap justify-center gap-2">
                             {socials.map(s => (
-                                <a key={s.id} href={s.url} target="_blank" rel="noopener" className={`px-4 py-2 rounded-xl bg-gradient-to-r ${platformColors[s.platform.toLowerCase()] || 'from-gray-700 to-gray-800'} text-white text-sm hover:opacity-80 transition-opacity`}>
+                                <a key={s.id} href={s.url} target="_blank" rel="noopener" className={`rounded-full bg-gradient-to-r px-4 py-2 text-sm text-white transition-opacity hover:opacity-80 ${platformColors[s.platform.toLowerCase()] || 'from-gray-700 to-gray-800'}`}>
                                     {s.platform} {s.username && `@${s.username}`}
                                 </a>
                             ))}
                         </div>
                     )}
                 </div>
+            </section>
 
-                {/* Portfolio Grid */}
-                {portfolio.length > 0 && (
+            <div className="mx-auto max-w-4xl px-5 py-12 sm:px-6">
+                {portfolio.length > 0 ? (
                     <div>
-                        <h2 className="text-xl font-semibold text-white mb-4">Portfolio</h2>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <h2 className="mb-5 font-display text-2xl font-bold text-brand-ink">Portfolio</h2>
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             {portfolio.map(item => (
-                                <a key={item.id} href={item.url} target="_blank" rel="noopener" className="rounded-2xl border border-white/5 bg-gray-900/60 p-5 hover:border-white/10 transition-colors group">
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <span className={`px-2 py-0.5 text-xs rounded-full bg-gradient-to-r ${platformColors[item.platform.toLowerCase()] || 'from-gray-700 to-gray-800'} text-white`}>{item.platform}</span>
-                                    </div>
-                                    <h3 className="text-white font-medium group-hover:text-violet-400 transition-colors">{item.title}</h3>
-                                    {item.description && <p className="text-sm text-gray-500 mt-1 line-clamp-2">{item.description}</p>}
+                                <a key={item.id} href={item.url} target="_blank" rel="noopener" className="group rounded-[1.5rem] bg-white p-5 ring-1 ring-brand-ink/10 transition hover:ring-brand-ink/30">
+                                    <span className={`inline-block rounded-full bg-gradient-to-r px-2.5 py-0.5 text-xs text-white ${platformColors[item.platform.toLowerCase()] || 'from-gray-700 to-gray-800'}`}>{item.platform}</span>
+                                    <h3 className="mt-3 font-semibold text-brand-ink group-hover:text-brand-orange">{item.title}</h3>
+                                    {item.description && <p className="mt-1 line-clamp-2 text-sm text-zinc-600">{item.description}</p>}
                                 </a>
                             ))}
                         </div>
                     </div>
+                ) : (
+                    <p className="py-12 text-center text-zinc-500">No portfolio items yet</p>
                 )}
-
-                {portfolio.length === 0 && <p className="text-center text-gray-500 py-12">No portfolio items yet</p>}
             </div>
         </MarketingLayout>
     );

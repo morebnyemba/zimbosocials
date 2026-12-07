@@ -17,11 +17,19 @@ export default function WhatsAppFloatingButton({ mode = 'support' }: { mode?: 's
     const [isVisible, setIsVisible] = useState(false);
     const [showModal, setShowModal] = useState(false);
 
-    // Delay showing the button slightly so it doesn't pop in aggressively on load
+    // Support: appear after a short delay. Sales: marketing pages already put a
+    // WhatsApp button in the hero, so the floating one waits until the visitor
+    // has scrolled past it instead of covering it on phones.
     useEffect(() => {
+        if (mode === 'sales') {
+            const onScroll = () => setIsVisible(window.scrollY > 560);
+            onScroll();
+            window.addEventListener('scroll', onScroll, { passive: true });
+            return () => window.removeEventListener('scroll', onScroll);
+        }
         const timer = setTimeout(() => setIsVisible(true), 1500);
         return () => clearTimeout(timer);
-    }, []);
+    }, [mode]);
 
     if (!isVisible || !phoneNumber) return null;
 

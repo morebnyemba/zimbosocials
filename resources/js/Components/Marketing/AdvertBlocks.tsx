@@ -25,7 +25,8 @@ export function whatsappLink(number: string, text: string): string {
 const compact = (n: number) =>
   n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M+` : n >= 10_000 ? `${Math.floor(n / 1000)}k+` : `${n.toLocaleString()}+`
 
-export function ProofStrip({ proof, className }: { proof: ProofFigures; className?: string }) {
+/** Real figures only. Renders nothing until at least one figure clears its minimum. */
+export function ProofStrip({ proof, tone = "light", className }: { proof: ProofFigures; tone?: "light" | "dark"; className?: string }) {
   const { t } = useTranslation()
   const items = (
     [
@@ -40,16 +41,14 @@ export function ProofStrip({ proof, className }: { proof: ProofFigures; classNam
   if (items.length === 0) return null
 
   return (
-    <section className={cn("border-b border-zinc-200 bg-white", className)}>
-      <dl className={`mx-auto grid max-w-7xl gap-6 ${items.length > 1 ? "grid-cols-2" : "grid-cols-1"} px-4 py-8 sm:px-6 md:flex md:justify-center md:gap-16 lg:px-8`}>
-        {items.map(([k, label]) => (
-          <div key={k} className="text-center">
-            <dt className="text-sm text-zinc-500">{label}</dt>
-            <dd className="text-2xl font-bold text-zinc-900 sm:text-3xl">{compact(proof[k] as number)}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <dl className={cn("flex flex-wrap gap-x-10 gap-y-4", className)}>
+      {items.map(([k, label]) => (
+        <div key={k}>
+          <dd className={cn("font-display text-3xl font-extrabold tracking-tight sm:text-4xl", tone === "dark" ? "text-white" : "text-brand-ink")}>{compact(proof[k] as number)}</dd>
+          <dt className={cn("mt-0.5 text-sm", tone === "dark" ? "text-white/60" : "text-zinc-500")}>{label}</dt>
+        </div>
+      ))}
+    </dl>
   )
 }
 
@@ -57,45 +56,52 @@ export function PackageCard({ pkg, whatsapp, highlight = false }: { pkg: AdvertP
   const { t } = useTranslation()
   const signedIn = Boolean((usePage().props as any).auth?.user)
   const perDay = pkg.days > 0 ? pkg.price / pkg.days : pkg.price
+  const dark = pkg.recommended || highlight
 
   return (
     <div
       className={cn(
-        "relative flex h-full flex-col rounded-2xl border bg-white p-6",
-        pkg.recommended || highlight ? "border-emerald-600 shadow-lg ring-1 ring-emerald-600" : "border-zinc-200",
+        "relative flex h-full flex-col rounded-[1.75rem] p-6 sm:p-7",
+        dark ? "bg-brand-ink text-white shadow-[0_24px_60px_-24px_rgba(7,42,6,0.8)]" : "bg-white text-brand-ink ring-1 ring-brand-ink/10",
       )}
     >
       {pkg.recommended && (
-        <span className="absolute -top-3 left-6 inline-flex items-center gap-1 rounded-full bg-emerald-700 px-3 py-1 text-xs font-semibold text-white">
+        <span className="absolute -top-3 right-6 inline-flex items-center gap-1 rounded-full bg-brand-gold px-3 py-1 text-xs font-bold text-brand-ink">
           <FiStar className="h-3 w-3" /> {t("ads_most_popular")}
         </span>
       )}
-      <p className="text-sm font-medium text-zinc-500">{t("ads_package_days", { label: pkg.label })}</p>
-      <p className="mt-1 flex items-baseline gap-2">
-        <span className="text-4xl font-bold tracking-tight text-zinc-900">${pkg.price.toFixed(0)}</span>
-        {pkg.days > 1 && <span className="text-sm text-zinc-500">{t("ads_per_day", { price: perDay.toFixed(2) })}</span>}
+      <p className={cn("text-sm font-semibold uppercase tracking-[0.12em]", dark ? "text-brand-gold" : "text-brand-orange")}>{t("ads_package_days", { label: pkg.label })}</p>
+      <p className="mt-3 flex items-baseline gap-2">
+        <span className="font-display text-5xl font-extrabold tracking-tight">${pkg.price.toFixed(0)}</span>
+        {pkg.days > 1 && <span className={cn("text-sm", dark ? "text-white/60" : "text-zinc-500")}>{t("ads_per_day", { price: perDay.toFixed(2) })}</span>}
       </p>
-      <p className="mt-3 flex-1 text-sm leading-relaxed text-zinc-600">{pkg.blurb}</p>
+      <p className={cn("mt-4 flex-1 text-[0.95rem] leading-relaxed", dark ? "text-white/75" : "text-zinc-600")}>{pkg.blurb}</p>
       {pkg.includes_video && (
-        <p className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-emerald-800">
-          <FiFilm className="h-4 w-4" /> {t("ads_includes_video")}
+        <p className={cn("mt-4 inline-flex items-center gap-2 text-sm font-semibold", dark ? "text-white" : "text-brand-ink")}>
+          <span className={cn("flex h-7 w-7 items-center justify-center rounded-full", dark ? "bg-white/10" : "bg-brand-cream")}>
+            <FiFilm className="h-3.5 w-3.5" />
+          </span>
+          {t("ads_includes_video")}
         </p>
       )}
 
-      <div className="mt-5 grid gap-2">
+      <div className="mt-6 grid gap-2">
         {whatsapp && (
           <a
             href={whatsappLink(whatsapp, t("wa_prefill_package", { label: pkg.label, price: pkg.price.toFixed(0) }))}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 font-semibold text-white transition hover:brightness-95"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3 font-semibold text-white transition hover:brightness-95"
           >
             <FaWhatsapp className="h-5 w-5" /> {t("ads_book_whatsapp")}
           </a>
         )}
         <Link
           href={signedIn ? route("advertise.index") : route("register")}
-          className="inline-flex items-center justify-center gap-1 rounded-xl border border-zinc-300 px-4 py-2.5 text-sm font-semibold text-zinc-800 transition hover:border-zinc-400"
+          className={cn(
+            "inline-flex items-center justify-center gap-1 rounded-full px-4 py-2.5 text-sm font-semibold transition",
+            dark ? "text-white/85 hover:text-white" : "text-brand-ink/80 hover:text-brand-ink",
+          )}
         >
           {t("ads_book_online")} <FiArrowRight className="h-4 w-4" />
         </Link>

@@ -14,11 +14,18 @@ export default {
         extend: {
             fontFamily: {
                 sans: ['Inter', ...defaultTheme.fontFamily.sans],
+                display: ['"Bricolage Grotesque"', 'Inter', ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 brand: {
                     green: '#0B3E09',
                     orange: '#DC7112',
+                    // Public-site palette: deep green ink, warm cream paper,
+                    // and the flag's gold/red used sparingly as accents.
+                    ink: '#072A06',
+                    cream: '#FBF6EC',
+                    gold: '#F5B800',
+                    red: '#D21034',
                 }
             },
             keyframes: {
