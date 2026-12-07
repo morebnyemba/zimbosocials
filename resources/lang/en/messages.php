@@ -802,7 +802,7 @@ return [
     'home_faq5_q' => 'Will buying followers get my page monetised?',
     'home_faq5_a' => 'No. Facebook, YouTube and TikTok detect bought engagement and it can get your application rejected. Real reach from adverts and better content are what count.',
     'home_faq6_q' => 'How soon does my advert go live?',
-    'home_faq6_a' => 'Usually within 24 hours of receiving your content and payment, after Meta approves the advert.',
+    'home_faq6_a' => 'Within 2 days of receiving your content and payment. Meta reviews every advert before it runs, and we message you on WhatsApp the moment yours is live.',
     'home_final_title' => 'Ready to reach more customers?',
     'home_final_body' => 'Tell us about your business on WhatsApp and we will recommend a package.',
     'ads_seo_title' => 'Advert packages: Facebook & Instagram ads in Zimbabwe',
