@@ -82,4 +82,30 @@ class RegistrationTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_self_registered_marketer_waits_for_review(): void
+    {
+        $this->post('/register', [
+            'name' => 'New Marketer', 'username' => 'new_marketer', 'email' => 'mkt@example.com',
+            'whatsapp_number' => '263771234597', 'password' => 'password', 'password_confirmation' => 'password',
+            'role' => 'marketer', 'account_type' => 'marketer',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('users', ['email' => 'mkt@example.com', 'role' => 'marketer', 'marketer_status' => 'pending']);
+    }
+
+    public function test_normalize_command_fixes_local_numbers_and_skips_duplicates(): void
+    {
+        $local = User::factory()->create(['whatsapp_number' => '0771111111', 'phone' => '0771111111']);
+        $dupe = User::factory()->create(['whatsapp_number' => '0772222222']);
+        User::factory()->create(['whatsapp_number' => '263772222222']);
+
+        $this->artisan('users:normalize-whatsapp')->assertSuccessful();
+        $this->assertSame('0771111111', $local->fresh()->whatsapp_number); // dry run writes nothing
+
+        $this->artisan('users:normalize-whatsapp --apply')->assertSuccessful();
+        $this->assertSame('263771111111', $local->fresh()->whatsapp_number);
+        $this->assertSame('263771111111', $local->fresh()->phone);
+        $this->assertSame('0772222222', $dupe->fresh()->whatsapp_number);
+    }
 }

@@ -153,6 +153,12 @@ class AuthController extends Controller
 
         // accept account path fields from multi-step registration form
         $user->role = in_array($request->input('role'), ['user', 'marketer']) ? $request->input('role') : 'user';
+        // Self-registered marketers wait for review before they can apply to
+        // paid contracts (BusinessContractPolicy checks this). The column
+        // defaults to 'approved', which used to skip the admin queue entirely.
+        if ($user->role === 'marketer') {
+            $user->marketer_status = 'pending';
+        }
         $user->account_type = in_array($request->input('account_type'), ['individual', 'business', 'marketer']) ? $request->input('account_type') : 'individual';
         $user->company_name = $request->input('company_name') ? strip_tags($request->input('company_name')) : null;
         $user->save();
@@ -166,7 +172,8 @@ class AuthController extends Controller
         NotificationService::notifyAdmins(
             'admin_new_registration',
             'New User Registered',
-            "{$user->name} ({$user->email}) just signed up as a {$user->role}.",
+            "{$user->name} ({$user->email}) just signed up as a {$user->role}."
+                .($user->role === 'marketer' ? ' Review them in Admin → Marketers before they can take contracts.' : ''),
             ['user_name' => $user->name, 'user_email' => $user->email, 'role' => $user->role]
         );
 
