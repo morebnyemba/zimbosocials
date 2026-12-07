@@ -29,10 +29,15 @@ interface Props {
     bookings: { data: Booking[]; links: { url: string | null; label: string; active: boolean }[]; total: number; from: number | null; to: number | null; last_page: number };
     filters: { status?: string; search?: string };
     statuses: string[];
-    stats: { pending_setup: number; active: number; completed: number; cancelled: number; revenue: number };
+    stats: { pending_setup: number; active: number; completed: number; cancelled: number; revenue: number; setup_overdue: number };
+    slaHours: number;
+    warnHours: number;
 }
 
 const label = (s: string) => s.replace(/_/g, ' ');
+/** Hours since payment for a booking still awaiting setup (the 2-day go-live clock). */
+const setupAge = (b: Booking) => (Date.now() - new Date(b.created_at).getTime()) / 3_600_000;
+
 const isOverdue = (b: Booking) => b.status === 'active' && !!b.ends_at && new Date(b.ends_at).getTime() < Date.now();
 const duration = (b: Booking) => {
     if (!b.days) return b.package;
@@ -72,7 +77,7 @@ function ResultsForm({ booking, onDone }: { booking: Booking; onDone: () => void
     );
 }
 
-export default function AdvertsIndex({ bookings, filters, statuses, stats }: Props) {
+export default function AdvertsIndex({ bookings, filters, statuses, stats, slaHours, warnHours }: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
     const [busy, setBusy] = useState<number | null>(null);
     const [messaging, setMessaging] = useState<number | null>(null);
@@ -120,7 +125,7 @@ export default function AdvertsIndex({ bookings, filters, statuses, stats }: Pro
     };
 
     const tiles = [
-        { key: 'pending_setup', label: 'Awaiting setup', value: stats.pending_setup, hot: stats.pending_setup > 0 },
+        { key: 'pending_setup', label: stats.setup_overdue > 0 ? `Awaiting setup · ${stats.setup_overdue} late` : 'Awaiting setup', value: stats.pending_setup, hot: stats.pending_setup > 0 },
         { key: 'active', label: 'Live', value: stats.active },
         { key: 'completed', label: 'Completed', value: stats.completed },
         { key: 'cancelled', label: 'Cancelled', value: stats.cancelled },
@@ -178,6 +183,12 @@ export default function AdvertsIndex({ bookings, filters, statuses, stats }: Pro
                                             <span className="font-semibold text-gray-900">#{b.id}</span>
                                             <StatusBadge status={b.status} label={b.status === 'active' ? 'Live' : undefined} />
                                             {isOverdue(b) && <Badge tone="red">Past end date</Badge>}
+                                            {b.status === 'pending_setup' && (() => {
+                                                const age = setupAge(b);
+                                                if (age >= slaHours) return <Badge tone="red">Late: {Math.floor(age - slaHours)}h past 2-day promise</Badge>;
+                                                if (age >= warnHours) return <Badge tone="amber">Go live in {Math.ceil(slaHours - age)}h</Badge>;
+                                                return <Badge tone="gray">{Math.ceil(slaHours - age)}h to go live</Badge>;
+                                            })()}
                                             {b.status === 'active' && !b.latest_result && <Badge tone="amber">No results sent</Badge>}
                                             <span className="text-xs text-gray-500">{duration(b)}</span>
                                             <span className="text-xs font-semibold text-gray-700">${Number(b.total).toFixed(2)}</span>

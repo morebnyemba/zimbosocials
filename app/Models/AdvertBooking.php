@@ -15,6 +15,12 @@ use Illuminate\Support\Carbon;
  */
 class AdvertBooking extends Model
 {
+    /** Public promise: live within 2 days of payment (see the home FAQ). */
+    public const SETUP_SLA_HOURS = 48;
+
+    /** Warn the team this many hours in, while there is still time to act. */
+    public const SETUP_WARN_HOURS = 36;
+
     protected $fillable = [
         'user_id', 'wa_phone', 'package', 'days', 'weeks', 'weekly_price',
         'total', 'promoting', 'target_link', 'target_audience', 'status', 'notes',

@@ -46,17 +46,25 @@ class AdminAdvertController extends Controller
             });
         }
 
+        // The setup queue is worked oldest-first, so the next one to breach
+        // the 2-day promise is always at the top.
+        $status === 'pending_setup' ? $query->oldest() : $query->latest();
+
         $counts = AdvertBooking::selectRaw('status, COUNT(*) as c')->groupBy('status')->pluck('c', 'status');
 
         return Inertia::render('Admin/Adverts/Index', [
-            'bookings' => $query->latest()->paginate(20)->withQueryString(),
+            'bookings' => $query->paginate(20)->withQueryString(),
             'filters' => $request->only(['status', 'search']),
             'statuses' => self::STATUSES,
+            'slaHours' => AdvertBooking::SETUP_SLA_HOURS,
+            'warnHours' => AdvertBooking::SETUP_WARN_HOURS,
             'stats' => [
                 'pending_setup' => (int) ($counts['pending_setup'] ?? 0),
                 'active' => (int) ($counts['active'] ?? 0),
                 'completed' => (int) ($counts['completed'] ?? 0),
                 'cancelled' => (int) ($counts['cancelled'] ?? 0),
+                'setup_overdue' => AdvertBooking::where('status', 'pending_setup')
+                    ->where('created_at', '<=', now()->subHours(AdvertBooking::SETUP_SLA_HOURS))->count(),
                 'revenue' => (float) AdvertBooking::whereIn('status', ['pending_setup', 'active', 'completed'])->sum('total'),
             ],
         ]);

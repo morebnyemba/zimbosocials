@@ -52,6 +52,10 @@ Schedule::command('wallet:reconcile')->dailyAt('03:00')->withoutOverlapping();
 // if the queue worker stops.
 Schedule::command('orders:recover-pending')->everyFiveMinutes()->withoutOverlapping();
 
+// Paid adverts must go live within 2 days (public FAQ promise): warn the
+// team at 36h, alert again at 48h. Once per booking per stage.
+Schedule::command('adverts:flag-overdue')->hourly()->withoutOverlapping();
+
 // Flag active orders with no status movement for 5+ days
 Schedule::command('orders:flag-stuck')->dailyAt('08:00')->withoutOverlapping();
 

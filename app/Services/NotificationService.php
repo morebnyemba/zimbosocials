@@ -37,6 +37,7 @@ class NotificationService
         // pattern WhatsApp flags as spam. They still surface in-app; a single
         // once-daily whatsapp:admin-digest rolls them up instead.
         'admin_deposit_proof',    // money waiting on an admin — worth a real ping
+        'admin_advert_overdue',   // a paid advert at risk of missing the 2-day promise
         'admin_daily_digest',     // one rolled-up summary a day
         // A live customer needs a person. These carry a wa.me link so replying
         // is one tap from the phone the alert arrives on — which is the whole
@@ -55,6 +56,7 @@ class NotificationService
      */
     private const ADMIN_FREE_FORM_TYPES = [
         'admin_deposit_proof',
+        'admin_advert_overdue',
         'admin_daily_digest',
         'admin_whatsapp_nudge',
         'admin_whatsapp_handoff',
