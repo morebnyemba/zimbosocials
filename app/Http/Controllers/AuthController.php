@@ -98,6 +98,27 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * WhatsApp needs the full international number. Most people type it the
+     * local way (077 123 4567), which used to be stored as-is and then fail
+     * every WhatsApp send, so local Zimbabwean formats get the 263 prefix.
+     */
+    public static function normalizeWhatsAppNumber(string $raw): string
+    {
+        $digits = preg_replace('/[^0-9]/', '', $raw);
+
+        if (str_starts_with($digits, '00')) {
+            $digits = substr($digits, 2);                 // 00263… → 263…
+        }
+        if (strlen($digits) === 10 && str_starts_with($digits, '07')) {
+            $digits = '263'.substr($digits, 1);           // 0771234567 → 263771234567
+        } elseif (strlen($digits) === 9 && str_starts_with($digits, '7')) {
+            $digits = '263'.$digits;                      // 771234567 → 263771234567
+        }
+
+        return $digits;
+    }
+
     public function register(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -107,10 +128,10 @@ class AuthController extends Controller
             'whatsapp_number' => ['required', 'string', 'min:10', 'max:20'],
             'password' => ['required', 'confirmed', Password::min(8)],
             'referral_code' => ['nullable', 'string', 'max:32', 'exists:users,referral_code'],
+            'locale' => ['nullable', 'in:sn,nd,en'],
         ]);
 
-        // Normalize WhatsApp number — strip spaces, dashes, leading +
-        $waNumber = preg_replace('/[^0-9]/', '', $data['whatsapp_number']);
+        $waNumber = self::normalizeWhatsAppNumber($data['whatsapp_number']);
 
         $referrer = null;
         if (! empty($data['referral_code'])) {
@@ -125,7 +146,7 @@ class AuthController extends Controller
             'phone' => $waNumber,      // also set phone for convenience
             'password' => Hash::make($data['password']),
             'credentials_set_at' => now(),
-            'locale' => $request->get('locale', 'sn'),
+            'locale' => $data['locale'] ?? 'sn',
             'referral_code' => User::generateReferralCode(),
             'referred_by' => $referrer?->getKey(),
         ]);

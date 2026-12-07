@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Http\Controllers\AuthController;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -54,5 +55,31 @@ class RegistrationTest extends TestCase
             'email' => 'referred@example.com',
             'referred_by' => $referrer->getKey(),
         ]);
+    }
+
+    public function test_local_whatsapp_number_formats_are_stored_internationally(): void
+    {
+        foreach (['077 123 4500' => '263771234500', '+263 78 123 4501' => '263781234501', '00263771234502' => '263771234502', '771234503' => '263771234503'] as $typed => $stored) {
+            $this->assertSame($stored, AuthController::normalizeWhatsAppNumber($typed));
+        }
+
+        $this->post('/register', [
+            'name' => 'Local Format', 'username' => 'local_fmt', 'email' => 'local@example.com',
+            'whatsapp_number' => '0771234599', 'password' => 'password', 'password_confirmation' => 'password',
+            'locale' => 'en',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('users', ['email' => 'local@example.com', 'whatsapp_number' => '263771234599', 'locale' => 'en']);
+    }
+
+    public function test_unknown_locale_is_rejected(): void
+    {
+        $this->post('/register', [
+            'name' => 'Bad Locale', 'username' => 'bad_locale', 'email' => 'bad@example.com',
+            'whatsapp_number' => '263771234598', 'password' => 'password', 'password_confirmation' => 'password',
+            'locale' => '../../etc',
+        ])->assertSessionHasErrors('locale');
+
+        $this->assertGuest();
     }
 }

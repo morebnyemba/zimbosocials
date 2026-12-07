@@ -1,19 +1,12 @@
-import Checkbox from '@/Components/Checkbox';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import TextInput from '@/Components/TextInput';
-import { Head, Link, useForm } from '@inertiajs/react';
-import { motion } from 'framer-motion';
-import { FormEventHandler } from 'react';
-import { FiArrowRight, FiCheckCircle, FiShield } from 'react-icons/fi';
+import AuthLayout, { authButton, authInput, Field, Notice, PasswordInput } from '@/Layouts/AuthLayout';
+import { useTranslation } from '@/lib/i18n';
+import { Link, useForm } from '@inertiajs/react';
+import { FormEventHandler, useState } from 'react';
+import { FiArrowRight } from 'react-icons/fi';
 
-export default function Login({
-    status,
-    canResetPassword,
-}: {
-    status?: string;
-    canResetPassword: boolean;
-}) {
+export default function Login({ status, canResetPassword }: { status?: string; canResetPassword: boolean }) {
+    const { t } = useTranslation();
+    const [show, setShow] = useState(false);
     const { data, setData, post, processing, errors, reset } = useForm({
         login: '',
         password: '',
@@ -22,117 +15,47 @@ export default function Login({
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-
-        post(route('login'), {
-            onFinish: () => reset('password'),
-        });
+        post(route('login'), { onFinish: () => reset('password') });
     };
 
     return (
-        <>
-            <Head title="Log in" />
+        <AuthLayout title={t('auth_login_title')} heading={t('auth_login_heading')} subtitle={t('auth_login_sub')}>
+            {status && <div className="mb-6"><Notice>{status}</Notice></div>}
 
-            <div className="flex min-h-screen items-start justify-center bg-gradient-to-br from-white via-amber-50 to-emerald-50 px-4 py-10">
-                <div className="w-full max-w-md">
-                    <div className="mb-6 text-center">
-                        <Link href="/" className="inline-flex items-center justify-center">
-                            <img src="/images/zimbosocials.png" alt="Zimbo Socials" className="h-12 w-auto" />
-                        </Link>
-                        <p className="mt-2 text-xs uppercase tracking-[0.18em] text-zinc-500">Welcome back</p>
-                    </div>
+            <form onSubmit={submit} className="space-y-5">
+                <Field id="login" label={t('auth_login_field')} error={errors.login}>
+                    <input id="login" name="login" type="text" value={data.login} autoComplete="username" autoFocus
+                        autoCapitalize="none" spellCheck={false}
+                        onChange={(e) => setData('login', e.target.value)} className={authInput} />
+                </Field>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.25 }}
-                        className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm"
-                    >
-                        <h1 className="text-2xl font-extrabold text-zinc-950">Sign in to your account</h1>
-                        <p className="mt-1 text-sm text-zinc-600">Manage orders, wallet activity, and your growth campaigns.</p>
+                <Field id="password" label={t('auth_password')} error={errors.password}
+                    aside={canResetPassword && (
+                        <Link href={route('password.request')} className="text-sm font-medium text-brand-orange hover:underline">{t('auth_forgot')}</Link>
+                    )}>
+                    <PasswordInput id="password" name="password" value={data.password} autoComplete="current-password"
+                        show={show} onToggle={() => setShow(!show)} labels={{ show: t('auth_show'), hide: t('auth_hide') }}
+                        onChange={(e) => setData('password', e.target.value)} />
+                </Field>
 
-                        <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                            <p className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-800">
-                                <FiCheckCircle className="h-3.5 w-3.5" /> Secure login
-                            </p>
-                            <p className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-medium text-zinc-700">
-                                <FiShield className="h-3.5 w-3.5" /> Protected account access
-                            </p>
-                        </div>
+                <label className="flex items-center gap-2.5 text-sm text-zinc-600">
+                    <input type="checkbox" name="remember" checked={data.remember}
+                        onChange={(e) => setData('remember', e.target.checked)}
+                        className="h-4 w-4 rounded border-zinc-300 text-brand-orange focus:ring-brand-orange" />
+                    {t('auth_remember')}
+                </label>
 
-                        {status && (
-                            <div className="mt-4 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">
-                                {status}
-                            </div>
-                        )}
+                <button type="submit" disabled={processing} className={authButton}>
+                    {processing ? t('auth_login_busy') : t('auth_login_cta')} <FiArrowRight className="h-5 w-5" />
+                </button>
+            </form>
 
-                        <form onSubmit={submit} className="mt-5 space-y-4">
-                            <div>
-                                <InputLabel htmlFor="login" value="Username or Email" />
-                                <TextInput
-                                    id="login"
-                                    type="text"
-                                    name="login"
-                                    value={data.login}
-                                    className="mt-1 block w-full"
-                                    autoComplete="username"
-                                    isFocused={true}
-                                    onChange={(e) => setData('login', e.target.value)}
-                                />
-                                <InputError message={errors.login} className="mt-2" />
-                            </div>
-
-                            <div>
-                                <InputLabel htmlFor="password" value="Password" />
-                                <TextInput
-                                    id="password"
-                                    type="password"
-                                    name="password"
-                                    value={data.password}
-                                    className="mt-1 block w-full"
-                                    autoComplete="current-password"
-                                    onChange={(e) => setData('password', e.target.value)}
-                                />
-                                <InputError message={errors.password} className="mt-2" />
-                            </div>
-
-                            <label className="flex items-center">
-                                <Checkbox
-                                    name="remember"
-                                    checked={data.remember}
-                                    onChange={(e) => setData('remember', e.target.checked as false)}
-                                />
-                                <span className="ms-2 text-sm text-zinc-600">Remember me</span>
-                            </label>
-
-                            <div className="flex items-center justify-between">
-                                {canResetPassword ? (
-                                    <Link href={route('password.request')} className="text-sm text-zinc-600 underline hover:text-zinc-900">
-                                        Forgot password?
-                                    </Link>
-                                ) : (
-                                    <span className="text-sm text-zinc-400">Need help? Contact support.</span>
-                                )}
-
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="ms-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 via-amber-400 to-red-600 px-4 py-2 text-sm font-bold text-white shadow transition hover:opacity-90 disabled:opacity-60"
-                                >
-                                    {processing ? 'Signing in...' : 'Log in'}
-                                    <FiArrowRight className="h-4 w-4" />
-                                </button>
-                            </div>
-                        </form>
-                    </motion.div>
-
-                    <p className="mt-4 text-center text-sm text-zinc-600">
-                        No account?{' '}
-                        <Link href={route('register')} className="font-semibold text-zinc-950 underline underline-offset-2 hover:text-emerald-700">
-                            Create one
-                        </Link>
-                    </p>
-                </div>
-            </div>
-        </>
+            <p className="mt-8 border-t border-brand-ink/10 pt-6 text-center text-zinc-600">
+                {t('auth_no_account')}{' '}
+                <Link href={route('register')} className="font-semibold text-brand-ink underline decoration-brand-orange decoration-2 underline-offset-4 hover:text-brand-orange">
+                    {t('auth_create_account')}
+                </Link>
+            </p>
+        </AuthLayout>
     );
 }
