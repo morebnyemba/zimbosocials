@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\CourseService;
 use App\Services\TranslationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia;
 use Tests\TestCase;
 
@@ -202,8 +203,23 @@ class CoursesTest extends TestCase
 
     public function test_missing_shona_strings_fall_back_to_english_not_the_raw_key(): void
     {
+        // A key that exists only in English must still read in English.
+        app('translator')->addLines(['messages.zz_english_only' => 'English only'], 'en');
+        Cache::forget('translations:merged:sn');
+
         $messages = app(TranslationService::class)->messages('sn');
 
-        $this->assertSame('Courses', $messages['courses_title']);
+        $this->assertSame('English only', $messages['zz_english_only']);
+        $this->assertSame('Zvidzidzo', $messages['courses_title']);
+    }
+
+    public function test_every_english_string_has_shona_and_ndebele_translations(): void
+    {
+        $en = require lang_path('en/messages.php');
+
+        foreach (['sn', 'nd'] as $locale) {
+            $missing = array_keys(array_diff_key($en, require lang_path("{$locale}/messages.php")));
+            $this->assertSame([], $missing, "Missing {$locale} translations: ".implode(', ', array_slice($missing, 0, 20)));
+        }
     }
 }

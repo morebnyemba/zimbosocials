@@ -142,7 +142,7 @@ export function SponsoredPost({ ad, label, compact = false }: { ad: ExampleAd; l
 /** Small "Example advert" tag so a mockup is never mistaken for a client's ad. */
 export function ExampleTag({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-brand-ink shadow-sm ring-1 ring-black/5", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-brand-ink shadow-sm ring-1 ring-black/5", className)}>
       <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brand-orange" />
       {children}
     </span>
