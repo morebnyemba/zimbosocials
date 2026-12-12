@@ -69,6 +69,7 @@ class DashboardController extends Controller
         // Adverts first: the product we lead with. Spend stays out
         // (AdvertResult::forCustomer()).
         $campaigns = AdvertBooking::where('user_id', $userId)
+            ->paid()
             ->with('latestResult')
             ->latest()
             ->limit(3)

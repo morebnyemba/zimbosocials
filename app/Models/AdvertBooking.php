@@ -26,7 +26,15 @@ class AdvertBooking extends Model
         'total', 'promoting', 'target_link', 'target_audience', 'status', 'notes',
         'started_at', 'ends_at', 'meta_campaign_id',
         'ad_budget', 'extra_budget_per_day', 'fee', 'payment_charges',
+        'payment_transaction_id',
     ];
+
+    /**
+     * Statuses of a checkout that was started but never paid for. These are
+     * not campaigns yet: they stay out of the customer's list, the team's
+     * queue and every revenue figure.
+     */
+    public const UNPAID_STATUSES = ['awaiting_payment', 'payment_failed'];
 
     protected $casts = [
         'days' => 'integer',
@@ -44,6 +52,17 @@ class AdvertBooking extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function paymentTransaction(): BelongsTo
+    {
+        return $this->belongsTo(Transaction::class, 'payment_transaction_id');
+    }
+
+    /** Only bookings that were actually paid for. */
+    public function scopePaid($query)
+    {
+        return $query->whereNotIn('status', self::UNPAID_STATUSES);
     }
 
     public function results(): HasMany

@@ -1,4 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import LessonBody from '@/Components/LessonBody';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { Head, Link, useForm } from '@inertiajs/react';
@@ -62,7 +63,7 @@ export default function CourseLesson({ course, lesson, outline, prevId, nextId, 
                         )}
 
                         {lesson.body && (
-                            <div className="mt-6 whitespace-pre-line text-[17px] leading-relaxed text-zinc-800">{lesson.body}</div>
+                            <div className="mt-6"><LessonBody text={lesson.body} /></div>
                         )}
 
                         <div className="mt-10 flex flex-wrap items-center gap-3 border-t border-zinc-200 pt-6">

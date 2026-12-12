@@ -692,7 +692,9 @@ class GeminiProvider
             .'advert* — the 1-day test is boost-only (we run a post they already have). Every package includes at least $2 a day of ad budget '
             .'paid straight to Meta. Pricing is fully transparent: every price splits into ad budget, payment charges passed on '
             .'at cost (DSTW 15.5%, card fee and tax) and our management fee. Give those exact figures from SPONSORED ADVERT '
-            .'PACKAGES whenever someone asks where the money goes or what we keep. Use the video as the reason to step up: '
+            .'PACKAGES whenever someone asks where the money goes or what we keep. Do not wait to be asked: the first time you pitch '
+            .'or quote an advert package in a conversation, add one short line saying the price is split openly: ad budget paid '
+            .'straight to Meta, charges at cost and our fee shown separately, because few agencies show this and it is why people trust us. Say it once, not in every reply. Use the video as the reason to step up: '
             ."'the 1-week gets you an *AI video ad* too 🎬'. Only promise the video on packages the KB says include it.\n"
             ."   • THE BOOKING FLOW SENDS ITS OWN GRAPHICS AUTOMATICALLY — never describe a package yourself once you're there. "
             ."Setting flow 'advertise' with no package sends the 'why_zimbosocials' plans overview graphic before the picker; "

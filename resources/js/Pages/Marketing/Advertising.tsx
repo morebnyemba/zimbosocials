@@ -163,7 +163,6 @@ const money = (n: number) => `$${n.toFixed(2)}`
 /** "View plan details": where the money goes, plus the add-budget upsell with a live total. */
 function PlanDetails({ pkg, extraBudget, whatsapp, onClose }: { pkg: AdvertPackage; extraBudget: ExtraBudgetConfig; whatsapp?: string; onClose: () => void }) {
   const { t } = useTranslation()
-  const signedIn = Boolean((usePage().props as any).auth?.user)
   const [extra, setExtra] = useState(0)
   const q = pickQuote(pkg.quotes, pkg.quote!, extra)
   const prefill = extra > 0
@@ -198,7 +197,7 @@ function PlanDetails({ pkg, extraBudget, whatsapp, onClose }: { pkg: AdvertPacka
               <FaWhatsapp className="h-5 w-5" /> {t("ads_book_whatsapp")}
             </a>
           )}
-          <Link href={signedIn ? route("advertise.index") : route("register")} className="inline-flex items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold text-brand-ink/80 hover:text-brand-ink">
+          <Link href={route("advertise.index")} className="inline-flex items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold text-brand-ink/80 hover:text-brand-ink">
             {t("ads_book_online")}
           </Link>
         </div>

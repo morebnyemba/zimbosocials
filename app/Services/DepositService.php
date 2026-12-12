@@ -103,6 +103,16 @@ class DepositService
         // waiting on these funds. Decoupled + guarded so it can never break
         // crediting.
         if ($credited) {
+            // A pay-as-you-book advert checkout spends this deposit at once.
+            try {
+                app(AdvertCheckoutService::class)->afterDepositCredited($transaction);
+            } catch (\Throwable $e) {
+                Log::error('Advert checkout fulfilment failed', [
+                    'transaction_id' => $transaction->id,
+                    'message' => $e->getMessage(),
+                ]);
+            }
+
             try {
                 app(OrderResumeService::class)
                     ->afterDepositCredited($transaction);
@@ -280,6 +290,12 @@ class DepositService
                 .($customerReason ? " Reason: {$customerReason}" : ''),
             ['transaction_id' => $transaction->id]
         );
+
+        try {
+            app(AdvertCheckoutService::class)->afterDepositRejected($transaction);
+        } catch (\Throwable $e) {
+            Log::warning('Advert checkout reject hook failed', ['transaction_id' => $transaction->id, 'message' => $e->getMessage()]);
+        }
 
         // Immediate, conversational heads-up in the chat (the queued template
         // is delayed and impersonal; this tells them what happened right now).

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AdvertBooking;
 use App\Models\User;
 use App\Models\WhatsAppAccount;
-use App\Services\NotificationService;
+use App\Services\AdvertCheckoutService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,10 +23,12 @@ use Inertia\Response;
  */
 class AdvertiseController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        // Public: a guest configures and pays through the checkout
+        // (AdvertCheckoutController) and is signed in once it clears.
         $user = Auth::user();
-        $since = $user->created_at;
+        $since = $user?->created_at;
 
         $packages = collect(AdvertBooking::packages())->map(function (array $pkg, string $key) use ($since) {
             $pkg['key'] = $key;
@@ -41,7 +43,8 @@ class AdvertiseController extends Controller
 
         // The customer's own campaigns with their latest results. Spend is
         // deliberately left out (see AdvertResult::forCustomer()).
-        $campaigns = AdvertBooking::where('user_id', $user->id)
+        $campaigns = $user === null ? collect() : AdvertBooking::where('user_id', $user->id)
+            ->paid()
             ->with('latestResult')
             ->latest()
             ->limit(20)
@@ -59,8 +62,17 @@ class AdvertiseController extends Controller
                 'results' => $b->latestResult?->forCustomer(),
             ]);
 
+        // Back from Paynow's page with the payment still clearing: the page
+        // picks the checkout up and keeps polling it.
+        $resume = (int) $request->query('checkout', 0);
+        $resume = $resume > 0 && $request->session()->has('advert_checkout.'.$resume) ? $resume : null;
+
         return Inertia::render('Advertise/Index', [
             'packages' => $packages,
+            'checkout' => [
+                'methods' => AdvertCheckoutService::METHODS,
+                'resume' => $resume ? ['booking_id' => $resume, 'status_url' => route('advertise.checkout.status', $resume)] : null,
+            ],
             'recommended' => AdvertBooking::recommendedKey(),
             'campaigns' => $campaigns,
             'extraBudget' => [
@@ -139,29 +151,7 @@ class AdvertiseController extends Controller
             return back()->withErrors(['balance' => 'Insufficient balance for this package.']);
         }
 
-        try {
-            NotificationService::notifyAdmins(
-                'admin_advert_booking',
-                "New advert booking #{$booking->id}",
-                "{$user->name} paid {$booking->total} for a {$booking->durationLabel()} advert"
-                .($booking->includesVideo() ? ' 🎬 (GENERATE AI VIDEO). ' : ' (boost-only). ')
-                .$booking->metaBudgetLine().'. '
-                .($booking->promoting
-                    ? "Brief: {$booking->promoting}"
-                        .($booking->target_link ? " | {$booking->target_link}" : '')
-                        .($booking->target_audience ? " | Audience: {$booking->target_audience}" : '')
-                        .'. Confirm anything missing, set the campaign up and reply on WhatsApp.'
-                    : 'MESSAGE THEM to collect: what they\'re promoting, their page link, and the target areas. '
-                        .'Then set the campaign up and reply on WhatsApp.'),
-                [
-                    'advert_booking_id' => $booking->id,
-                    'wa_phone' => $booking->wa_phone,
-                    'amount' => (string) $booking->total,
-                ],
-            );
-        } catch (\Throwable $e) {
-            Log::warning('Advert booking admin notify failed', ['id' => $booking->id, 'message' => $e->getMessage()]);
-        }
+        app(AdvertCheckoutService::class)->notifyTeam($booking);
 
         return redirect()->route('advertise.index')
             ->with('success', "Booked! Your {$booking->packageLabel()} advert is paid for — our team will reach out to get your details.");
