@@ -126,8 +126,8 @@ class AdvertiseWebBookingTest extends TestCase
             ->assertSessionHas('success');
 
         // Grandfathered to the previous $80, not the current $100. Meta still
-        // gets the full $50 budget; only our share is smaller.
-        $this->assertDatabaseHas('advert_bookings', ['user_id' => $user->id, 'total' => 80.00, 'ad_budget' => 50.00, 'fee' => 30.00]);
+        // gets the full $60 budget; only our share is smaller.
+        $this->assertDatabaseHas('advert_bookings', ['user_id' => $user->id, 'total' => 80.00, 'ad_budget' => 60.00, 'fee' => 20.00]);
         $this->assertSame(20.0, (float) $user->fresh()->balance);
     }
 
@@ -158,6 +158,16 @@ class AdvertiseWebBookingTest extends TestCase
 
         $this->assertDatabaseCount('advert_bookings', 0);
         $this->assertSame(100.0, (float) $user->fresh()->balance);
+    }
+
+    public function test_no_package_spends_less_than_the_daily_budget_floor(): void
+    {
+        $floor = (float) config('adverts.min_budget_per_day');
+        $this->assertGreaterThan(0, $floor);
+
+        foreach (array_keys(AdvertBooking::packages()) as $key) {
+            $this->assertGreaterThanOrEqual($floor, AdvertBooking::quote($key)['budget_per_day'], $key);
+        }
     }
 
     public function test_the_quote_splits_every_package_into_budget_and_charges(): void

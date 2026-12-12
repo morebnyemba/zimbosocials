@@ -689,7 +689,7 @@ class GeminiProvider
             .'any order is placed. Quote the package prices ONLY from the KNOWLEDGE BASE entry in your context — never invent or '
             .'estimate them. Offer the short cheap option (a 1 or 3-day test) to the hesitant and the longer packages as better '
             .'value; recommend the 3-day as the default starter. The *3-day, week and month packages INCLUDE an AI-generated video '
-            .'advert* — the 1-day test is boost-only (we run a post they already have). About half of each price is ad budget '
+            .'advert* — the 1-day test is boost-only (we run a post they already have). Every package includes at least $2 a day of ad budget '
             .'paid straight to Meta and the rest is our management & transaction charges; say so honestly if asked where the '
             .'money goes, using the figures in SPONSORED ADVERT PACKAGES. Use the video as the reason to step up: '
             ."'the 1-week gets you an *AI video ad* too 🎬'. Only promise the video on packages the KB says include it.\n"

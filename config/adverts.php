@@ -29,9 +29,10 @@ return [
     | a price, ad budget or extra-budget option, or the images will lie.
     */
     'packages' => [
-        // Repriced 2026-12-12 to a $30/week anchor, split roughly half ad
-        // budget (the money actually paid to Meta) and half management and
-        // transaction charges. 'ad_budget' is the TOTAL Meta spend for the
+        // Repriced 2026-12-12 to a $30/week anchor. Each price splits into ad
+        // budget (the money actually paid to Meta) and management and
+        // transaction charges, with at least 'min_budget_per_day' of ad
+        // budget every day (month1 is lifted to $60 to meet it). 'ad_budget' is the TOTAL Meta spend for the
         // run; the per-day figure customers see is ad_budget / days. The
         // budget line is what the team must set in Ads Manager, so keep it
         // honest: lowering it without lowering the price changes the promise.
@@ -77,7 +78,7 @@ return [
             'label' => '1 month',
             'days' => 30,
             'price' => 100.00,
-            'ad_budget' => 50.00,
+            'ad_budget' => 60.00,
             'includes_video' => true,
             'blurb' => 'Maximum reach — custom video advert (pick from 2 concepts), priority setup, a progress update partway through, and a wrap-up performance summary. Best for launches and busy seasons.',
             'image' => 'images/adverts/cards/month1.jpg',
@@ -117,6 +118,10 @@ return [
     | amounts are accepted (keeps WhatsApp list replies and validation simple).
     | See AdvertBooking::quote().
     */
+    // Floor for every package's ad_budget / days. Enforced by
+    // AdvertBudgetTest: a package below it fails the suite, not a customer.
+    'min_budget_per_day' => 2.00,
+
     'extra_budget' => [
         'fee_rate' => 0.25,
         'options_per_day' => [1, 2, 3, 5, 10],

@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Adverts repriced to a $30/week anchor ($7 / $16 / $30 / $100), each split
- * about half ad budget (paid to Meta) and half management & transaction
- * charges, with an optional extra daily budget. The assistant quotes the
+ * into ad budget (paid to Meta, at least $2 a day) and management &
+ * transaction charges, with an optional extra daily budget. The assistant quotes the
  * "Sponsored adverts" KB entry verbatim, so its package list must match.
  *
  * Replaces the whole package block rather than single prices, so it also
@@ -17,11 +17,11 @@ return new class extends Migration
 {
     private const TITLE = 'Sponsored adverts';
 
-    public const BLOCK = "Pick the run that suits you. About half of each price is your *ad budget*, paid straight to Meta; the rest covers our management & transaction charges:\n"
+    public const BLOCK = "Pick the run that suits you. Every package includes at least *\$2 a day of ad budget*, paid straight to Meta; the rest covers our management & transaction charges:\n"
         ."• *\$7* — 1 day (\$3.50 ad budget — a quick test, we boost a post you have)\n"
         ."• *\$16* — 3 days (\$8 ad budget, \$2.67/day) 🎬 *includes an AI video advert* — most people start here\n"
         ."• *\$30* — 1 week (\$15 ad budget, \$2.14/day) 🎬 video + a progress update partway through\n"
-        ."• *\$100* — 1 month (\$50 ad budget, \$1.67/day) 🎬 video (pick from 2 concepts) + priority setup + a progress update + a wrap-up summary\n\n"
+        ."• *\$100* — 1 month (\$60 ad budget, \$2/day) 🎬 video (pick from 2 concepts) + priority setup + a progress update + a wrap-up summary\n\n"
         .'Want more reach? Add +$1, +$2, +$3, +$5 or +$10 a day of extra ad budget to any package (plus 25% management & transaction charges on the extra). You see the exact new total before you pay.';
 
     public function up(): void

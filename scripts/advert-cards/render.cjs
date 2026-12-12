@@ -116,7 +116,7 @@ function overview() {
   <div class="head"><img src="${logo}"><span>Sponsored adverts</span></div>
   <div style="padding:34px 56px 0">
     <p class="d" style="font-size:72px;font-weight:900;line-height:1.02">Your advert on Facebook<br>&amp; Instagram, done for you.</p>
-    <p style="font-size:26px;margin-top:18px;color:#3f4a3e;line-height:1.4">About half of every plan is <b style="color:#DC7112">ad budget paid straight to Meta</b>. The rest covers our setup, targeting, creative, monitoring and payment charges.</p>
+    <p style="font-size:26px;margin-top:18px;color:#3f4a3e;line-height:1.4">Every plan includes at least <b style="color:#DC7112">$2 a day of ad budget, paid straight to Meta</b>. The rest covers our setup, targeting, creative, monitoring and payment charges.</p>
   </div>
   <div style="flex:1;padding:30px 56px 34px;display:grid;gap:16px">
     ${pkgs.map((q) => `
