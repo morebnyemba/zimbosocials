@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FiAlertCircle, FiFilm, FiStar, FiTrendingUp } from 'react-icons/fi';
 import { BudgetBreakdown, ExtraBudgetPicker } from '@/Components/AdvertBudget';
-import { AdvertQuote, quoteWithExtra } from '@/lib/advertQuote';
+import { AdvertQuote, pickQuote } from '@/lib/advertQuote';
 
 interface Package {
     key: string;
@@ -18,6 +18,7 @@ interface Package {
     blurb: string;
     recommended?: boolean;
     quote: AdvertQuote;
+    quotes: AdvertQuote[];
 }
 
 interface Campaign {
@@ -103,8 +104,8 @@ export default function AdvertiseIndex({ auth, packages, recommended, campaigns 
     const chosen = packages.find((p) => p.key === data.package);
     const balance = Number(auth.user?.balance ?? 0);
     const feeRate = extraBudget?.fee_rate ?? 0;
-    // Preview only: the server re-quotes on submit with the same rule.
-    const q = chosen ? quoteWithExtra(chosen.quote, data.extra_budget_per_day, feeRate) : null;
+    // Server-made quote for the chosen option; it re-quotes on submit anyway.
+    const q = chosen ? pickQuote(chosen.quotes, chosen.quote, data.extra_budget_per_day) : null;
     const total = q ? q.total : 0;
     const shortfall = Math.max(0, Math.round((total - balance) * 100) / 100);
     const isInsufficient = shortfall > 0;
@@ -167,7 +168,7 @@ export default function AdvertiseIndex({ auth, packages, recommended, campaigns 
 
                     {chosen && (extraBudget?.options.length ?? 0) > 0 && (
                         <Panel title={t('adb_boost_title')} description={t('adb_boost_sub', { per_day: formatUSD(chosen.quote.budget_per_day) })}>
-                            <ExtraBudgetPicker base={chosen.quote} options={extraBudget.options} feeRate={feeRate} value={data.extra_budget_per_day}
+                            <ExtraBudgetPicker quotes={chosen.quotes} base={chosen.quote} feeRate={feeRate} value={data.extra_budget_per_day}
                                 onChange={(v) => setData('extra_budget_per_day', v)} money={formatUSD} />
                             {data.extra_budget_per_day > 0 && q && (
                                 <p className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-sm text-emerald-900">

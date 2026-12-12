@@ -1203,8 +1203,6 @@ return [
     'auth_2fa_resend' => 'Tumira kodhi zvakare',
     'adb_budget' => 'Mari yekushambadza (inobhadharwa kuna Meta)',
     'adb_budget_per_day' => ':per_day pazuva kwemazuva :days',
-    'adb_fee' => 'Mari yekutarisira nemari yekubhadhara',
-    'adb_fee_hint' => 'Kugadzirira, kusarudza vanhu, kugadzira advert, kutarisa nemari yekubhadhara',
     'adb_total' => 'Unobhadhara',
     'adb_boost_title' => 'Wedzera mari yezuva nezuva',
     'adb_boost_sub' => 'Package yako inoshandisa :per_day pazuva pakushambadza. Mari yakawanda inosvika vanhu vakawanda zuva nezuva.',
@@ -1215,4 +1213,8 @@ return [
     'adb_boost_hint' => '$1 yega yega yekushambadza yawedzerwa inodhura :per_dollar, DSTW, mari yekadhi neyekutarisira zvabatanidzwa.',
     'adb_card_line' => ':budget yekushambadza · :per_day pazuva',
     'wa_prefill_package_boost' => 'Mhoro Zimbo Socials, ndinoda kubhuka package ye advert ye :label ndichiwedzera +$:per_day pazuva ($:price zvese).',
+    'adb_payment' => 'Mari yekubhadhara (pamutengo chaiwo)',
+    'adb_payment_hint' => 'DSTW 15.5%, mari yekadhi nemutero pakubhadhara Meta. Tinongopfuudza, hapana chatinochengeta',
+    'adb_mgmt' => 'Mari yedu yekutarisira',
+    'adb_mgmt_hint' => 'Kugadzirira, kusarudza vanhu, kugadzira advert nekutarisa nechikwata chedu',
 ];

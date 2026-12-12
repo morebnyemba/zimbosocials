@@ -1,36 +1,38 @@
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { AdvertQuote } from '@/lib/advertQuote';
-import { quoteWithExtra } from '@/lib/advertQuote';
 
 type Money = (n: number) => string;
 
-/** Where the money goes: ad budget (paid to Meta) vs management and charges. */
+/**
+ * Where every dollar goes: ad budget (paid to Meta), payment charges passed
+ * on at cost (DSTW, card, tax), and our management fee. Fully transparent.
+ */
 export function BudgetBreakdown({ q, money, tone = 'light', className }: { q: AdvertQuote; money: Money; tone?: 'light' | 'dark'; className?: string }) {
     const { t } = useTranslation();
     const dark = tone === 'dark';
-    const budgetShare = q.total > 0 ? Math.round((q.total_budget / q.total) * 100) : 0;
+    const pct = (n: number) => (q.total > 0 ? (n / q.total) * 100 : 0);
     const muted = dark ? 'text-white/60' : 'text-zinc-500';
+    const rows = [
+        { dot: 'bg-brand-orange', label: t('adb_budget'), hint: t('adb_budget_per_day', { per_day: money(q.budget_per_day), days: String(q.days) }), value: q.total_budget },
+        { dot: 'bg-sky-500', label: t('adb_payment'), hint: t('adb_payment_hint'), value: q.payment_charges },
+        { dot: dark ? 'bg-white/40' : 'bg-zinc-400', label: t('adb_mgmt'), hint: t('adb_mgmt_hint'), value: q.management_fee },
+    ];
     return (
         <div className={className}>
             <div className={cn('flex h-2 overflow-hidden rounded-full', dark ? 'bg-white/15' : 'bg-zinc-200')} aria-hidden>
-                <span className="bg-brand-orange" style={{ width: `${budgetShare}%` }} />
+                {rows.map((r) => <span key={r.label} className={r.dot} style={{ width: `${pct(r.value)}%` }} />)}
             </div>
             <dl className="mt-3 space-y-2.5 text-sm">
-                <div className="flex items-start justify-between gap-3">
-                    <dt>
-                        <span className="flex items-center gap-2 font-medium"><span className="h-2.5 w-2.5 rounded-full bg-brand-orange" />{t('adb_budget')}</span>
-                        <span className={cn('block pl-[1.125rem] text-xs', muted)}>{t('adb_budget_per_day', { per_day: money(q.budget_per_day), days: String(q.days) })}</span>
-                    </dt>
-                    <dd className="font-semibold tabular-nums">{money(q.total_budget)}</dd>
-                </div>
-                <div className="flex items-start justify-between gap-3">
-                    <dt>
-                        <span className="flex items-center gap-2 font-medium"><span className={cn('h-2.5 w-2.5 rounded-full', dark ? 'bg-white/30' : 'bg-zinc-300')} />{t('adb_fee')}</span>
-                        <span className={cn('block pl-[1.125rem] text-xs', muted)}>{t('adb_fee_hint')}</span>
-                    </dt>
-                    <dd className="font-semibold tabular-nums">{money(q.total_fee)}</dd>
-                </div>
+                {rows.map((r) => (
+                    <div key={r.label} className="flex items-start justify-between gap-3">
+                        <dt>
+                            <span className="flex items-center gap-2 font-medium"><span className={cn('h-2.5 w-2.5 shrink-0 rounded-full', r.dot)} />{r.label}</span>
+                            <span className={cn('block pl-[1.125rem] text-xs', muted)}>{r.hint}</span>
+                        </dt>
+                        <dd className="font-semibold tabular-nums">{money(r.value)}</dd>
+                    </div>
+                ))}
                 <div className={cn('flex items-end justify-between border-t pt-3', dark ? 'border-white/15' : 'border-zinc-100')}>
                     <dt className="font-semibold">{t('adb_total')}</dt>
                     <dd className="text-2xl font-bold tabular-nums">{money(q.total)}</dd>
@@ -41,17 +43,16 @@ export function BudgetBreakdown({ q, money, tone = 'light', className }: { q: Ad
 }
 
 /** "Add more daily budget" chips. Each shows what it adds to the price. */
-export function ExtraBudgetPicker({ base, options, feeRate, value, onChange, money, tone = 'light' }: {
-    base: AdvertQuote; options: number[]; feeRate: number; value: number; onChange: (v: number) => void; money: Money; tone?: 'light' | 'dark';
+export function ExtraBudgetPicker({ quotes, base, feeRate, value, onChange, money, tone = 'light' }: {
+    quotes: AdvertQuote[]; base: AdvertQuote; feeRate: number; value: number; onChange: (v: number) => void; money: Money; tone?: 'light' | 'dark';
 }) {
     const { t } = useTranslation();
     const dark = tone === 'dark';
-    const all = [0, ...options];
     return (
         <div>
             <div role="radiogroup" aria-label={t('adb_boost_title')} className="grid grid-cols-3 gap-2">
-                {all.map((perDay) => {
-                    const q = quoteWithExtra(base, perDay, feeRate);
+                {quotes.map((q) => {
+                    const perDay = q.extra_per_day;
                     const on = value === perDay;
                     return (
                         <button key={perDay} type="button" role="radio" aria-checked={on} onClick={() => onChange(perDay)}

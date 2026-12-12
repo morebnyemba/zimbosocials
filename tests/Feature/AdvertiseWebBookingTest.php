@@ -54,6 +54,7 @@ class AdvertiseWebBookingTest extends TestCase
             'total' => 30.00,
             'ad_budget' => 15.00,
             'fee' => 15.00,
+            'payment_charges' => 4.35,
             'status' => 'pending_setup',
         ]);
         $this->assertSame(70.0, (float) $user->fresh()->balance);
@@ -188,6 +189,16 @@ class AdvertiseWebBookingTest extends TestCase
 
     public function test_the_quote_splits_every_package_into_budget_and_charges(): void
     {
+        // Every dollar is accounted for: Meta budget + payment charges + our fee.
+        foreach ([0.0, ...AdvertBooking::extraBudgetOptions()] as $perDay) {
+            foreach (array_keys(AdvertBooking::packages()) as $key) {
+                $q = AdvertBooking::quote($key, $perDay);
+                $this->assertEqualsWithDelta($q['total'], $q['total_budget'] + $q['payment_charges'] + $q['management_fee'], 0.001, "{$key} +{$perDay}");
+                $this->assertEqualsWithDelta($q['total_fee'], $q['payment_charges'] + $q['management_fee'], 0.001);
+                $this->assertGreaterThan(0, $q['management_fee'], "{$key} +{$perDay}");
+            }
+        }
+
         foreach (AdvertBooking::packages() as $key => $pkg) {
             $q = AdvertBooking::quote($key);
             $this->assertEqualsWithDelta($q['total'], $q['total_budget'] + $q['total_fee'], 0.001, $key);

@@ -15,6 +15,7 @@ export type AdvertPackage = {
   image: string | null
   recommended: boolean
   quote: AdvertQuote | null
+  quotes: AdvertQuote[]
 }
 
 export type ExtraBudgetConfig = { options: number[]; fee_rate: number }

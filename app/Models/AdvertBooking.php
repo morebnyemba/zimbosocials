@@ -25,7 +25,7 @@ class AdvertBooking extends Model
         'user_id', 'wa_phone', 'package', 'days', 'weeks', 'weekly_price',
         'total', 'promoting', 'target_link', 'target_audience', 'status', 'notes',
         'started_at', 'ends_at', 'meta_campaign_id',
-        'ad_budget', 'extra_budget_per_day', 'fee',
+        'ad_budget', 'extra_budget_per_day', 'fee', 'payment_charges',
     ];
 
     protected $casts = [
@@ -38,6 +38,7 @@ class AdvertBooking extends Model
         'ad_budget' => 'decimal:2',
         'extra_budget_per_day' => 'decimal:2',
         'fee' => 'decimal:2',
+        'payment_charges' => 'decimal:2',
     ];
 
     public function user(): BelongsTo
@@ -193,11 +194,15 @@ class AdvertBooking extends Model
      *   extra fee   = extra x fee_rate
      *   total       = base price + extra + extra fee
      *
+     * and, for transparency, the total fee splits into
+     *   payment charges = fundingCost(total budget): DSTW, card, tax, at cost
+     *   management fee  = what we keep (total - total budget - payment charges)
+     *
      * $basePrice lets a flow re-quote against a price it already locked in, so
      * adding budget never silently changes the package price underneath.
      * Returns null for an unknown package or a per-day amount not on the menu.
      *
-     * @return array{key:string,label:string,days:int,base_price:float,ad_budget:float,fee:float,extra_per_day:float,extra_budget:float,extra_fee:float,total_budget:float,budget_per_day:float,total_fee:float,total:float}|null
+     * @return array{key:string,label:string,days:int,base_price:float,ad_budget:float,fee:float,extra_per_day:float,extra_budget:float,extra_fee:float,total_budget:float,budget_per_day:float,total_fee:float,payment_charges:float,management_fee:float,total:float}|null
      */
     public static function quote(string $key, float $extraPerDay = 0.0, ?Carbon $contactSince = null, ?float $basePrice = null): ?array
     {
@@ -213,6 +218,8 @@ class AdvertBooking extends Model
         $extra = round($extraPerDay * $days, 2);
         $extraFee = round($extra * (float) config('adverts.extra_budget.fee_rate', 0), 2);
         $totalBudget = round($budget + $extra, 2);
+        $total = round($base + $extra + $extraFee, 2);
+        $payment = self::fundingCost($totalBudget);
 
         return [
             'key' => $key,
@@ -227,8 +234,24 @@ class AdvertBooking extends Model
             'total_budget' => $totalBudget,
             'budget_per_day' => round($totalBudget / $days, 2),
             'total_fee' => round($base - $budget + $extraFee, 2),
-            'total' => round($base + $extra + $extraFee, 2),
+            'payment_charges' => $payment,
+            'management_fee' => round($total - $totalBudget - $payment, 2),
+            'total' => $total,
         ];
+    }
+
+    /**
+     * A package's quote for every extra-budget option (0 first), so pages can
+     * preview any choice without redoing the money maths in the browser.
+     *
+     * @return list<array>
+     */
+    public static function quoteOptions(string $key, ?Carbon $contactSince = null): array
+    {
+        return array_values(array_filter(array_map(
+            fn (float $perDay) => self::quote($key, $perDay, $contactSince),
+            [0.0, ...self::extraBudgetOptions()],
+        )));
     }
 
     /** Our estimated cost of putting $budget into Meta (config adverts.funding_cost). */
@@ -246,7 +269,7 @@ class AdvertBooking extends Model
             $cost += ($cap > 0 ? min($card, $cap) : $card) + $budget * (float) ($c['tax_rate'] ?? 0);
         }
 
-        return round($cost, 2);
+        return round($cost + (float) ($c['per_payment'] ?? 0), 2);
     }
 
     /** The share of every funded dollar lost to DSTW, the card charge and tax (above the free band, below the cap). */

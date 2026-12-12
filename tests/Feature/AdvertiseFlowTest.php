@@ -273,7 +273,9 @@ class AdvertiseFlowTest extends TestCase
 
         $this->assertStringContainsString('Ad budget (paid to Meta): *$15.00*', $reply);
         $this->assertStringContainsString('$2.14/day', $reply);
-        $this->assertStringContainsString('Management & transaction charges: $15.00', $reply);
+        // Transparent split: Meta budget, payment charges at cost, our fee.
+        $this->assertStringContainsString('Payment charges (DSTW 15.5%, card & tax, at cost): $4.35', $reply);
+        $this->assertStringContainsString('Our management fee: $10.65', $reply);
         $this->assertStringContainsString('Total to pay: $30.00', $reply);
         $this->assertSame(['fs:yes', 'fs:boost', 'fs:cancel'], array_column($res->buttons, 'id'));
     }
@@ -299,7 +301,7 @@ class AdvertiseFlowTest extends TestCase
 
         $this->assertDatabaseHas('advert_bookings', [
             'user_id' => $user->id, 'package' => 'week1', 'total' => 48.20,
-            'ad_budget' => 29.00, 'extra_budget_per_day' => 2.00, 'fee' => 19.20,
+            'ad_budget' => 29.00, 'extra_budget_per_day' => 2.00, 'fee' => 19.20, 'payment_charges' => 7.01,
         ]);
         $this->assertSame(51.8, (float) $user->fresh()->balance);
         $this->assertNull($ctx->get('_ad_extra_per_day'), 'the extra must not carry into the next booking');

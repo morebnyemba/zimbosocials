@@ -231,7 +231,8 @@ class AdvertiseFlow extends AbstractFlow
     {
         return '📢 Ad budget (paid to Meta): *'.$this->usd($q['total_budget'])."*\n"
             .'   ↳ about *'.$this->usd($q['budget_per_day']).'/day* for '.$q['days'].' day'.($q['days'] > 1 ? 's' : '')."\n"
-            .'🛠 Management & transaction charges: '.$this->usd($q['total_fee'])."\n"
+            .'🏦 Payment charges (DSTW 15.5%, card & tax, at cost): '.$this->usd($q['payment_charges'])."\n"
+            .'🛠 Our management fee: '.$this->usd($q['management_fee'])."\n"
             .'💵 *Total to pay: '.$this->usd($q['total'])."*\n";
     }
 
@@ -343,6 +344,7 @@ class AdvertiseFlow extends AbstractFlow
                     'ad_budget' => $q['total_budget'],
                     'extra_budget_per_day' => $q['extra_per_day'],
                     'fee' => $q['total_fee'],
+                    'payment_charges' => $q['payment_charges'],
                     'status' => 'pending_setup',
                 ]);
 

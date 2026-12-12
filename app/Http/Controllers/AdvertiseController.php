@@ -31,10 +31,10 @@ class AdvertiseController extends Controller
         $packages = collect(AdvertBooking::packages())->map(function (array $pkg, string $key) use ($since) {
             $pkg['key'] = $key;
             $pkg['price'] = AdvertBooking::priceFor($key, $since);
-            // Budget split shown on the card; the page re-quotes extras with
-            // the same rule (see AdvertBooking::quote) and the server
-            // recomputes on submit, so the browser never decides the price.
+            // Every extra-budget option pre-quoted by the server, so the page
+            // only looks prices up; the server re-quotes on submit anyway.
             $pkg['quote'] = AdvertBooking::quote($key, 0, $since);
+            $pkg['quotes'] = AdvertBooking::quoteOptions($key, $since);
 
             return $pkg;
         })->values();
@@ -110,6 +110,7 @@ class AdvertiseController extends Controller
                     'ad_budget' => $quote['total_budget'],
                     'extra_budget_per_day' => $quote['extra_per_day'],
                     'fee' => $quote['total_fee'],
+                    'payment_charges' => $quote['payment_charges'],
                     'status' => 'pending_setup',
                     'promoting' => $data['promoting'] ?? null,
                     'target_link' => $data['target_link'] ?? null,

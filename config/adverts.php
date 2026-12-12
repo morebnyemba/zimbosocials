@@ -131,9 +131,12 @@ return [
     |   - DSTW (digital services tax on foreign services): 15.5%, always;
     |   - service charge: 1.5% (max $20), only above $5;
     |   - tax (IMTT): 2%, only above $5.
-    | No flat fee (cash-in and bank-to-wallet are free). Over $5 that's 19%:
-    | $10 costs $1.90 extra, $30 $5.70. Treated as one payment per booking,
-    | the safe case (Meta threshold billing may split it into smaller ones).
+    | Plus 'per_payment': a fixed cost seen on every payment that the tariff
+    | doesn't explain ($1 funded cost $3). $1.50 is the middle of observed
+    | figures, NOT confirmed: compare an EcoCash SMS with the Meta receipt
+    | and set it exactly. Treated as one payment per booking.
+    | Customers see this whole amount as "payment charges", at cost, separate
+    | from our management fee (AdvertBooking::quote()).
     | Used for the team's "fund about $X" line and by AdvertiseWebBookingTest,
     | which fails if any package nets under $2 after funding, or if the
     | extra-budget charge doesn't cover the funding share.
@@ -144,6 +147,7 @@ return [
         'card_cap' => 20.00,
         'tax_rate' => 0.02,
         'free_up_to' => 5.00, // card charge and tax apply only above this
+        'per_payment' => 1.50,
     ],
 
     'extra_budget' => [

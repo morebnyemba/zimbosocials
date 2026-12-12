@@ -71,6 +71,7 @@ class MarketingController extends Controller
                 'image' => isset($pkg['image']) ? '/'.ltrim($pkg['image'], '/') : null,
                 'recommended' => $key === $recommended,
                 'quote' => AdvertBooking::quote($key),
+                'quotes' => AdvertBooking::quoteOptions($key),
             ])
             ->values()
             ->all();

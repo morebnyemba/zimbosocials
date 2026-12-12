@@ -17,12 +17,7 @@ return new class extends Migration
 {
     private const TITLE = 'Sponsored adverts';
 
-    public const BLOCK = "Pick the run that suits you. Every package includes at least *\$2 a day of ad budget*, paid straight to Meta; the rest covers our management & transaction charges:\n"
-        ."• *\$7* — 1 day (\$3 ad budget — a quick test, we boost a post you have)\n"
-        ."• *\$16* — 3 days (\$6 ad budget, \$2/day) 🎬 *includes an AI video advert* — most people start here\n"
-        ."• *\$30* — 1 week (\$15 ad budget, \$2.14/day) 🎬 video + a progress update partway through\n"
-        ."• *\$100* — 1 month (\$60 ad budget, \$2/day) 🎬 video (pick from 2 concepts) + priority setup + a progress update + a wrap-up summary\n\n"
-        .'Want more reach? Add +$1, +$2, +$3, +$5 or +$10 a day of extra ad budget to any package Each extra $1 costs $1.30, with DSTW, card and management charges included. You see the exact new total before you pay.';
+    public const BLOCK = "Pick the run that suits you. Our pricing is fully transparent: every price shows what goes to Meta as *ad budget* (at least \$2 a day), what goes on *payment charges* (DSTW 15.5%, card fee and tax, passed on at cost) and what we keep as *our management fee*:\n• *\$7* — 1 day: \$3 ad budget + \$1.97 payment charges + \$2.03 our fee. A quick test, we boost a post you have\n• *\$16* — 3 days: \$6 ad budget (\$2/day) + \$2.64 payment charges + \$7.36 our fee. 🎬 *Includes an AI video advert*, most people start here\n• *\$30* — 1 week: \$15 ad budget (\$2.14/day) + \$4.35 payment charges + \$10.65 our fee. 🎬 Video + a progress update partway through\n• *\$100* — 1 month: \$60 ad budget (\$2/day) + \$12.90 payment charges + \$27.10 our fee. 🎬 Video (pick from 2 concepts) + priority setup + a progress update + a wrap-up summary\n\nWant more reach? Add +\$1, +\$2, +\$3, +\$5 or +\$10 a day of extra ad budget to any package. Each extra \$1 costs \$1.30, with DSTW, card and management charges included. You see the exact new total before you pay.";
 
     public function up(): void
     {

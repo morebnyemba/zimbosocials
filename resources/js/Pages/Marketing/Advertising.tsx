@@ -3,7 +3,7 @@ import { AdvertPackage, ExtraBudgetConfig, PackageCard, ProofFigures, ProofStrip
 import { EXAMPLE_ADS, ExampleTag, PhoneFrame, SponsoredPost } from "@/Components/Marketing/AdMockup"
 import { Container, CtaBand, Eyebrow, FaqList, HeroGlow, SectionHeading, TownsTicker, mkt } from "@/Components/Marketing/Kit"
 import { BudgetBreakdown, ExtraBudgetPicker } from "@/Components/AdvertBudget"
-import { quoteWithExtra } from "@/lib/advertQuote"
+import { pickQuote } from "@/lib/advertQuote"
 import { useTranslation } from "@/lib/i18n"
 import { Link, usePage } from "@inertiajs/react"
 import { useState } from "react"
@@ -165,7 +165,7 @@ function PlanDetails({ pkg, extraBudget, whatsapp, onClose }: { pkg: AdvertPacka
   const { t } = useTranslation()
   const signedIn = Boolean((usePage().props as any).auth?.user)
   const [extra, setExtra] = useState(0)
-  const q = quoteWithExtra(pkg.quote!, extra, extraBudget.fee_rate)
+  const q = pickQuote(pkg.quotes, pkg.quote!, extra)
   const prefill = extra > 0
     ? t("wa_prefill_package_boost", { label: pkg.label, price: q.total.toFixed(2), per_day: extra.toFixed(0) })
     : t("wa_prefill_package", { label: pkg.label, price: pkg.price.toFixed(0) })
@@ -187,7 +187,7 @@ function PlanDetails({ pkg, extraBudget, whatsapp, onClose }: { pkg: AdvertPacka
             <p className="font-semibold">{t("adb_boost_title")}</p>
             <p className="mt-1 text-sm text-zinc-600">{t("adb_boost_sub", { per_day: money(pkg.quote!.budget_per_day) })}</p>
             <div className="mt-3">
-              <ExtraBudgetPicker base={pkg.quote!} options={extraBudget.options} feeRate={extraBudget.fee_rate} value={extra} onChange={setExtra} money={money} />
+              <ExtraBudgetPicker quotes={pkg.quotes} base={pkg.quote!} feeRate={extraBudget.fee_rate} value={extra} onChange={setExtra} money={money} />
             </div>
           </div>
         )}

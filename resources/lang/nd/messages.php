@@ -1202,8 +1202,6 @@ return [
     'auth_2fa_resend' => 'Thumela ikhodi futhi',
     'adb_budget' => 'Imali yokukhangisa (ibhadalwa ku-Meta)',
     'adb_budget_per_day' => ':per_day ngelanga okwensuku ezingu-:days',
-    'adb_fee' => 'Imali yokuphatha leyokubhadala',
-    'adb_fee_hint' => 'Ukulungiselela, ukukhetha abantu, ukwenza i-advert, ukuqapha lemali yokubhadala',
     'adb_total' => 'Uyabhadala',
     'adb_boost_title' => 'Engeza imali yansuku zonke',
     'adb_boost_sub' => 'I-package yakho isebenzisa :per_day ngelanga ekukhangiseni. Imali enengi ifinyelela abantu abanengi nsuku zonke.',
@@ -1214,4 +1212,8 @@ return [
     'adb_boost_hint' => 'I-$1 ngayinye yokukhangisa eyengeziweyo ibiza :per_dollar, kufakwe i-DSTW, imali yekhadi leyokuphatha.',
     'adb_card_line' => ':budget yokukhangisa · :per_day ngelanga',
     'wa_prefill_package_boost' => 'Sawubona Zimbo Socials, ngifuna ukubhuka i-package ye-advert ye-:label ngengeza +$:per_day ngelanga ($:price yonke).',
+    'adb_payment' => 'Imali yokubhadala (ngentengo yayo)',
+    'adb_payment_hint' => 'I-DSTW 15.5%, imali yekhadi lomthelo ekubhadaleni i-Meta. Siyadlulisela nje, kakukho esikugcinayo',
+    'adb_mgmt' => 'Imali yethu yokuphatha',
+    'adb_mgmt_hint' => 'Ukulungiselela, ukukhetha abantu, ukwenza i-advert lokuqapha ngethimu yethu',
 ];

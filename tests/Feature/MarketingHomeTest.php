@@ -39,7 +39,7 @@ class MarketingHomeTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->component('Marketing/Home')
                 ->has('packages', 4)
-                ->has('packages.0', fn ($p) => $p->hasAll(['key', 'label', 'days', 'price', 'includes_video', 'blurb', 'image', 'recommended', 'quote']))
+                ->has('packages.0', fn ($p) => $p->hasAll(['key', 'label', 'days', 'price', 'includes_video', 'blurb', 'image', 'recommended', 'quote', 'quotes']))
                 ->has('courses', 1)
                 ->where('courses.0.slug', 'live')
                 ->has('platforms', 2)

@@ -690,8 +690,9 @@ class GeminiProvider
             .'estimate them. Offer the short cheap option (a 1 or 3-day test) to the hesitant and the longer packages as better '
             .'value; recommend the 3-day as the default starter. The *3-day, week and month packages INCLUDE an AI-generated video '
             .'advert* — the 1-day test is boost-only (we run a post they already have). Every package includes at least $2 a day of ad budget '
-            .'paid straight to Meta and the rest is our management & transaction charges; say so honestly if asked where the '
-            .'money goes, using the figures in SPONSORED ADVERT PACKAGES. Use the video as the reason to step up: '
+            .'paid straight to Meta. Pricing is fully transparent: every price splits into ad budget, payment charges passed on '
+            .'at cost (DSTW 15.5%, card fee and tax) and our management fee. Give those exact figures from SPONSORED ADVERT '
+            .'PACKAGES whenever someone asks where the money goes or what we keep. Use the video as the reason to step up: '
             ."'the 1-week gets you an *AI video ad* too 🎬'. Only promise the video on packages the KB says include it.\n"
             ."   • THE BOOKING FLOW SENDS ITS OWN GRAPHICS AUTOMATICALLY — never describe a package yourself once you're there. "
             ."Setting flow 'advertise' with no package sends the 'why_zimbosocials' plans overview graphic before the picker; "
@@ -966,7 +967,7 @@ class GeminiProvider
                 $price = rtrim(rtrim(number_format((float) ($package['price'] ?? 0), 2), '0'), '.');
                 $video = ! empty($package['includes_video']) ? ' — includes an AI video advert' : ' — boost only, no video';
                 $q = AdvertBooking::quote((string) $key);
-                $split = $q ? sprintf(' — of which $%.2f is ad budget paid to Meta ($%.2f/day) and $%.2f is management & transaction charges', $q['total_budget'], $q['budget_per_day'], $q['total_fee']) : '';
+                $split = $q ? sprintf(' — of which $%.2f is ad budget paid to Meta ($%.2f/day), $%.2f payment charges at cost (DSTW 15.5%%, card & tax) and $%.2f our management fee', $q['total_budget'], $q['budget_per_day'], $q['payment_charges'], $q['management_fee']) : '';
                 $lines[] = "key={$key} {$package['label']} ({$package['days']} days) — \${$price}{$video}{$split}";
             }
             $lines[] = 'Quote these EXACTLY. Never invent an advert price, package or duration.';

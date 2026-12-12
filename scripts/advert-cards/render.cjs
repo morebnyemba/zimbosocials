@@ -21,6 +21,7 @@ const outDir = path.join(root, 'public/images/adverts/cards');
 const php = `echo json_encode([
   'pk' => collect(App\\Models\\AdvertBooking::packages())->map(fn ($p, $k) => App\\Models\\AdvertBooking::quote($k) + [
       'video' => ! empty($p['includes_video']), 'recommended' => ! empty($p['recommended']),
+      'options' => App\\Models\\AdvertBooking::quoteOptions($k),
   ]),
   'opts' => App\\Models\\AdvertBooking::extraBudgetOptions(),
   'rate' => (float) config('adverts.extra_budget.fee_rate'),
@@ -43,10 +44,10 @@ const TAGLINE = { day1: 'Quick test', day3: 'Most people start here', week1: 'Re
 const $ = (n) => '$' + Number(n).toFixed(2);
 const $0 = (n) => '$' + (Number.isInteger(n) ? n : Number(n).toFixed(2));
 const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+// Quotes come from AdvertBooking::quoteOptions(): no money maths here.
 const withExtra = (q, perDay) => {
-  const extra = r2(perDay * q.days);
-  const budget = r2(q.ad_budget + extra);
-  return { total: r2(q.base_price + extra + r2(extra * data.rate)), budget, perDay: r2(budget / q.days) };
+  const o = q.options.find((x) => x.extra_per_day === perDay);
+  return { total: o.total, budget: o.total_budget, perDay: o.budget_per_day };
 };
 const waDisplay = '+' + String(data.wa).replace(/^(\d{3})(\d{3})(\d{3})(\d+)$/, '$1 $2 $3 $4');
 const logo = 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'public/images/zimbosocials.png')).toString('base64');
@@ -94,11 +95,13 @@ function card(q) {
     <div style="display:flex;flex-direction:column;gap:20px">
       <div style="background:#fff;border-radius:28px;padding:30px;box-shadow:0 20px 50px -30px rgba(7,42,6,.5)">
         <p style="font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.1em;color:#6b7280">Where your ${$0(q.total)} goes</p>
-        <div class="split" style="margin-top:18px"><b style="width:${share}%"></b></div>
-        <div style="margin-top:22px;display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:22px;font-weight:700"><span style="color:#DC7112">●</span> Ad budget (to Meta)</span><span style="font-size:28px;font-weight:800">${$(q.ad_budget)}</span></div>
-        <p style="font-size:20px;color:#4b5563;margin:4px 0 0 24px">${$(q.budget_per_day)} a day × ${q.days} day${q.days > 1 ? 's' : ''}</p>
-        <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:22px;font-weight:700"><span style="color:#c9bfa9">●</span> Management &amp; charges</span><span style="font-size:28px;font-weight:800">${$(q.fee)}</span></div>
-        <p style="font-size:20px;color:#4b5563;margin:4px 0 0 24px">Setup, targeting, creative, payment fees</p>
+        <div class="split" style="margin-top:18px"><b style="width:${share}%"></b><b style="width:${Math.round((q.payment_charges / q.total) * 100)}%;background:#0ea5e9"></b></div>
+        <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:21px;font-weight:700"><span style="color:#DC7112">●</span> Ad budget (to Meta)</span><span style="font-size:26px;font-weight:800">${$(q.ad_budget)}</span></div>
+        <p style="font-size:18px;color:#4b5563;margin:2px 0 0 24px">${$(q.budget_per_day)} a day × ${q.days} day${q.days > 1 ? 's' : ''}</p>
+        <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:21px;font-weight:700"><span style="color:#0ea5e9">●</span> Payment charges</span><span style="font-size:26px;font-weight:800">${$(q.payment_charges)}</span></div>
+        <p style="font-size:18px;color:#4b5563;margin:2px 0 0 24px">DSTW 15.5%, card &amp; tax, at cost</p>
+        <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:21px;font-weight:700"><span style="color:#9ca3af">●</span> Our management fee</span><span style="font-size:26px;font-weight:800">${$(q.management_fee)}</span></div>
+        <p style="font-size:18px;color:#4b5563;margin:2px 0 0 24px">Setup, targeting, creative, monitoring</p>
       </div>
       <div style="background:#072A06;color:#fff;border-radius:28px;padding:28px 30px">
         <p style="font-weight:800;font-size:26px;color:#F5B800">Want more reach?</p>
@@ -116,13 +119,13 @@ function overview() {
   <div class="head"><img src="${logo}"><span>Sponsored adverts</span></div>
   <div style="padding:34px 56px 0">
     <p class="d" style="font-size:72px;font-weight:900;line-height:1.02">Your advert on Facebook<br>&amp; Instagram, done for you.</p>
-    <p style="font-size:26px;margin-top:18px;color:#3f4a3e;line-height:1.4">Every plan includes at least <b style="color:#DC7112">$2 a day of ad budget, paid straight to Meta</b>. The rest covers our setup, targeting, creative, monitoring and payment charges.</p>
+    <p style="font-size:26px;margin-top:18px;color:#3f4a3e;line-height:1.4">Every plan includes at least <b style="color:#DC7112">$2 a day of ad budget, paid straight to Meta</b>. You see exactly what goes to Meta, what goes on payment charges, and what we keep.</p>
   </div>
   <div style="flex:1;padding:30px 56px 34px;display:grid;gap:16px">
     ${pkgs.map((q) => `
     <div style="display:grid;grid-template-columns:240px 1fr 190px;align-items:center;gap:24px;border-radius:26px;padding:22px 30px;${q.recommended ? 'background:#072A06;color:#fff' : 'background:#fff'}">
       <div><p style="font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.1em;color:${q.recommended ? '#F5B800' : '#DC7112'}">${q.recommended ? 'Most popular' : plan(q.key)}</p><p class="d" style="font-size:48px;font-weight:900;text-transform:uppercase;line-height:1.05">${q.label}</p></div>
-      <div style="font-size:22px;line-height:1.45"><b>${$(q.ad_budget)}</b> ad budget · <b>${$(q.budget_per_day)}/day</b><br><span style="opacity:.75">${q.video ? 'Includes a custom AI video advert' : 'We boost a post you already have'}</span></div>
+      <div style="font-size:21px;line-height:1.45"><b>${$(q.ad_budget)}</b> ad budget · <b>${$(q.budget_per_day)}/day</b><br><span style="opacity:.75">${$(q.payment_charges)} payment charges · ${$(q.management_fee)} our fee</span></div>
       <p class="d" style="font-size:72px;font-weight:900;text-align:right">${$0(q.total)}</p>
     </div>`).join('')}
     <div style="border:3px dashed #DC7112;border-radius:26px;padding:20px 30px;font-size:23px;line-height:1.45">
@@ -145,7 +148,7 @@ function detail() {
     <div style="border-radius:28px;padding:28px;${q.recommended ? 'background:#072A06;color:#fff' : 'background:#fff'}">
       <p style="font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.1em;color:${q.recommended ? '#F5B800' : '#DC7112'}">${plan(q.key)}${q.recommended ? ' · Most popular' : ''}</p>
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:6px"><p class="d" style="font-size:46px;font-weight:900;text-transform:uppercase">${q.label}</p><p class="d" style="font-size:64px;font-weight:900">${$0(q.total)}</p></div>
-      <p style="font-size:21px;margin-top:8px"><b>${$(q.ad_budget)}</b> ad budget (<b>${$(q.budget_per_day)}/day</b>) + ${$(q.fee)} management &amp; charges</p>
+      <p style="font-size:21px;margin-top:8px"><b>${$(q.ad_budget)}</b> ad budget (<b>${$(q.budget_per_day)}/day</b>) + ${$(q.payment_charges)} payment charges (DSTW, card, tax) + ${$(q.management_fee)} our fee</p>
       <ul style="list-style:none;margin-top:16px;display:grid;gap:10px">${FEATURES[q.key].map((f) => `<li style="display:flex;gap:12px;align-items:center;font-size:21px;font-weight:600">${check}${f}</li>`).join('')}</ul>
     </div>`).join('')}
   </div>
