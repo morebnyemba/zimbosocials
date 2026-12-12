@@ -126,26 +126,29 @@ return [
     'min_budget_per_day' => 2.00,
 
     /*
-    | What it costs US to put ad budget into Meta. Not Meta's own fee:
-    |   - DSTW (digital services withholding tax): 15.5% of the amount;
-    |   - Mastercard transaction charge: a % of the amount (3% ASSUMED);
-    |   - EcoCash: a flat fee per top-up ($1.00 ASSUMED).
-    | With the assumptions: $3 costs $1.56 extra, $10 $2.85, $30 $6.55
-    | (observed: $1.50-$2, $3, $5). Set card_rate and ecocash_flat from a
-    | real statement.
+    | What it costs US to put ad budget into Meta, paid by EcoCash Mastercard
+    | (EcoCash regulated tariff, "EIP Payments / Mastercard", USD):
+    |   - DSTW (digital services tax on foreign services): 15.5%, always;
+    |   - service charge: 1.5% (max $20), only above $5;
+    |   - tax (IMTT): 2%, only above $5.
+    | No flat fee (cash-in and bank-to-wallet are free). Over $5 that's 19%:
+    | $10 costs $1.90 extra, $30 $5.70. Treated as one payment per booking,
+    | the safe case (Meta threshold billing may split it into smaller ones).
     | Used for the team's "fund about $X" line and by AdvertiseWebBookingTest,
     | which fails if any package nets under $2 after funding, or if the
     | extra-budget charge doesn't cover the funding share.
     */
     'funding_cost' => [
         'dstw_rate' => 0.155,
-        'card_rate' => 0.03,
-        'ecocash_flat' => 1.00,
+        'card_rate' => 0.015,
+        'card_cap' => 20.00,
+        'tax_rate' => 0.02,
+        'free_up_to' => 5.00, // card charge and tax apply only above this
     ],
 
     'extra_budget' => [
-        // Must stay at least 10 points above DSTW + card rate (18.5%), or
-        // extra budget stops paying (each +$1 costs us ~$1.19 to fund).
+        // Must stay at least 10 points above the 19% funding rate, or extra
+        // budget stops paying (each +$1 costs us ~$1.19 to fund).
         // Shown to customers as a per-dollar price ("each $1 costs $1.30").
         'fee_rate' => 0.30,
         'options_per_day' => [1, 2, 3, 5, 10],

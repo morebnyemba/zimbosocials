@@ -238,13 +238,23 @@ class AdvertBooking extends Model
             return 0.0;
         }
 
-        return round((float) config('adverts.funding_cost.ecocash_flat', 0) + $budget * self::fundingRate(), 2);
+        $c = (array) config('adverts.funding_cost', []);
+        $cost = $budget * (float) ($c['dstw_rate'] ?? 0);
+        if ($budget > (float) ($c['free_up_to'] ?? 0)) {
+            $card = $budget * (float) ($c['card_rate'] ?? 0);
+            $cap = (float) ($c['card_cap'] ?? 0);
+            $cost += ($cap > 0 ? min($card, $cap) : $card) + $budget * (float) ($c['tax_rate'] ?? 0);
+        }
+
+        return round($cost, 2);
     }
 
-    /** The share of every funded dollar lost to DSTW and the card charge. */
+    /** The share of every funded dollar lost to DSTW, the card charge and tax (above the free band, below the cap). */
     public static function fundingRate(): float
     {
-        return (float) config('adverts.funding_cost.dstw_rate', 0) + (float) config('adverts.funding_cost.card_rate', 0);
+        $c = (array) config('adverts.funding_cost', []);
+
+        return (float) ($c['dstw_rate'] ?? 0) + (float) ($c['card_rate'] ?? 0) + (float) ($c['tax_rate'] ?? 0);
     }
 
     /** What the team should set in Ads Manager for this booking, and roughly what funding it costs. */

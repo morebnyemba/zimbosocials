@@ -363,9 +363,20 @@ class AdvertiseFlowTest extends TestCase
             'days' => 7, 'total' => 60, 'ad_budget' => 40, 'extra_budget_per_day' => 2, 'fee' => 20, 'status' => 'pending_setup',
         ]);
 
-        config(['adverts.funding_cost' => ['dstw_rate' => 0.155, 'card_rate' => 0.03, 'ecocash_flat' => 1.00]]);
+        config(['adverts.funding_cost' => ['dstw_rate' => 0.155, 'card_rate' => 0.015, 'card_cap' => 20.0, 'tax_rate' => 0.02, 'free_up_to' => 5.0]]);
 
-        // $40 + 15.5% DSTW + 3% card ($7.40) + $1 EcoCash = $48.40 to fund.
-        $this->assertSame('Meta budget $40.00 total (about $5.71/day for 7 days), about $48.40 to fund with charges', $booking->metaBudgetLine());
+        // $40 + 15.5% DSTW + 1.5% card + 2% tax ($7.60) = $47.60 to fund.
+        $this->assertSame('Meta budget $40.00 total (about $5.71/day for 7 days), about $47.60 to fund with charges', $booking->metaBudgetLine());
+    }
+
+    public function test_funding_cost_follows_the_ecocash_mastercard_tariff(): void
+    {
+        config(['adverts.funding_cost' => ['dstw_rate' => 0.155, 'card_rate' => 0.015, 'card_cap' => 20.0, 'tax_rate' => 0.02, 'free_up_to' => 5.0]]);
+
+        $this->assertSame(0.62, AdvertBooking::fundingCost(4));      // $5 and under: DSTW only
+        $this->assertSame(1.9, AdvertBooking::fundingCost(10));      // 19%
+        $this->assertSame(5.7, AdvertBooking::fundingCost(30));
+        $this->assertSame(370.0, AdvertBooking::fundingCost(2000));  // 310 DSTW + card capped at $20 + 40 tax
+        $this->assertSame(0.0, AdvertBooking::fundingCost(0));
     }
 }
