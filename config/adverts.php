@@ -119,7 +119,7 @@ return [
     | See AdvertBooking::quote().
     */
     // Floor for every package's ad_budget / days. Enforced by
-    // AdvertBudgetTest: a package below it fails the suite, not a customer.
+    // AdvertiseWebBookingTest: a package below it fails the suite, not a customer.
     'min_budget_per_day' => 2.00,
 
     'extra_budget' => [
