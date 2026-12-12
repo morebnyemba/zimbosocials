@@ -97,7 +97,7 @@ return [
 
     // ─── Advertise (sponsored ad packages) ──────────────────────────────────────
     'advertise_title' => 'Ukukhangisa Okuxhaswayo',
-    'advertise_subtitle' => 'Sigijimisa umkhankaso wakho kuFacebook lo-Instagram ukuze ubonwe ngamakhasimende amasha. Khetha iphakheji — kusukela ekuhloleni kwelanga elilodwa kuya enyangeni egcweleyo.',
+    'advertise_subtitle' => 'Sigijimisa umkhankaso wakho kuFacebook lo-Instagram ukuze ubonwe ngamakhasimende amasha. Khetha iviki kumbe inyanga egcweleyo. Kokubili kuza levidiyo yesikhangiso ye-AI esikwenzela yona.',
     'advertise_ai_video_tag' => 'Ividiyo ye-AI',
     'advertise_most_popular' => 'Ethandwa kakhulu',
     'advertise_booking_summary' => 'Isifinyezo sokubhuka',

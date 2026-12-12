@@ -421,7 +421,7 @@ Here is the whole process in one place. Save this lesson and follow it every tim
 ## Congratulations
 You've finished the course. You can now plan, generate, voice, edit and publish AI video adverts without wasting credits.
 
-> If you'd rather have it done for you, ZimboSocials' 3-day, 1-week and 1-month advert packages include a professionally made AI video advert, and we run the campaign too.
+> If you'd rather have it done for you, ZimboSocials' 1-week and 1-month advert packages include a professionally made AI video advert, and we run the campaign too.
 MD,
         ],
     ],

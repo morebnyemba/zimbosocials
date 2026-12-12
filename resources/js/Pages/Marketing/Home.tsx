@@ -162,7 +162,7 @@ export default function Home({ packages, courses, proof }: Props) {
           />
         </Container>
         {/* Swipe row on phones (most popular first in view), grid from tablet up. */}
-        <div className="mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 pt-4 sm:mx-auto sm:grid sm:max-w-7xl sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-6 lg:grid-cols-4 lg:px-8 [&::-webkit-scrollbar]:hidden">
+        <div className="mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 pt-4 sm:mx-auto sm:grid sm:max-w-4xl sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden">
           {packages.map((p) => (
             <div key={p.key} className="w-[82%] shrink-0 snap-center sm:w-auto">
               <PackageCard pkg={p} whatsapp={whatsapp} />

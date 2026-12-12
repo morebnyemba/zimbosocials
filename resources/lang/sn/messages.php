@@ -92,7 +92,7 @@ return [
 
     // ─── Advertise (sponsored ad packages) ──────────────────────────────────────
     'advertise_title' => 'Zvokushambadzira',
-    'advertise_subtitle' => 'Tinomhanyisa mushandirapamwe wako paFacebook & Instagram kuti uonekwe nevatengi vatsva. Sarudza pakeji — kubva pakuedza pazuva rimwe kusvika mwedzi wakazara.',
+    'advertise_subtitle' => 'Tinomhanyisa mushandirapamwe wako paFacebook & Instagram kuti uonekwe nevatengi vatsva. Sarudza vhiki kana mwedzi wakazara. Ese ari maviri anouya nevhidhiyo yeshambadziro yeAI yatinokugadzirirai.',
     'advertise_ai_video_tag' => 'Vhidhiyo yeAI',
     'advertise_most_popular' => 'Inodiwa zvikuru',
     'advertise_booking_summary' => 'Chidzidzo chekubhuka',

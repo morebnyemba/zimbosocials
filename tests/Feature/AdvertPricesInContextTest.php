@@ -68,7 +68,8 @@ class AdvertPricesInContextTest extends TestCase
 
         // Which tiers include the AI video is a real commercial difference, and
         // the model was previously guessing it too.
+        // Both plans on sale include it; nothing is boost-only any more.
         $this->assertStringContainsString('includes an AI video advert', $prompt);
-        $this->assertStringContainsString('boost only, no video', $prompt);
+        $this->assertStringNotContainsString('boost only, no video', $prompt);
     }
 }

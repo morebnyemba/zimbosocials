@@ -92,7 +92,7 @@ return [
 
     // ─── Advertise (sponsored ad packages) ──────────────────────────────────────
     'advertise_title' => 'Sponsored Adverts',
-    'advertise_subtitle' => 'We run your campaign on Facebook & Instagram to put you in front of new customers. Pick a package — from a quick 1-day test up to a full month.',
+    'advertise_subtitle' => 'We run your campaign on Facebook & Instagram to put you in front of new customers. Pick a week or a full month. Both include an AI video advert made for you.',
     'advertise_ai_video_tag' => 'AI video',
     'advertise_most_popular' => 'Most popular',
     'advertise_booking_summary' => 'Booking summary',

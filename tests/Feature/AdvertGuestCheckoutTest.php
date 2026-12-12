@@ -55,7 +55,7 @@ class AdvertGuestCheckoutTest extends TestCase
     private function guestPayload(array $over = []): array
     {
         return array_merge([
-            'package' => 'day3',
+            'package' => 'week1',
             'method' => 'ecocash',
             'name' => 'Tendai Shop',
             'email' => 'tendai@example.com',
@@ -162,7 +162,7 @@ class AdvertGuestCheckoutTest extends TestCase
 
     public function test_guest_needs_contact_details(): void
     {
-        $this->postJson(route('advertise.checkout'), ['package' => 'day3', 'method' => 'ecocash'])
+        $this->postJson(route('advertise.checkout'), ['package' => 'week1', 'method' => 'ecocash'])
             ->assertStatus(422)->assertJsonValidationErrors(['name', 'email', 'whatsapp']);
     }
 
@@ -170,7 +170,7 @@ class AdvertGuestCheckoutTest extends TestCase
     {
         $user = User::factory()->create(['balance' => 0, 'whatsapp_number' => '263779999999']);
 
-        $res = $this->actingAs($user)->postJson(route('advertise.checkout'), ['package' => 'day1', 'method' => 'ecocash'])->assertOk();
+        $res = $this->actingAs($user)->postJson(route('advertise.checkout'), ['package' => 'week1', 'method' => 'ecocash'])->assertOk();
 
         $this->fakePaynow('Paid');
         $this->getJson($res->json('status_url'))->assertOk()->assertJson(['status' => 'paid']);

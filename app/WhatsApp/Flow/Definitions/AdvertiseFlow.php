@@ -95,7 +95,7 @@ class AdvertiseFlow extends AbstractFlow
         }
 
         $result = FlowResult::step(
-            "📣 *Sponsored adverts*\n\nWe run the campaign for you on Facebook & Instagram to put you in front of new customers.\n\n🔍 *No hidden costs:* every price shows exactly where your money goes. The ad budget is paid straight to Meta, payment charges are passed on at cost, and our management fee is listed separately.\n\nPick a package — from a quick 1-day test to a full month. 🎬 = we make you an AI video advert:",
+            "📣 *Sponsored adverts*\n\nWe run the campaign for you on Facebook & Instagram to put you in front of new customers.\n\n🔍 *No hidden costs:* every price shows exactly where your money goes. The ad budget is paid straight to Meta, payment charges are passed on at cost, and our management fee is listed separately.\n\nPick a package: 1 week or a full month. Both come with an AI video advert made for you 🎬:",
             'pick_package'
         )->withList('Choose package', [['title' => 'Packages', 'rows' => $rows]], 'Advertise', 'Ad budget + charges included');
         $this->attachImage($result, AdvertBooking::overviewImage());

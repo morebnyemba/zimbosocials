@@ -44,7 +44,7 @@ class AdvertManualCheckoutTest extends TestCase
     private function book(array $over = []): \Illuminate\Testing\TestResponse
     {
         return $this->postJson(route('advertise.checkout'), array_merge([
-            'package' => 'day3',
+            'package' => 'week1',
             'method' => 'ecocash_manual',
             'name' => 'Rudo Bakes',
             'email' => 'rudo@example.com',
@@ -72,7 +72,7 @@ class AdvertManualCheckoutTest extends TestCase
 
         $res = $this->book()->assertOk()->assertJson(['flow' => 'manual'])
             ->assertJsonPath('manual.account_number', '0771111111')
-            ->assertJsonPath('manual.ussd', '*151*1*1*0771111111*16#');
+            ->assertJsonPath('manual.ussd', '*151*1*1*0771111111*30#');
         $bookingId = $res->json('booking_id');
         $this->assertSame('AD'.$bookingId, $res->json('manual.reference'));
 

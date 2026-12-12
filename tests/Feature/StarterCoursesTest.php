@@ -22,6 +22,8 @@ class StarterCoursesTest extends TestCase
             $this->assertTrue($course->lessons->every(fn ($l) => strlen((string) $l->body) > 500));
         }
 
+        $this->assertStringNotContainsString('3-day', Course::where('slug', 'ai-video-making')->first()->lessons->pluck('body')->implode(' '));
+
         // Drafts stay off the public catalogue.
         $this->get(route('courses.index'))->assertOk()->assertDontSee('ai-video-making');
     }

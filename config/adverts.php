@@ -29,6 +29,11 @@ return [
     | a price, ad budget or extra-budget option, or the images will lie.
     */
     'packages' => [
+        // 2026-12-12 (later): the 1-day ($7) and 3-day ($16) plans were
+        // retired to keep only the two plans worth the AI video and manual
+        // payment work; they live on in 'retired_packages' below so past
+        // bookings still show their label. Re-add one here to sell it again.
+        //
         // Repriced 2026-12-12 to a $30/week anchor. Each price splits into ad
         // budget (the money actually paid to Meta) and management and
         // transaction charges, with at least 'min_budget_per_day' of ad
@@ -49,6 +54,33 @@ return [
         // 'week2' (2 weeks / $42) was removed 2026-09 — no plans-card image
         // was made for it. Re-add here (and in previous_packages below, and
         // an image) if a two-week tier comes back.
+        'week1' => [
+            'label' => '1 week',
+            'days' => 7,
+            'price' => 30.00,
+            'ad_budget' => 15.00,
+            'includes_video' => true,
+            'blurb' => 'A full week of reach — custom video advert, plus a progress update from our team partway through. Most people start here.',
+            'recommended' => true,
+            'image' => 'images/adverts/cards/week1.jpg',
+        ],
+        'month1' => [
+            'label' => '1 month',
+            'days' => 30,
+            'price' => 100.00,
+            'ad_budget' => 60.00,
+            'includes_video' => true,
+            'blurb' => 'Maximum reach — custom video advert (pick from 2 concepts), priority setup, a progress update partway through, and a wrap-up performance summary. Best for launches and busy seasons.',
+            'image' => 'images/adverts/cards/month1.jpg',
+        ],
+    ],
+
+    /*
+    | No longer sold (not offered, not quotable). Kept so bookings made on
+    | them still resolve their label and video entitlement in admin and
+    | customer views. See AdvertBooking::definition().
+    */
+    'retired_packages' => [
         'day1' => [
             'label' => '1 day',
             'days' => 1,
@@ -65,26 +97,7 @@ return [
             'ad_budget' => 6.00,
             'includes_video' => true,
             'blurb' => 'Long enough to see real enquiries — includes a custom AI video advert too. Most people start here.',
-            'recommended' => true,
             'image' => 'images/adverts/cards/day3.jpg',
-        ],
-        'week1' => [
-            'label' => '1 week',
-            'days' => 7,
-            'price' => 30.00,
-            'ad_budget' => 15.00,
-            'includes_video' => true,
-            'blurb' => 'A full week of reach — custom video advert, plus a progress update from our team partway through.',
-            'image' => 'images/adverts/cards/week1.jpg',
-        ],
-        'month1' => [
-            'label' => '1 month',
-            'days' => 30,
-            'price' => 100.00,
-            'ad_budget' => 60.00,
-            'includes_video' => true,
-            'blurb' => 'Maximum reach — custom video advert (pick from 2 concepts), priority setup, a progress update partway through, and a wrap-up performance summary. Best for launches and busy seasons.',
-            'image' => 'images/adverts/cards/month1.jpg',
         ],
     ],
 
@@ -103,8 +116,6 @@ return [
     | management share is smaller for that customer.
     */
     'previous_packages' => [
-        'day1' => ['price' => 6.00],
-        'day3' => ['price' => 14.00],
         'week1' => ['price' => 25.00],
         'month1' => ['price' => 80.00],
     ],

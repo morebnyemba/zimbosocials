@@ -33,10 +33,10 @@ class AdvertiseFlowTest extends TestCase
         return [$engine, $ctx, $user];
     }
 
-    /** Pick option 3 = the flat "1 week" package ($30) — payment is the only step. */
+    /** Pick option 1 = the flat "1 week" package ($30) — payment is the only step. */
     private function toConfirm(FlowEngine $engine, SessionContext $ctx): void
     {
-        $engine->advance($ctx, '3'); // 1 week — $30 → straight to confirm
+        $engine->advance($ctx, '1'); // 1 week — $30 → straight to confirm
     }
 
     public function test_a_confirmed_advert_charges_the_wallet_and_books_it(): void
@@ -128,7 +128,7 @@ class AdvertiseFlowTest extends TestCase
         $ctx->set('_user_id', $user->id);
 
         app(FlowEngine::class)->start($ctx, 'advertise');
-        $res = app(FlowEngine::class)->advance($ctx, '3'); // 1 week
+        $res = app(FlowEngine::class)->advance($ctx, '1'); // 1 week
 
         $this->assertNotNull($res->media);
         $this->assertSame('image', $res->media['kind']);
@@ -149,44 +149,56 @@ class AdvertiseFlowTest extends TestCase
         $this->assertStringContainsString('images/adverts/cards/month1.jpg', $res->media['source']);
     }
 
-    public function test_video_packages_are_flagged_and_boost_only_ones_are_not(): void
+    public function test_both_packages_on_sale_include_a_video(): void
     {
-        // week1 (video) vs day1 (boost-only, the only tier without one now
-        // that day3 also includes a video) — includesVideo() keys off the
-        // package id, not the total, so these fixture amounts are incidental.
-        $videoBooking = AdvertBooking::create([
-            'user_id' => User::factory()->create()->id, 'wa_phone' => self::PHONE,
-            'package' => 'week1', 'days' => 7, 'total' => 20.0, 'promoting' => 'x', 'status' => 'pending_setup',
-        ]);
-        $boostBooking = AdvertBooking::create([
-            'user_id' => User::factory()->create()->id, 'wa_phone' => self::PHONE,
-            'package' => 'day1', 'days' => 1, 'total' => 5.0, 'promoting' => 'x', 'status' => 'pending_setup',
-        ]);
-
-        $this->assertTrue($videoBooking->includesVideo());
-        $this->assertFalse($boostBooking->includesVideo());
+        foreach (AdvertBooking::packages() as $key => $pkg) {
+            $this->assertTrue($pkg['includes_video'], "{$key} should include the AI video");
+        }
     }
 
-    public function test_day3_now_includes_a_video_now_that_prices_are_higher(): void
+    public function test_retired_packages_are_not_sold_but_old_bookings_still_read_right(): void
     {
-        $pkg = AdvertBooking::package('day3');
-        $this->assertTrue($pkg['includes_video']);
+        // Retired 1-day / 3-day: not offerable or quotable...
+        $this->assertNull(AdvertBooking::package('day1'));
+        $this->assertNull(AdvertBooking::quote('day3'));
+
+        // ...but a booking made on one still shows its label and entitlement.
+        $old = AdvertBooking::create([
+            'user_id' => User::factory()->create()->id, 'wa_phone' => self::PHONE,
+            'package' => 'day1', 'days' => 1, 'total' => 7.0, 'promoting' => 'x', 'status' => 'completed',
+        ]);
+        $this->assertSame('1 day', $old->packageLabel());
+        $this->assertFalse($old->includesVideo());
+        $this->assertTrue(AdvertBooking::definition('day3')['includes_video']);
     }
 
-    public function test_both_short_day_runs_and_longer_packages_are_offered(): void
+    public function test_only_the_week_and_month_are_offered(): void
     {
         [$engine, $ctx] = $this->start(balance: 0);
 
         $res = $engine->resume($ctx); // the package menu
-        $titles = collect($res->list['sections'][0]['rows'])->pluck('title')->implode(' | ');
+        $rows = $res->list['sections'][0]['rows'];
+        $titles = collect($rows)->pluck('title')->implode(' | ');
 
-        // A cheap day test AND longer week/month options, all flat-priced.
-        $this->assertStringContainsString('1 day — $7.00', $titles);
-        $this->assertStringContainsString('3 days — $16.00', $titles);
+        $this->assertCount(2, $rows);
         $this->assertStringContainsString('1 week — $30.00', $titles);
         $this->assertStringContainsString('1 month — $100.00', $titles);
+        $this->assertStringNotContainsString('1 day', $titles);
         // Each row says how much of it is daily ad budget.
-        $this->assertStringContainsString('$2.14/day ad budget', collect($res->list['sections'][0]['rows'])->pluck('description')->implode(' '));
+        $this->assertStringContainsString('$2.14/day ad budget', collect($rows)->pluck('description')->implode(' '));
+    }
+
+    public function test_a_stale_retired_pick_mid_conversation_falls_back_to_the_menu(): void
+    {
+        $user = User::factory()->create(['balance' => 100]);
+        $ctx = new SessionContext(self::PHONE);
+        $ctx->set('_user_id', $user->id);
+        $ctx->set('_prefill_package', 'day3'); // e.g. the AI, or a session from before the change
+
+        app(FlowEngine::class)->start($ctx, 'advertise');
+
+        $this->assertSame('pick_package', $ctx->state);
+        $this->assertDatabaseCount('advert_bookings', 0);
     }
 
     public function test_an_existing_contact_still_sees_the_old_price_during_the_grace_window(): void
@@ -210,7 +222,7 @@ class AdvertiseFlowTest extends TestCase
         $ctx = new SessionContext(self::PHONE);
         $ctx->set('_user_id', $user->id);
         $res = app(FlowEngine::class)->start($ctx, 'advertise');
-        $res = app(FlowEngine::class)->advance($ctx, '3'); // 1 week
+        $res = app(FlowEngine::class)->advance($ctx, '1'); // 1 week
 
         $this->assertStringContainsString('20.00', (string) $res->reply);
         $this->assertSame(20.0, (float) $ctx->get('_ad_quoted_price'));
@@ -231,7 +243,7 @@ class AdvertiseFlowTest extends TestCase
         $ctx = new SessionContext(self::PHONE);
         $ctx->set('_user_id', $user->id);
         app(FlowEngine::class)->start($ctx, 'advertise');
-        $res = app(FlowEngine::class)->advance($ctx, '3');
+        $res = app(FlowEngine::class)->advance($ctx, '1');
 
         $this->assertStringContainsString('30.00', (string) $res->reply);
     }
@@ -256,7 +268,7 @@ class AdvertiseFlowTest extends TestCase
         $ctx = new SessionContext(self::PHONE);
         $ctx->set('_user_id', $user->id);
         app(FlowEngine::class)->start($ctx, 'advertise');
-        app(FlowEngine::class)->advance($ctx, '3'); // quotes $20, locks it in
+        app(FlowEngine::class)->advance($ctx, '1'); // quotes $20, locks it in
 
         $ctx->resetFlow(); // simulates a detour flow completing elsewhere
 
@@ -349,7 +361,7 @@ class AdvertiseFlowTest extends TestCase
         $ctx->set('_user_id', $user->id);
         $engine = app(FlowEngine::class);
         $engine->start($ctx, 'advertise');
-        $engine->advance($ctx, '3');
+        $engine->advance($ctx, '1');
         $engine->advance($ctx, 'boost');
         $engine->advance($ctx, 'b1'); // +$1/day
         $engine->advance($ctx, 'yes');
