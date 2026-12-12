@@ -113,7 +113,7 @@ class CourseService
                 $enrollment->user_id,
                 'course_completed',
                 'Course completed 🎓',
-                "You finished \"{$enrollment->course->title}\". Ready to put it into practice? A 3-day sponsored advert is the fastest next step.",
+                "You finished \"{$enrollment->course->title}\". Ready to put it into practice? A 1-week sponsored advert is the fastest next step.",
                 ['course_id' => $enrollment->course_id],
             );
         }

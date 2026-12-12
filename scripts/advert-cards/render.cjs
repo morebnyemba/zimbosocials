@@ -6,7 +6,7 @@
  *
  *   node scripts/advert-cards/render.cjs
  *
- * Writes public/images/adverts/cards/{day1,day3,week1,month1,overview,plans-detail}.jpg
+ * Writes public/images/adverts/cards/{week1,month1,overview,plans-detail} (one card per package on sale).jpg
  * (JPEG: Meta's Cloud API only takes JPEG/PNG for image messages).
  * Needs PHP (to read the config) and Playwright's Chromium.
  */
@@ -39,7 +39,7 @@ const FEATURES = {
   week1: ['Custom AI video advert', 'Targeted local audience', 'Setup & monitoring by our team', 'Progress update partway through'],
   month1: ['AI video advert: pick from 2 concepts', 'Priority setup', 'Progress update partway through', 'Wrap-up performance summary'],
 };
-const TAGLINE = { day1: 'Quick test', day3: 'Most people start here', week1: 'Real growth', month1: 'Maximum reach' };
+const TAGLINE = { day1: 'Quick test', day3: 'Most people start here', week1: 'Most people start here', month1: 'Maximum reach' };
 
 const $ = (n) => '$' + Number(n).toFixed(2);
 const $0 = (n) => '$' + (Number.isInteger(n) ? n : Number(n).toFixed(2));
@@ -164,7 +164,7 @@ function detail() {
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
   const browser = await chromium.launch();
-  const jobs = [...pkgs.map((q) => [q.key, 1080, 1080, card(q)]), ['overview', 1080, 1350, overview()], ["plans-detail", 1080, 1560, detail()]];
+  const jobs = [...pkgs.map((q) => [q.key, 1080, 1080, card(q)]), ['overview', 1080, 1350, overview()], ["plans-detail", 1080, pkgs.length > 2 ? 1560 : 1000, detail()]];
   for (const [name, w, h, html] of jobs) {
     const pg = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
     await pg.setContent(html, { waitUntil: 'load' });

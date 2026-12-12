@@ -81,6 +81,18 @@ Route::middleware('cache.headers:public;max_age=300;etag')->group(function () {
     Route::get('/terms-of-service', [MarketingController::class, 'terms'])->name('marketing.terms');
 });
 
+// Adverts: configure and pay without an account; the checkout signs a new
+// customer in once the payment clears (AdvertCheckoutController).
+Route::get('/advertise', [\App\Http\Controllers\AdvertiseController::class, 'index'])->name('advertise.index');
+Route::post('/advertise/checkout', [\App\Http\Controllers\AdvertCheckoutController::class, 'store'])
+    ->middleware('throttle:6,1')->name('advertise.checkout');
+Route::get('/advertise/checkout/{booking}/status', [\App\Http\Controllers\AdvertCheckoutController::class, 'status'])
+    ->whereNumber('booking')->middleware('throttle:40,1')->name('advertise.checkout.status');
+Route::post('/advertise/checkout/{booking}/proof', [\App\Http\Controllers\AdvertCheckoutController::class, 'proof'])
+    ->whereNumber('booking')->middleware('throttle:10,1')->name('advertise.checkout.proof');
+Route::get('/advertise/checkout/{booking}/return', [\App\Http\Controllers\AdvertCheckoutController::class, 'return'])
+    ->whereNumber('booking')->middleware('throttle:20,1')->name('advertise.checkout.return');
+
 // Courses: catalogue and course pages are public landing pages; enrolling
 // and lessons are in the auth group below.
 Route::get('/courses', [\App\Http\Controllers\CourseController::class, 'index'])->name('courses.index');
@@ -372,8 +384,8 @@ Route::middleware('auth')->group(function () {
     // Services (read-only list)
     Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
 
-    // Sponsored advert bookings (human-fulfilled campaigns)
-    Route::get('/advertise', [\App\Http\Controllers\AdvertiseController::class, 'index'])->name('advertise.index');
+    // Sponsored advert bookings (human-fulfilled campaigns). The page and the
+    // pay-now checkout are public (see below); paying from the wallet needs an account.
     Route::post('/advertise', [\App\Http\Controllers\AdvertiseController::class, 'store'])->name('advertise.store');
 
     // One-off account/advertising support services

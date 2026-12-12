@@ -59,7 +59,6 @@ export function ProofStrip({ proof, tone = "light", className }: { proof: ProofF
 
 export function PackageCard({ pkg, whatsapp, highlight = false }: { pkg: AdvertPackage; whatsapp?: string; highlight?: boolean }) {
   const { t } = useTranslation()
-  const signedIn = Boolean((usePage().props as any).auth?.user)
   const dark = pkg.recommended || highlight
 
   return (
@@ -105,7 +104,7 @@ export function PackageCard({ pkg, whatsapp, highlight = false }: { pkg: AdvertP
           </a>
         )}
         <Link
-          href={signedIn ? route("advertise.index") : route("register")}
+          href={route("advertise.index")}
           className={cn(
             "inline-flex items-center justify-center gap-1 rounded-full px-4 py-2.5 text-sm font-semibold transition",
             dark ? "text-white/85 hover:text-white" : "text-brand-ink/80 hover:text-brand-ink",

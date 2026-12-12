@@ -27,7 +27,8 @@ use Inertia\Response;
  */
 class AdminAdvertController extends Controller
 {
-    public const STATUSES = ['pending_setup', 'active', 'completed', 'cancelled'];
+    /** Filter options. The last two are unpaid checkouts, hidden unless asked for. */
+    public const STATUSES = ['pending_setup', 'active', 'completed', 'cancelled', 'awaiting_payment', 'payment_failed'];
 
     public function index(Request $request): Response
     {
@@ -35,6 +36,9 @@ class AdminAdvertController extends Controller
 
         if ($status = $request->query('status')) {
             $query->where('status', $status);
+        } else {
+            // Abandoned or failed checkouts aren't bookings; filter by status to see them.
+            $query->paid();
         }
 
         if ($search = trim((string) $request->query('search', ''))) {

@@ -26,7 +26,15 @@ class AdvertBooking extends Model
         'total', 'promoting', 'target_link', 'target_audience', 'status', 'notes',
         'started_at', 'ends_at', 'meta_campaign_id',
         'ad_budget', 'extra_budget_per_day', 'fee', 'payment_charges',
+        'payment_transaction_id',
     ];
+
+    /**
+     * Statuses of a checkout that was started but never paid for. These are
+     * not campaigns yet: they stay out of the customer's list, the team's
+     * queue and every revenue figure.
+     */
+    public const UNPAID_STATUSES = ['awaiting_payment', 'payment_failed'];
 
     protected $casts = [
         'days' => 'integer',
@@ -46,6 +54,17 @@ class AdvertBooking extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function paymentTransaction(): BelongsTo
+    {
+        return $this->belongsTo(Transaction::class, 'payment_transaction_id');
+    }
+
+    /** Only bookings that were actually paid for. */
+    public function scopePaid($query)
+    {
+        return $query->whereNotIn('status', self::UNPAID_STATUSES);
+    }
+
     public function results(): HasMany
     {
         return $this->hasMany(AdvertResult::class)->orderByDesc('captured_at');
@@ -62,9 +81,19 @@ class AdvertBooking extends Model
         return (array) config('adverts.packages', []);
     }
 
+    /** A package that is on sale (offerable and quotable), or null. */
     public static function package(string $key): ?array
     {
         return self::packages()[$key] ?? null;
+    }
+
+    /**
+     * What a booking was bought as: an on-sale package, else a retired one.
+     * For describing existing bookings only, never for quoting or selling.
+     */
+    public static function definition(string $key): ?array
+    {
+        return self::package($key) ?? (((array) config('adverts.retired_packages', []))[$key] ?? null);
     }
 
     /** The "why advertise with us" intro graphic shown before the picker, or null if unset. */
@@ -136,7 +165,7 @@ class AdvertBooking extends Model
 
     public function packageLabel(): string
     {
-        return (string) (self::package($this->package)['label'] ?? ucfirst($this->package));
+        return (string) (self::definition($this->package)['label'] ?? ucfirst($this->package));
     }
 
     /** Human duration for this booking ("3 days"), from the stored day count. */
@@ -157,7 +186,7 @@ class AdvertBooking extends Model
     /** Whether this booking's package includes a made-for-you video advert. */
     public function includesVideo(): bool
     {
-        return (bool) (self::package($this->package)['includes_video'] ?? false);
+        return (bool) (self::definition($this->package)['includes_video'] ?? false);
     }
 
     /** The package the AI should nudge people toward, if one is flagged. */

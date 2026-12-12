@@ -156,7 +156,7 @@ class CoursesTest extends TestCase
 
         $this->actingAs($admin)->post(route('admin.courses.store'), ['title' => 'TikTok Creator Rewards', 'price' => 20])
             ->assertRedirect();
-        $course = Course::firstOrFail();
+        $course = Course::where('title', 'TikTok Creator Rewards')->firstOrFail();
         $this->assertSame('tiktok-creator-rewards', $course->slug);
         $this->assertFalse($course->is_published);
 

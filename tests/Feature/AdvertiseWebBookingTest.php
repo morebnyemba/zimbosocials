@@ -29,11 +29,12 @@ class AdvertiseWebBookingTest extends TestCase
             ->get(route('advertise.index'))
             ->assertInertia(fn (AssertableInertia $p) => $p
                 ->component('Advertise/Index')
-                ->has('packages', 4)
-                ->where('packages.2.key', 'week1')
-                ->where('packages.2.price', fn ($v) => (float) $v === 30.0)
-                ->where('packages.2.quote.ad_budget', fn ($v) => (float) $v === 15.0)
-                ->where('packages.2.quote.budget_per_day', fn ($v) => (float) $v === 2.14)
+                ->has('packages', 2)
+                ->where('packages.0.key', 'week1')
+                ->where('packages.0.price', fn ($v) => (float) $v === 30.0)
+                ->where('packages.0.quote.ad_budget', fn ($v) => (float) $v === 15.0)
+                ->where('packages.0.quote.budget_per_day', fn ($v) => (float) $v === 2.14)
+                ->where('packages.1.key', 'month1')
                 ->where('extraBudget.options', fn ($v) => array_map('floatval', collect($v)->all()) === [1.0, 2.0, 3.0, 5.0, 10.0])
             );
     }
@@ -66,7 +67,7 @@ class AdvertiseWebBookingTest extends TestCase
         $user = User::factory()->create(['balance' => 100]);
 
         $this->actingAs($user)->post(route('advertise.store'), [
-            'package' => 'day3',
+            'package' => 'week1',
             'promoting' => 'Chiedza Hair Studio',
             'target_link' => 'https://facebook.com/chiedzahair',
             'target_audience' => 'Women 20-40 in Harare',
@@ -85,7 +86,7 @@ class AdvertiseWebBookingTest extends TestCase
         $user = User::factory()->create(['balance' => 100]);
 
         $this->actingAs($user)
-            ->post(route('advertise.store'), ['package' => 'day3', 'target_link' => 'javascript:alert(1)'])
+            ->post(route('advertise.store'), ['package' => 'week1', 'target_link' => 'javascript:alert(1)'])
             ->assertSessionHasErrors('target_link');
 
         $this->assertSame(100.0, (float) $user->fresh()->balance);

@@ -38,7 +38,7 @@ class MarketingHomeTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Marketing/Home')
-                ->has('packages', 4)
+                ->has('packages', 2)
                 ->has('packages.0', fn ($p) => $p->hasAll(['key', 'label', 'days', 'price', 'includes_video', 'blurb', 'image', 'recommended', 'quote', 'quotes']))
                 ->has('courses', 1)
                 ->where('courses.0.slug', 'live')
@@ -55,8 +55,8 @@ class MarketingHomeTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Marketing/Advertising')
-                ->has('packages', 4)
-                ->where('packages.0.price', fn ($price) => (float) $price === AdvertBooking::priceFor('day1'))
+                ->has('packages', 2)
+                ->where('packages.0.price', fn ($price) => (float) $price === AdvertBooking::priceFor('week1'))
                 ->where('proof', [])
             );
     }

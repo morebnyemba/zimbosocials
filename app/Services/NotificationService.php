@@ -66,6 +66,7 @@ class NotificationService
      * Types that should also trigger email.
      */
     private const EMAIL_TYPES = [
+        'advert_booking_paid',
         'deposit_confirmed',
         'deposit_rejected',
         'withdrawal_processed',

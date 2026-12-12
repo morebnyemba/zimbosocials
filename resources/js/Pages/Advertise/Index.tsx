@@ -1,10 +1,14 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import MarketingLayout from '@/Layouts/MarketingLayout';
+import { Container } from '@/Components/Marketing/Kit';
+import { AdvertCheckout, CheckoutMethod } from '@/Components/AdvertCheckout';
 import { Badge, Field, PageHeader, Panel, btn, inputClass } from '@/Components/app/ui';
 import { PageProps } from '@/types';
 import { useTranslation } from '@/lib/i18n';
 import { useCurrency } from '@/lib/currency';
 import { cn } from '@/lib/utils';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { ReactNode, useState } from 'react';
 import { FiAlertCircle, FiFilm, FiStar, FiTrendingUp } from 'react-icons/fi';
 import { BudgetBreakdown, ExtraBudgetPicker } from '@/Components/AdvertBudget';
 import { AdvertQuote, pickQuote } from '@/lib/advertQuote';
@@ -39,6 +43,7 @@ interface Props extends PageProps {
     recommended: string | null;
     campaigns: Campaign[];
     extraBudget: { options: number[]; fee_rate: number };
+    checkout: { methods: CheckoutMethod[]; resume: { booking_id: number; status_url: string } | null };
 }
 
 const CAMPAIGN_STATUS: Record<string, { key: string; tone: 'amber' | 'green' | 'gray' | 'red' }> = {
@@ -90,7 +95,19 @@ function CampaignCard({ c }: { c: Campaign }) {
     );
 }
 
-export default function AdvertiseIndex({ auth, packages, recommended, campaigns = [], extraBudget }: Props) {
+/** Signed in: the dashboard shell. Guest: the public site, so booking needs no account. */
+function Shell({ guest, children }: { guest: boolean; children: ReactNode }) {
+    const { t } = useTranslation();
+    if (!guest) return <AuthenticatedLayout>{children}</AuthenticatedLayout>;
+    return (
+        <MarketingLayout title={t('advertise_title')} description={t('advertise_subtitle')} seoPath="/advertise">
+            <Container className="py-10 sm:py-14">{children}</Container>
+        </MarketingLayout>
+    );
+}
+
+export default function AdvertiseIndex({ auth, packages, recommended, campaigns = [], extraBudget, checkout }: Props) {
+    const guest = !auth.user;
     const { t } = useTranslation();
     const { formatUSD } = useCurrency();
     const { data, setData, post, processing, errors } = useForm({
@@ -109,18 +126,23 @@ export default function AdvertiseIndex({ auth, packages, recommended, campaigns 
     const total = q ? q.total : 0;
     const shortfall = Math.max(0, Math.round((total - balance) * 100) / 100);
     const isInsufficient = shortfall > 0;
+    // Signed in with enough balance: wallet first, pay-now on request.
+    // Short of funds or a guest: pay now (a top-up stays one tap away).
+    const [payNow, setPayNow] = useState(guest || isInsufficient || !!checkout?.resume);
+    const showCheckout = guest || payNow || isInsufficient;
+    const [checkoutErrors, setCheckoutErrors] = useState<Record<string, string>>({});
 
-    function submit(e: React.FormEvent) {
+    function submit(e: React.SyntheticEvent) {
         e.preventDefault();
-        if (!chosen || isInsufficient) return;
+        if (!chosen || isInsufficient || showCheckout) return;
         post(route('advertise.store'), { preserveScroll: true });
     }
 
-    const errs = errors as Record<string, string | undefined>;
+    const errs = { ...checkoutErrors, ...(errors as Record<string, string | undefined>) };
 
     return (
-        <AuthenticatedLayout>
-            <Head title={t('nav_advertise')} />
+        <Shell guest={guest}>
+            {!guest && <Head title={t('nav_advertise')} />}
             <PageHeader title={t('advertise_title')} subtitle={t('advertise_subtitle')} />
 
             {campaigns.length > 0 && (
@@ -132,7 +154,9 @@ export default function AdvertiseIndex({ auth, packages, recommended, campaigns 
                 </section>
             )}
 
-            <form onSubmit={submit} className="grid gap-6 lg:grid-cols-5">
+            {/* A div, not a form: the checkout panel holds its own forms, and a
+                nested form is dropped by the browser (its button would submit this one). */}
+            <div className="grid gap-6 lg:grid-cols-5">
                 <div className="min-w-0 space-y-6 lg:col-span-3">
                     <Panel title={t('advertise_step_package')}>
                         <div role="radiogroup" aria-label={t('advertise_step_package')} className="grid gap-3 sm:grid-cols-2">
@@ -201,30 +225,47 @@ export default function AdvertiseIndex({ auth, packages, recommended, campaigns 
                             <dl className="space-y-2 text-sm">
                                 <div className="flex justify-between"><dt className="text-zinc-500">{t('advertise_package_label')}</dt><dd className="font-medium text-zinc-900">{chosen.label}</dd></div>
                                 {chosen.includes_video && <div className="flex justify-between"><dt className="text-zinc-500">{t('advertise_includes')}</dt><dd className="font-medium text-zinc-900">{t('advertise_includes_video')}</dd></div>}
-                                <div className="flex justify-between"><dt className="text-zinc-500">{t('current_balance')}</dt><dd className="font-medium text-zinc-900">{formatUSD(balance)}</dd></div>
+                                {!guest && <div className="flex justify-between"><dt className="text-zinc-500">{t('current_balance')}</dt><dd className="font-medium text-zinc-900">{formatUSD(balance)}</dd></div>}
                             </dl>
                         )}
                         {q && <BudgetBreakdown q={q} money={formatUSD} className="mt-4 text-zinc-900" />}
 
-                        {isInsufficient ? (
-                            <div className="mt-4 space-y-3">
-                                <p className="flex gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
-                                    <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {t('advertise_short_by', { amount: formatUSD(shortfall) })}
-                                </p>
-                                <Link href={route('wallet.index', { amount: shortfall.toFixed(2) })} className={cn(btn.primary, 'w-full py-3')}>
-                                    {t('advertise_top_up_amount', { amount: formatUSD(shortfall) })}
-                                </Link>
-                            </div>
+                        {showCheckout ? (
+                            <>
+                                <AdvertCheckout
+                                    guest={guest}
+                                    brief={data}
+                                    total={total}
+                                    money={formatUSD}
+                                    methods={checkout?.methods ?? []}
+                                    resume={checkout?.resume}
+                                    onErrors={setCheckoutErrors}
+                                />
+                                {!guest && (isInsufficient ? (
+                                    <Link href={route('wallet.index', { amount: shortfall.toFixed(2) })} className="mt-3 block text-center text-sm font-medium text-emerald-700 hover:underline">
+                                        {t('advertise_top_up_amount', { amount: formatUSD(shortfall) })}
+                                    </Link>
+                                ) : (
+                                    <button type="button" onClick={() => setPayNow(false)} className="mt-3 block w-full text-center text-sm font-medium text-emerald-700 hover:underline">
+                                        {t('adco_wallet_alt')}
+                                    </button>
+                                ))}
+                            </>
                         ) : (
-                            <button type="submit" disabled={processing || !chosen} className={cn(btn.primary, 'mt-4 w-full py-3')}>
-                                {processing ? t('processing_btn') : t('advertise_pay_book')}
-                            </button>
+                            <>
+                                <button type="button" onClick={submit} disabled={processing || !chosen} className={cn(btn.primary, 'mt-4 w-full py-3')}>
+                                    {processing ? t('processing_btn') : t('advertise_pay_book')}
+                                </button>
+                                <button type="button" onClick={() => setPayNow(true)} className="mt-3 block w-full text-center text-sm font-medium text-emerald-700 hover:underline">
+                                    {t('adco_or_pay_now')}
+                                </button>
+                            </>
                         )}
                         {errs.balance && <p className="mt-3 text-sm text-red-600">{errs.balance}</p>}
-                        <p className="mt-3 text-xs text-zinc-500">{t('advertise_pay_note')}</p>
+                        <p className="mt-3 text-xs text-zinc-500">{showCheckout ? t('adco_note') : t('advertise_pay_note')}</p>
                     </Panel>
                 </div>
-            </form>
-        </AuthenticatedLayout>
+            </div>
+        </Shell>
     );
 }
