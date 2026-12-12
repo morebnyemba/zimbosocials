@@ -65,12 +65,13 @@ class AdvertiseController extends Controller
         // Back from Paynow's page with the payment still clearing: the page
         // picks the checkout up and keeps polling it.
         $resume = (int) $request->query('checkout', 0);
-        $resume = $resume > 0 && $request->session()->has('advert_checkout.'.$resume) ? $resume : null;
+        $resume = $resume > 0 && ($request->session()->has('advert_checkout.'.$resume)
+            || ($user && AdvertBooking::where('id', $resume)->where('user_id', $user->id)->exists())) ? $resume : null;
 
         return Inertia::render('Advertise/Index', [
             'packages' => $packages,
             'checkout' => [
-                'methods' => AdvertCheckoutService::METHODS,
+                'methods' => app(AdvertCheckoutService::class)->methods(),
                 'resume' => $resume ? ['booking_id' => $resume, 'status_url' => route('advertise.checkout.status', $resume)] : null,
             ],
             'recommended' => AdvertBooking::recommendedKey(),

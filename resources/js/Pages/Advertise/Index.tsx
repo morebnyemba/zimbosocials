@@ -1,7 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import MarketingLayout from '@/Layouts/MarketingLayout';
 import { Container } from '@/Components/Marketing/Kit';
-import { AdvertCheckout } from '@/Components/AdvertCheckout';
+import { AdvertCheckout, CheckoutMethod } from '@/Components/AdvertCheckout';
 import { Badge, Field, PageHeader, Panel, btn, inputClass } from '@/Components/app/ui';
 import { PageProps } from '@/types';
 import { useTranslation } from '@/lib/i18n';
@@ -43,7 +43,7 @@ interface Props extends PageProps {
     recommended: string | null;
     campaigns: Campaign[];
     extraBudget: { options: number[]; fee_rate: number };
-    checkout: { methods: string[]; resume: { booking_id: number; status_url: string } | null };
+    checkout: { methods: CheckoutMethod[]; resume: { booking_id: number; status_url: string } | null };
 }
 
 const CAMPAIGN_STATUS: Record<string, { key: string; tone: 'amber' | 'green' | 'gray' | 'red' }> = {
@@ -132,7 +132,7 @@ export default function AdvertiseIndex({ auth, packages, recommended, campaigns 
     const showCheckout = guest || payNow || isInsufficient;
     const [checkoutErrors, setCheckoutErrors] = useState<Record<string, string>>({});
 
-    function submit(e: React.FormEvent) {
+    function submit(e: React.SyntheticEvent) {
         e.preventDefault();
         if (!chosen || isInsufficient || showCheckout) return;
         post(route('advertise.store'), { preserveScroll: true });
@@ -154,7 +154,9 @@ export default function AdvertiseIndex({ auth, packages, recommended, campaigns 
                 </section>
             )}
 
-            <form onSubmit={submit} className="grid gap-6 lg:grid-cols-5">
+            {/* A div, not a form: the checkout panel holds its own forms, and a
+                nested form is dropped by the browser (its button would submit this one). */}
+            <div className="grid gap-6 lg:grid-cols-5">
                 <div className="min-w-0 space-y-6 lg:col-span-3">
                     <Panel title={t('advertise_step_package')}>
                         <div role="radiogroup" aria-label={t('advertise_step_package')} className="grid gap-3 sm:grid-cols-2">
@@ -251,7 +253,7 @@ export default function AdvertiseIndex({ auth, packages, recommended, campaigns 
                             </>
                         ) : (
                             <>
-                                <button type="submit" disabled={processing || !chosen} className={cn(btn.primary, 'mt-4 w-full py-3')}>
+                                <button type="button" onClick={submit} disabled={processing || !chosen} className={cn(btn.primary, 'mt-4 w-full py-3')}>
                                     {processing ? t('processing_btn') : t('advertise_pay_book')}
                                 </button>
                                 <button type="button" onClick={() => setPayNow(true)} className="mt-3 block w-full text-center text-sm font-medium text-emerald-700 hover:underline">
@@ -263,7 +265,7 @@ export default function AdvertiseIndex({ auth, packages, recommended, campaigns 
                         <p className="mt-3 text-xs text-zinc-500">{showCheckout ? t('adco_note') : t('advertise_pay_note')}</p>
                     </Panel>
                 </div>
-            </form>
+            </div>
         </Shell>
     );
 }

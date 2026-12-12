@@ -150,6 +150,16 @@ return [
         'per_payment' => 1.50,
     ],
 
+    /*
+    | Web checkout. Manual methods (the admin's manual payment details:
+    | send money, upload proof, admin approves) are always offered. Paynow
+    | (automatic confirmation, but Paynow's collection fee comes off every
+    | payment) is off unless ADVERT_CHECKOUT_GATEWAY=true.
+    */
+    'checkout' => [
+        'gateway' => (bool) env('ADVERT_CHECKOUT_GATEWAY', false),
+    ],
+
     'extra_budget' => [
         // Must stay at least 10 points above the 19% funding rate, or extra
         // budget stops paying (each +$1 costs us ~$1.19 to fund).

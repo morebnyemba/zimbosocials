@@ -28,6 +28,7 @@ class AdvertGuestCheckoutTest extends TestCase
         config([
             'services.paynow.integration_id' => '123',
             'services.paynow.integration_key' => 'test-key',
+            'adverts.checkout.gateway' => true,
         ]);
         $this->fakePaynow('Sent');
     }

@@ -3,22 +3,25 @@ import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
-import { FiAlertCircle, FiLock, FiSmartphone } from 'react-icons/fi';
+import { FiAlertCircle, FiCheckCircle, FiCopy, FiLock, FiPhoneCall, FiSmartphone } from 'react-icons/fi';
 
 /**
- * Pay for an advert straight away (EcoCash, OneMoney, InnBucks or Paynow's own
- * page), signed in or not. A guest also gives name, email and WhatsApp number;
- * the server creates their account and signs them in once the payment clears.
+ * Pay for an advert straight away, signed in or not.
+ *
+ * Manual methods (the admin's payment details): the booking is created, the
+ * customer sends the money, uploads proof, and our team approves it.
+ * Gateway methods (only when enabled): Paynow express or Paynow's own page,
+ * confirmed automatically.
+ *
+ * A guest also gives name, email and WhatsApp number; the server creates
+ * their account and signs them in once the payment is confirmed.
  */
 
-type Method = 'ecocash' | 'onemoney' | 'innbucks' | 'paynow';
-
-const METHOD_LABEL: Record<Method, string> = {
-    ecocash: 'EcoCash',
-    onemoney: 'OneMoney',
-    innbucks: 'InnBucks',
-    paynow: '',
-};
+export interface CheckoutMethod {
+    key: string;
+    label: string;
+    kind: 'manual' | 'gateway';
+}
 
 export interface CheckoutBrief {
     package: string;
@@ -28,41 +31,93 @@ export interface CheckoutBrief {
     target_audience: string;
 }
 
+interface ManualPayment {
+    method: string;
+    label: string;
+    account_name: string | null;
+    account_number: string | null;
+    instructions: string | null;
+    ussd: string | null;
+    amount: number;
+    reference: string;
+    proof_submitted: boolean;
+}
+
 type Stage =
     | { kind: 'form' }
     | { kind: 'waiting'; statusUrl: string; phone: string }
     | { kind: 'innbucks'; statusUrl: string; code: string; deepLink: string; qrUrl: string }
+    | { kind: 'manual'; statusUrl: string; proofUrl: string; manual: ManualPayment }
+    | { kind: 'review'; statusUrl: string }
     | { kind: 'failed'; message: string };
 
 const csrf = () => (document.head.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null)?.content ?? '';
 const POLL_MS = 4000;
-const POLL_MAX = 60; // ~4 minutes
+const POLL_MAX = 60; // ~4 minutes for a phone approval
+const REVIEW_POLL_MS = 15000;
+const REVIEW_POLL_MAX = 240; // ~1 hour while a person checks the payment
+
+const proofUrlFor = (statusUrl: string) => statusUrl.replace(/\/status$/, '/proof');
+
+function CopyValue({ value }: { value: string }) {
+    const { t } = useTranslation();
+    const [done, setDone] = useState(false);
+    return (
+        <button type="button" onClick={() => navigator.clipboard?.writeText(value).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); })}
+            className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline">
+            <FiCopy className="h-3 w-3" /> {done ? t('adco_copied') : t('adco_copy')}
+        </button>
+    );
+}
 
 export function AdvertCheckout({ guest, brief, total, money, methods, resume, onErrors }: {
     guest: boolean;
     brief: CheckoutBrief;
     total: number;
     money: (n: number) => string;
-    methods: string[];
+    methods: CheckoutMethod[];
     resume?: { booking_id: number; status_url: string } | null;
     onErrors?: (errors: Record<string, string>) => void;
 }) {
     const { t } = useTranslation();
-    const available = (['ecocash', 'onemoney', 'innbucks', 'paynow'] as Method[]).filter((m) => methods.includes(m));
-    const [form, setForm] = useState({ name: '', email: '', whatsapp: '', method: (available[0] ?? 'ecocash') as Method, pay_phone: '' });
+    const [form, setForm] = useState({ name: '', email: '', whatsapp: '', method: methods[0]?.key ?? '', pay_phone: '' });
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [busy, setBusy] = useState(false);
     const [stage, setStage] = useState<Stage>(resume ? { kind: 'waiting', statusUrl: resume.status_url, phone: '' } : { kind: 'form' });
     const [slow, setSlow] = useState(false);
+    const [proof, setProof] = useState<{ file: File | null; reference: string }>({ file: null, reference: '' });
     const timer = useRef<number | null>(null);
 
     const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
-    const mobile = form.method !== 'paynow';
+    const chosen = methods.find((m) => m.key === form.method);
+    const isManual = chosen?.kind === 'manual';
+    const pushToPhone = chosen?.kind === 'gateway' && (form.method === 'ecocash' || form.method === 'onemoney');
 
-    // Poll the booking until the payment clears or fails.
-    const statusUrl = stage.kind === 'waiting' || stage.kind === 'innbucks' ? stage.statusUrl : null;
+    /** Apply a status response: move to the matching stage, or leave. Returns true when polling should stop. */
+    function apply(data: any, statusUrl: string): boolean {
+        if (data.status === 'paid') {
+            router.visit(data.redirect);
+            return true;
+        }
+        if (data.status === 'failed') {
+            setStage({ kind: 'failed', message: data.message || t('adco_failed') });
+            return true;
+        }
+        if (data.status === 'awaiting_proof' && data.manual) {
+            setStage((s) => (s.kind === 'manual' ? s : { kind: 'manual', statusUrl, proofUrl: proofUrlFor(statusUrl), manual: data.manual }));
+        } else if (data.status === 'review') {
+            setStage((s) => (s.kind === 'review' ? s : { kind: 'review', statusUrl }));
+        }
+        return false;
+    }
+
+    // Poll the booking until the payment is confirmed or fails.
+    const statusUrl = stage.kind === 'form' || stage.kind === 'failed' ? null : stage.statusUrl;
+    const manualStage = stage.kind === 'manual' || stage.kind === 'review';
     useEffect(() => {
         if (!statusUrl) return;
+        const every = manualStage ? REVIEW_POLL_MS : POLL_MS;
+        const max = manualStage ? REVIEW_POLL_MAX : POLL_MAX;
         let attempts = 0;
         let cancelled = false;
         const tick = async () => {
@@ -70,27 +125,28 @@ export function AdvertCheckout({ guest, brief, total, money, methods, resume, on
             try {
                 const res = await fetch(statusUrl, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
                 const data = await res.json();
-                if (cancelled) return;
-                if (data.status === 'paid') {
-                    router.visit(data.redirect);
-                    return;
-                }
-                if (data.status === 'failed') {
-                    setStage({ kind: 'failed', message: data.message || t('adco_failed') });
-                    return;
-                }
+                if (cancelled || apply(data, statusUrl)) return;
             } catch {
                 // network blip: keep polling
             }
-            if (attempts === 20) setSlow(true);
-            if (attempts < POLL_MAX && !cancelled) timer.current = window.setTimeout(tick, POLL_MS);
+            if (attempts === 20 && !manualStage) setSlow(true);
+            if (attempts < max && !cancelled) timer.current = window.setTimeout(tick, every);
         };
-        timer.current = window.setTimeout(tick, POLL_MS);
+        // A resumed checkout learns its state right away; others give the phone a moment.
+        timer.current = window.setTimeout(tick, stage.kind === 'waiting' && !stage.phone ? 0 : every);
         return () => {
             cancelled = true;
             if (timer.current) window.clearTimeout(timer.current);
         };
-    }, [statusUrl]);
+    }, [statusUrl, manualStage]);
+
+    function showErrors(data: any, fallbackField: string) {
+        const errs: Record<string, string> = {};
+        Object.entries((data.errors ?? {}) as Record<string, string[]>).forEach(([k, v]) => (errs[k] = v[0]));
+        if (!Object.keys(errs).length) errs[fallbackField] = data.message || t('adco_failed');
+        setErrors(errs);
+        onErrors?.(errs);
+    }
 
     async function pay(e: React.FormEvent) {
         e.preventDefault();
@@ -104,17 +160,17 @@ export function AdvertCheckout({ guest, brief, total, money, methods, resume, on
                 body: JSON.stringify({
                     ...brief,
                     method: form.method,
-                    pay_phone: mobile ? form.pay_phone || form.whatsapp : null,
+                    pay_phone: pushToPhone ? form.pay_phone || form.whatsapp : null,
                     ...(guest ? { name: form.name, email: form.email, whatsapp: form.whatsapp } : {}),
                 }),
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok || !data.success) {
-                const errs: Record<string, string> = {};
-                Object.entries((data.errors ?? {}) as Record<string, string[]>).forEach(([k, v]) => (errs[k] = v[0]));
-                if (!Object.keys(errs).length) errs.pay_phone = data.message || t('adco_failed');
-                setErrors(errs);
-                onErrors?.(errs);
+                showErrors(data, 'method');
+                return;
+            }
+            if (data.flow === 'manual' && data.manual) {
+                setStage({ kind: 'manual', statusUrl: data.status_url, proofUrl: proofUrlFor(data.status_url), manual: data.manual });
                 return;
             }
             if (data.flow === 'redirect' && data.redirect_url) {
@@ -127,10 +183,98 @@ export function AdvertCheckout({ guest, brief, total, money, methods, resume, on
             }
             setStage({ kind: 'waiting', statusUrl: data.status_url, phone: form.pay_phone || form.whatsapp });
         } catch {
-            setErrors({ pay_phone: t('adco_failed') });
+            setErrors({ method: t('adco_failed') });
         } finally {
             setBusy(false);
         }
+    }
+
+    async function sendProof(e: React.FormEvent) {
+        e.preventDefault();
+        if (stage.kind !== 'manual' || !proof.file) return;
+        setBusy(true);
+        setErrors({});
+        try {
+            const body = new FormData();
+            body.append('proof_file', proof.file);
+            if (proof.reference) body.append('reference', proof.reference);
+            const res = await fetch(stage.proofUrl, {
+                method: 'POST',
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': csrf() },
+                body,
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                showErrors(data, 'proof_file');
+                return;
+            }
+            apply(data, stage.statusUrl);
+        } catch {
+            setErrors({ proof_file: t('adco_failed') });
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    if (stage.kind === 'manual') {
+        const m = stage.manual;
+        return (
+            <div className="mt-4 space-y-3">
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950">
+                    <p className="font-semibold">{t('adco_manual_title', { amount: money(m.amount), method: m.label })}</p>
+                    <dl className="mt-3 space-y-2">
+                        {m.account_name && (
+                            <div><dt className="text-xs text-emerald-800">{t('adco_manual_account')}</dt><dd className="font-semibold">{m.account_name}</dd></div>
+                        )}
+                        {m.account_number && (
+                            <div>
+                                <dt className="text-xs text-emerald-800">{t('adco_manual_number')}</dt>
+                                <dd className="flex items-center justify-between gap-2"><span className="font-mono text-base font-bold">{m.account_number}</span><CopyValue value={m.account_number} /></dd>
+                            </div>
+                        )}
+                        <div>
+                            <dt className="text-xs text-emerald-800">{t('adco_manual_amount')}</dt>
+                            <dd className="font-mono text-base font-bold">{money(m.amount)}</dd>
+                        </div>
+                        <div>
+                            <dt className="text-xs text-emerald-800">{t('adco_manual_ref')}</dt>
+                            <dd className="flex items-center justify-between gap-2"><span className="font-mono text-base font-bold">{m.reference}</span><CopyValue value={m.reference} /></dd>
+                            <dd className="text-xs text-emerald-800">{t('adco_manual_ref_hint')}</dd>
+                        </div>
+                    </dl>
+                    {m.ussd && (
+                        <a href={`tel:${m.ussd.replace(/#/g, '%23')}`} className={cn(btn.primary, 'mt-3 w-full gap-2')}>
+                            <FiPhoneCall className="h-4 w-4" /> {t('adco_manual_dial', { code: m.ussd })}
+                        </a>
+                    )}
+                    {m.instructions && <p className="mt-3 whitespace-pre-line text-emerald-900">{m.instructions}</p>}
+                </div>
+
+                <form onSubmit={sendProof} className="space-y-3">
+                    <Field label={t('adco_proof_label')} htmlFor="co-proof" error={errors.proof_file}>
+                        <input id="co-proof" type="file" accept="image/jpeg,image/png,image/webp" required
+                            onChange={(e) => setProof((p) => ({ ...p, file: e.target.files?.[0] ?? null }))}
+                            className="block w-full text-sm text-zinc-700 file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:text-sm file:font-medium" />
+                    </Field>
+                    <Field label={t('adco_proof_ref')} htmlFor="co-proof-ref" error={errors.reference} hint={t('adco_proof_ref_hint')}>
+                        <input id="co-proof-ref" maxLength={60} value={proof.reference} onChange={(e) => setProof((p) => ({ ...p, reference: e.target.value }))} className={inputClass} />
+                    </Field>
+                    <button type="submit" disabled={busy || !proof.file} className={cn(btn.primary, 'w-full py-3')}>
+                        {busy ? t('processing_btn') : t('adco_proof_btn')}
+                    </button>
+                    <p className="text-xs text-zinc-500">{t('adco_manual_later')}</p>
+                </form>
+            </div>
+        );
+    }
+
+    if (stage.kind === 'review') {
+        return (
+            <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950" role="status" aria-live="polite">
+                <p className="flex items-center gap-2 font-semibold"><FiCheckCircle className="h-4 w-4" /> {t('adco_review_title')}</p>
+                <p className="mt-1.5 leading-relaxed">{t('adco_review_body')}</p>
+            </div>
+        );
     }
 
     if (stage.kind === 'waiting') {
@@ -154,6 +298,10 @@ export function AdvertCheckout({ guest, brief, total, money, methods, resume, on
                 {slow && <p className="mt-2 text-emerald-800">{t('adco_still_waiting')}</p>}
             </div>
         );
+    }
+
+    if (methods.length === 0) {
+        return <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2.5 text-sm text-amber-900">{t('adco_no_methods')}</p>;
     }
 
     return (
@@ -180,29 +328,32 @@ export function AdvertCheckout({ guest, brief, total, money, methods, resume, on
             <fieldset>
                 <legend className="mb-1.5 text-sm font-medium text-zinc-800">{t('adco_method')}</legend>
                 <div className="grid grid-cols-2 gap-2">
-                    {available.map((m) => (
-                        <button key={m} type="button" aria-pressed={form.method === m} onClick={() => set('method', m)}
-                            className={cn('rounded-xl border px-3 py-2.5 text-sm font-medium transition', form.method === m ? 'border-emerald-600 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-600' : 'border-zinc-200 text-zinc-700 hover:border-zinc-300')}>
-                            {m === 'paynow' ? t('adco_method_paynow') : METHOD_LABEL[m]}
+                    {methods.map((m) => (
+                        <button key={m.key} type="button" aria-pressed={form.method === m.key} onClick={() => set('method', m.key)}
+                            className={cn('rounded-xl border px-3 py-2.5 text-sm font-medium transition', form.method === m.key ? 'border-emerald-600 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-600' : 'border-zinc-200 text-zinc-700 hover:border-zinc-300')}>
+                            {m.label}
                         </button>
                     ))}
                 </div>
+                {errors.method && <p className="mt-2 text-sm text-red-600">{errors.method}</p>}
             </fieldset>
 
-            {mobile && form.method !== 'innbucks' && (
+            {pushToPhone && (
                 <Field label={t('adco_pay_phone')} htmlFor="co-pay" error={errors.pay_phone} hint={guest ? t('adco_pay_phone_hint') : undefined}>
                     <input id="co-pay" type="tel" inputMode="tel" required={!guest} placeholder={guest && form.whatsapp ? form.whatsapp : '0771234567'}
                         value={form.pay_phone} onChange={(e) => set('pay_phone', e.target.value)} className={inputClass} />
                 </Field>
             )}
-            {(!mobile || form.method === 'innbucks') && errors.pay_phone && <p className="text-sm text-red-600">{errors.pay_phone}</p>}
+            {!pushToPhone && errors.pay_phone && <p className="text-sm text-red-600">{errors.pay_phone}</p>}
             {errors.package && <p className="text-sm text-red-600">{errors.package}</p>}
             {errors.extra_budget_per_day && <p className="text-sm text-red-600">{errors.extra_budget_per_day}</p>}
 
-            <button type="submit" disabled={busy || total <= 0} className={cn(btn.primary, 'w-full py-3')}>
-                {busy ? t('processing_btn') : t('adco_pay_btn', { amount: money(total) })}
+            <button type="submit" disabled={busy || total <= 0 || !chosen} className={cn(btn.primary, 'w-full py-3')}>
+                {busy ? t('processing_btn') : isManual ? t('adco_manual_btn', { amount: money(total) }) : t('adco_pay_btn', { amount: money(total) })}
             </button>
-            <p className="flex items-center gap-1.5 text-xs text-zinc-500"><FiLock className="h-3 w-3" /> {t('adco_secure_note')}</p>
+            <p className="flex items-center gap-1.5 text-xs text-zinc-500">
+                <FiLock className="h-3 w-3" /> {isManual ? t('adco_manual_note') : t('adco_secure_note')}
+            </p>
             {guest && (
                 <p className="text-xs text-zinc-500">
                     <Link href={route('login')} className="font-medium text-emerald-700 hover:underline">{t('adco_have_account')}</Link>

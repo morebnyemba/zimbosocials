@@ -88,6 +88,8 @@ Route::post('/advertise/checkout', [\App\Http\Controllers\AdvertCheckoutControll
     ->middleware('throttle:6,1')->name('advertise.checkout');
 Route::get('/advertise/checkout/{booking}/status', [\App\Http\Controllers\AdvertCheckoutController::class, 'status'])
     ->whereNumber('booking')->middleware('throttle:40,1')->name('advertise.checkout.status');
+Route::post('/advertise/checkout/{booking}/proof', [\App\Http\Controllers\AdvertCheckoutController::class, 'proof'])
+    ->whereNumber('booking')->middleware('throttle:10,1')->name('advertise.checkout.proof');
 Route::get('/advertise/checkout/{booking}/return', [\App\Http\Controllers\AdvertCheckoutController::class, 'return'])
     ->whereNumber('booking')->middleware('throttle:20,1')->name('advertise.checkout.return');
 

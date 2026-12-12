@@ -77,6 +77,16 @@ class DepositService
                 newValues: ['status' => 'completed', 'source' => $source],
             );
 
+            // A checkout payment for an advert is a purchase, not a top-up: no
+            // deposit bonuses (they'd hand back more than the gateway fee we
+            // avoid) and no "deposit confirmed" notices (the booking sends its own).
+            $isPurchase = AdvertCheckoutService::isCheckoutDeposit($locked);
+            if ($isPurchase) {
+                $credited = true;
+
+                return;
+            }
+
             NotificationService::notify(
                 $user->id,
                 'deposit_confirmed',
@@ -105,12 +115,16 @@ class DepositService
         if ($credited) {
             // A pay-as-you-book advert checkout spends this deposit at once.
             try {
-                app(AdvertCheckoutService::class)->afterDepositCredited($transaction);
+                if (app(AdvertCheckoutService::class)->afterDepositCredited($transaction)) {
+                    return true;
+                }
             } catch (\Throwable $e) {
                 Log::error('Advert checkout fulfilment failed', [
                     'transaction_id' => $transaction->id,
                     'message' => $e->getMessage(),
                 ]);
+
+                return true;
             }
 
             try {
