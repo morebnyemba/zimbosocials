@@ -286,22 +286,22 @@ class AdvertiseFlowTest extends TestCase
         $menu = $engine->advance($ctx, 'boost');
         $this->assertSame('boost', $ctx->state);
         $rows = collect($menu->list['sections'][0]['rows']);
-        $this->assertStringContainsString('+$2/day — $47.50', $rows->firstWhere('id', 'fs:b2')['title']);
+        $this->assertStringContainsString('+$2/day — $48.20', $rows->firstWhere('id', 'fs:b2')['title']);
 
         $res = $engine->advance($ctx, 'b2'); // +$2/day for 7 days
         $this->assertSame('confirm', $ctx->state);
         $this->assertStringContainsString('*$29.00*', (string) $res->reply); // 15 + 14
         $this->assertStringContainsString('$4.14/day', (string) $res->reply);
-        $this->assertStringContainsString('Total to pay: $47.50', (string) $res->reply); // 30 + 14 + 25% of 14
+        $this->assertStringContainsString('Total to pay: $48.20', (string) $res->reply); // 30 + 14 + 30% of 14
         $this->assertNull($res->media, 'the package card shows the base price, so it must not go with a boosted total');
 
         $engine->advance($ctx, 'yes');
 
         $this->assertDatabaseHas('advert_bookings', [
-            'user_id' => $user->id, 'package' => 'week1', 'total' => 47.50,
-            'ad_budget' => 29.00, 'extra_budget_per_day' => 2.00, 'fee' => 18.50,
+            'user_id' => $user->id, 'package' => 'week1', 'total' => 48.20,
+            'ad_budget' => 29.00, 'extra_budget_per_day' => 2.00, 'fee' => 19.20,
         ]);
-        $this->assertSame(52.5, (float) $user->fresh()->balance);
+        $this->assertSame(51.8, (float) $user->fresh()->balance);
         $this->assertNull($ctx->get('_ad_extra_per_day'), 'the extra must not carry into the next booking');
     }
 
@@ -352,20 +352,20 @@ class AdvertiseFlowTest extends TestCase
         $engine->advance($ctx, 'b1'); // +$1/day
         $engine->advance($ctx, 'yes');
 
-        // $25 old price + $7 extra + $1.75 charge; Meta still gets the full $15 + $7.
-        $this->assertDatabaseHas('advert_bookings', ['total' => 33.75, 'ad_budget' => 22.00, 'fee' => 11.75]);
+        // $25 old price + $7 extra + $2.10 charge; Meta still gets the full $15 + $7.
+        $this->assertDatabaseHas('advert_bookings', ['total' => 34.10, 'ad_budget' => 22.00, 'fee' => 12.10]);
     }
 
     public function test_the_team_alert_tells_them_the_meta_budget(): void
     {
         $booking = AdvertBooking::create([
             'user_id' => User::factory()->create()->id, 'wa_phone' => self::PHONE, 'package' => 'week1',
-            'days' => 7, 'total' => 47.5, 'ad_budget' => 29, 'extra_budget_per_day' => 2, 'fee' => 18.5, 'status' => 'pending_setup',
+            'days' => 7, 'total' => 60, 'ad_budget' => 40, 'extra_budget_per_day' => 2, 'fee' => 20, 'status' => 'pending_setup',
         ]);
 
-        config(['adverts.funding_cost' => ['fixed' => 1.50, 'rate' => 0.12]]);
+        config(['adverts.funding_cost' => ['dstw_rate' => 0.155, 'card_rate' => 0.03, 'ecocash_flat' => 1.00]]);
 
-        // $29 + $1.50 + 12% of $29 = $33.98 to fund.
-        $this->assertSame('Meta budget $29.00 total (about $4.14/day for 7 days), about $33.98 to fund with charges', $booking->metaBudgetLine());
+        // $40 + 15.5% DSTW + 3% card ($7.40) + $1 EcoCash = $48.40 to fund.
+        $this->assertSame('Meta budget $40.00 total (about $5.71/day for 7 days), about $48.40 to fund with charges', $booking->metaBudgetLine());
     }
 }

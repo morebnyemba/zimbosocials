@@ -238,7 +238,13 @@ class AdvertBooking extends Model
             return 0.0;
         }
 
-        return round((float) config('adverts.funding_cost.fixed', 0) + $budget * (float) config('adverts.funding_cost.rate', 0), 2);
+        return round((float) config('adverts.funding_cost.ecocash_flat', 0) + $budget * self::fundingRate(), 2);
+    }
+
+    /** The share of every funded dollar lost to DSTW and the card charge. */
+    public static function fundingRate(): float
+    {
+        return (float) config('adverts.funding_cost.dstw_rate', 0) + (float) config('adverts.funding_cost.card_rate', 0);
     }
 
     /** What the team should set in Ads Manager for this booking, and roughly what funding it costs. */

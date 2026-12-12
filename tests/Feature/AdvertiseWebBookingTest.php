@@ -139,11 +139,11 @@ class AdvertiseWebBookingTest extends TestCase
             ->post(route('advertise.store'), ['package' => 'week1', 'extra_budget_per_day' => 2])
             ->assertSessionHas('success');
 
-        // $30 + $2 x 7 days + 25% of $14 = $47.50; Meta budget $15 + $14 = $29.
+        // $30 + $2 x 7 days + 30% of $14 = $48.20; Meta budget $15 + $14 = $29.
         $this->assertDatabaseHas('advert_bookings', [
-            'user_id' => $user->id, 'total' => 47.50, 'ad_budget' => 29.00, 'extra_budget_per_day' => 2.00, 'fee' => 18.50,
+            'user_id' => $user->id, 'total' => 48.20, 'ad_budget' => 29.00, 'extra_budget_per_day' => 2.00, 'fee' => 19.20,
         ]);
-        $this->assertSame(52.5, (float) $user->fresh()->balance);
+        $this->assertSame(51.8, (float) $user->fresh()->balance);
     }
 
     public function test_an_extra_budget_that_is_not_on_offer_is_rejected_and_nothing_is_charged(): void
@@ -181,8 +181,8 @@ class AdvertiseWebBookingTest extends TestCase
         // The charge on extra budget has to cover the DSTW + card share with
         // at least 10 points to spare.
         $this->assertGreaterThanOrEqual(
-            round((float) config('adverts.funding_cost.rate') + 0.10, 2),
-            round((float) config('adverts.extra_budget.fee_rate'), 2)
+            round(AdvertBooking::fundingRate() + 0.10, 3),
+            round((float) config('adverts.extra_budget.fee_rate'), 3)
         );
     }
 
