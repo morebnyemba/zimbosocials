@@ -231,7 +231,17 @@ class AdvertBooking extends Model
         ];
     }
 
-    /** What the team should set in Ads Manager for this booking. */
+    /** Our estimated cost of putting $budget into Meta (config adverts.funding_cost). */
+    public static function fundingCost(float $budget): float
+    {
+        if ($budget <= 0) {
+            return 0.0;
+        }
+
+        return round((float) config('adverts.funding_cost.fixed', 0) + $budget * (float) config('adverts.funding_cost.rate', 0), 2);
+    }
+
+    /** What the team should set in Ads Manager for this booking, and roughly what funding it costs. */
     public function metaBudgetLine(): ?string
     {
         if ($this->ad_budget === null) {
@@ -240,6 +250,7 @@ class AdvertBooking extends Model
         $days = max(1, (int) $this->days);
         $total = (float) $this->ad_budget;
 
-        return sprintf('Meta budget $%.2f total (about $%.2f/day for %d day%s)', $total, $total / $days, $days, $days > 1 ? 's' : '');
+        return sprintf('Meta budget $%.2f total (about $%.2f/day for %d day%s), about $%.2f to fund with charges',
+            $total, $total / $days, $days, $days > 1 ? 's' : '', $total + self::fundingCost($total));
     }
 }

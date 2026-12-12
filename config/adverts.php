@@ -32,7 +32,10 @@ return [
         // Repriced 2026-12-12 to a $30/week anchor. Each price splits into ad
         // budget (the money actually paid to Meta) and management and
         // transaction charges, with at least 'min_budget_per_day' of ad
-        // budget every day (month1 is lifted to $60 to meet it). 'ad_budget' is the TOTAL Meta spend for the
+        // budget every day (month1 is lifted to $60 to meet it). Most people
+        // buy the 1- and 3-day plans, where the fixed DSTW + card cost
+        // bites hardest, so those carry a bigger charge share ($4 of $7,
+        // $10 of $16) at the same price. 'ad_budget' is the TOTAL Meta spend for the
         // run; the per-day figure customers see is ad_budget / days. The
         // budget line is what the team must set in Ads Manager, so keep it
         // honest: lowering it without lowering the price changes the promise.
@@ -50,7 +53,7 @@ return [
             'label' => '1 day',
             'days' => 1,
             'price' => 7.00,
-            'ad_budget' => 3.50,
+            'ad_budget' => 3.00,
             'includes_video' => false,
             'blurb' => 'A quick test run — we boost a post you already have.',
             'image' => 'images/adverts/cards/day1.jpg',
@@ -59,7 +62,7 @@ return [
             'label' => '3 days',
             'days' => 3,
             'price' => 16.00,
-            'ad_budget' => 8.00,
+            'ad_budget' => 6.00,
             'includes_video' => true,
             'blurb' => 'Long enough to see real enquiries — includes a custom AI video advert too. Most people start here.',
             'recommended' => true,
@@ -122,8 +125,23 @@ return [
     // AdvertiseWebBookingTest: a package below it fails the suite, not a customer.
     'min_budget_per_day' => 2.00,
 
+    /*
+    | What it costs US to put ad budget into Meta. Not Meta's own fee: DSTW
+    | (digital services withholding tax) plus Mastercard charges on the card
+    | payment. Fitted to observed costs: $10 of budget costs $3 extra and $3
+    | costs about $1.60, i.e. $1 fixed + 20%. Re-fit if the bank's rates move.
+    | Used for the team's "fund about $X" line and by AdvertiseWebBookingTest,
+    | which fails if any package nets under $2 after funding, or if the
+    | extra-budget charge doesn't cover the funding share.
+    */
+    'funding_cost' => [
+        'fixed' => 1.00,
+        'rate' => 0.20,
+    ],
+
     'extra_budget' => [
-        'fee_rate' => 0.25,
+        // Must stay above funding_cost.rate, or extra budget loses money.
+        'fee_rate' => 0.35,
         'options_per_day' => [1, 2, 3, 5, 10],
     ],
 

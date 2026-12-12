@@ -139,11 +139,11 @@ class AdvertiseWebBookingTest extends TestCase
             ->post(route('advertise.store'), ['package' => 'week1', 'extra_budget_per_day' => 2])
             ->assertSessionHas('success');
 
-        // $30 + $2 x 7 days + 25% of $14 = $47.50; Meta budget $15 + $14 = $29.
+        // $30 + $2 x 7 days + 35% of $14 = $48.90; Meta budget $15 + $14 = $29.
         $this->assertDatabaseHas('advert_bookings', [
-            'user_id' => $user->id, 'total' => 47.50, 'ad_budget' => 29.00, 'extra_budget_per_day' => 2.00, 'fee' => 18.50,
+            'user_id' => $user->id, 'total' => 48.90, 'ad_budget' => 29.00, 'extra_budget_per_day' => 2.00, 'fee' => 19.90,
         ]);
-        $this->assertSame(52.5, (float) $user->fresh()->balance);
+        $this->assertSame(51.1, (float) $user->fresh()->balance);
     }
 
     public function test_an_extra_budget_that_is_not_on_offer_is_rejected_and_nothing_is_charged(): void
@@ -168,6 +168,18 @@ class AdvertiseWebBookingTest extends TestCase
         foreach (array_keys(AdvertBooking::packages()) as $key) {
             $this->assertGreaterThanOrEqual($floor, AdvertBooking::quote($key)['budget_per_day'], $key);
         }
+    }
+
+    public function test_every_package_still_makes_money_after_funding_meta(): void
+    {
+        foreach (array_keys(AdvertBooking::packages()) as $key) {
+            $q = AdvertBooking::quote($key);
+            $net = $q['total'] - $q['total_budget'] - AdvertBooking::fundingCost($q['total_budget']);
+            $this->assertGreaterThanOrEqual(2.0, round($net, 2), "{$key} nets \${$net} after funding Meta");
+        }
+
+        // The charge on extra budget has to cover the share Meta funding takes.
+        $this->assertGreaterThan((float) config('adverts.funding_cost.rate'), (float) config('adverts.extra_budget.fee_rate'));
     }
 
     public function test_the_quote_splits_every_package_into_budget_and_charges(): void
