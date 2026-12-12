@@ -1,5 +1,6 @@
 import { useTranslation } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import type { AdvertQuote } from "@/lib/advertQuote"
 import { Link, usePage } from "@inertiajs/react"
 import { FaWhatsapp } from "react-icons/fa6"
 import { FiArrowRight, FiFilm, FiStar } from "react-icons/fi"
@@ -13,7 +14,10 @@ export type AdvertPackage = {
   blurb: string
   image: string | null
   recommended: boolean
+  quote: AdvertQuote | null
 }
+
+export type ExtraBudgetConfig = { options: number[]; fee_rate: number }
 
 /** Real figures from PublicProofService; a key is absent until it clears its minimum. */
 export type ProofFigures = Partial<Record<"orders_delivered" | "campaigns_run" | "people_reached" | "course_students", number>>
@@ -55,7 +59,6 @@ export function ProofStrip({ proof, tone = "light", className }: { proof: ProofF
 export function PackageCard({ pkg, whatsapp, highlight = false }: { pkg: AdvertPackage; whatsapp?: string; highlight?: boolean }) {
   const { t } = useTranslation()
   const signedIn = Boolean((usePage().props as any).auth?.user)
-  const perDay = pkg.days > 0 ? pkg.price / pkg.days : pkg.price
   const dark = pkg.recommended || highlight
 
   return (
@@ -73,8 +76,12 @@ export function PackageCard({ pkg, whatsapp, highlight = false }: { pkg: AdvertP
       <p className={cn("text-sm font-semibold uppercase tracking-[0.12em]", dark ? "text-brand-gold" : "text-brand-orange")}>{t("ads_package_days", { label: pkg.label })}</p>
       <p className="mt-3 flex items-baseline gap-2">
         <span className="font-display text-5xl font-extrabold tracking-tight">${pkg.price.toFixed(0)}</span>
-        {pkg.days > 1 && <span className={cn("text-sm", dark ? "text-white/60" : "text-zinc-500")}>{t("ads_per_day", { price: perDay.toFixed(2) })}</span>}
       </p>
+      {pkg.quote && (
+        <p className={cn("mt-2 text-sm", dark ? "text-white/70" : "text-zinc-600")}>
+          {t("adb_card_line", { budget: `$${pkg.quote.total_budget.toFixed(2)}`, per_day: `$${pkg.quote.budget_per_day.toFixed(2)}` })}
+        </p>
+      )}
       <p className={cn("mt-4 flex-1 text-[0.95rem] leading-relaxed", dark ? "text-white/75" : "text-zinc-600")}>{pkg.blurb}</p>
       {pkg.includes_video && (
         <p className={cn("mt-4 inline-flex items-center gap-2 text-sm font-semibold", dark ? "text-white" : "text-brand-ink")}>

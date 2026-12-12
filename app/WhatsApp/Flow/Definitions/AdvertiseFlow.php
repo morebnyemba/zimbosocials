@@ -3,16 +3,19 @@
 namespace App\WhatsApp\Flow\Definitions;
 
 use App\Models\AdvertBooking;
+use App\Models\User;
+use App\Models\WhatsAppAccount;
 use App\Services\NotificationService;
 use App\WhatsApp\Flow\AbstractFlow;
 use App\WhatsApp\Flow\FlowResult;
 use App\WhatsApp\Session\SessionContext;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
  * Book and PAY for a sponsored advert campaign. Flow id: 'advertise'.
- *   pick_package → confirm → charge
+ *   pick_package → confirm (⇄ boost: add daily ad budget) → charge
  *
  * Deliberately minimal: the customer only picks a package and pays. Everything
  * else — what they're promoting, their page, the areas to target — is gathered
@@ -53,6 +56,7 @@ class AdvertiseFlow extends AbstractFlow
         if ($package !== '' && AdvertBooking::package($package)) {
             $ctx->set('ad_package', $package);
             $this->quotePrice($package, $ctx);
+            $ctx->forget('_ad_extra_per_day');
         }
 
         if (! $ctx->has('ad_package')) {
@@ -66,6 +70,7 @@ class AdvertiseFlow extends AbstractFlow
     {
         return match ($state) {
             'confirm' => $this->confirm($input, $ctx),
+            'boost' => $this->pickBoost($input, $ctx),
             default => $this->pickPackage($input, $ctx),
         };
     }
@@ -76,13 +81,15 @@ class AdvertiseFlow extends AbstractFlow
     {
         $rows = [];
         $i = 1;
-        foreach (AdvertBooking::packages() as $pkg) {
+        foreach (AdvertBooking::packages() as $key => $pkg) {
             $price = '$'.number_format((float) $pkg['price'], 2);
             $tag = ! empty($pkg['includes_video']) ? '🎬 ' : '';
+            $q = AdvertBooking::quote($key);
+            $budget = $q ? '$'.number_format($q['budget_per_day'], 2).'/day ad budget. ' : '';
             $rows[] = [
                 'id' => 'fs:'.$i,
                 'title' => $pkg['label'].' — '.$price,
-                'description' => $tag.(! empty($pkg['recommended']) ? '⭐ ' : '').($pkg['blurb'] ?? ''),
+                'description' => mb_substr($tag.(! empty($pkg['recommended']) ? '⭐ ' : '').$budget.($pkg['blurb'] ?? ''), 0, 72),
             ];
             $i++;
         }
@@ -90,7 +97,7 @@ class AdvertiseFlow extends AbstractFlow
         $result = FlowResult::step(
             "📣 *Sponsored adverts*\n\nWe run the campaign for you on Facebook & Instagram to put you in front of new customers.\n\nPick a package — from a quick 1-day test to a full month. 🎬 = we make you an AI video advert:",
             'pick_package'
-        )->withList('Choose package', [['title' => 'Packages', 'rows' => $rows]], 'Advertise', 'Flat price — no hidden extras');
+        )->withList('Choose package', [['title' => 'Packages', 'rows' => $rows]], 'Advertise', 'Ad budget + charges included');
         $this->attachImage($result, AdvertBooking::overviewImage());
 
         return $result;
@@ -119,6 +126,7 @@ class AdvertiseFlow extends AbstractFlow
 
         $ctx->set('ad_package', $key);
         $this->quotePrice($key, $ctx);
+        $ctx->forget('_ad_extra_per_day');
 
         return $this->confirmPrompt($ctx);
     }
@@ -132,30 +140,59 @@ class AdvertiseFlow extends AbstractFlow
      */
     private function quotePrice(string $key, SessionContext $ctx): void
     {
-        $since = \App\Models\WhatsAppAccount::where('wa_phone', $ctx->phone)->value('created_at');
-        $price = AdvertBooking::priceFor($key, $since ? \Illuminate\Support\Carbon::parse($since) : null);
+        $since = WhatsAppAccount::where('wa_phone', $ctx->phone)->value('created_at');
+        $price = AdvertBooking::priceFor($key, $since ? Carbon::parse($since) : null);
         $ctx->set('_ad_quoted_price', $price);
+    }
+
+    /**
+     * The live quote for this conversation: the locked base price plus any
+     * extra daily budget the customer added. Null if the stored choice is no
+     * longer valid (e.g. the extra-budget options changed mid-conversation).
+     */
+    private function currentQuote(SessionContext $ctx): ?array
+    {
+        $key = (string) $ctx->get('ad_package');
+        if (! $ctx->has('_ad_quoted_price')) {
+            $this->quotePrice($key, $ctx);
+        }
+        $extra = (float) $ctx->get('_ad_extra_per_day', 0);
+        $base = (float) $ctx->get('_ad_quoted_price');
+
+        $quote = AdvertBooking::quote($key, $extra, null, $base);
+        if ($quote === null && $extra > 0) {
+            $ctx->forget('_ad_extra_per_day');
+            $quote = AdvertBooking::quote($key, 0.0, null, $base);
+        }
+
+        return $quote;
     }
 
     private function confirmPrompt(SessionContext $ctx): FlowResult
     {
         $user = $this->user($ctx);
         $cur = $this->currency($ctx);
-        $key = (string) $ctx->get('ad_package');
-        $pkg = AdvertBooking::package($key) ?? [];
-        if (! $ctx->has('_ad_quoted_price')) {
-            $this->quotePrice($key, $ctx);
+        $pkg = AdvertBooking::package((string) $ctx->get('ad_package')) ?? [];
+        $q = $this->currentQuote($ctx);
+        if (! $pkg || ! $q) {
+            $ctx->forget('ad_package');
+
+            return $this->packageMenu();
         }
-        $total = round((float) $ctx->get('_ad_quoted_price', $pkg['price'] ?? 0), 2);
+        $total = $q['total'];
         $balance = (float) ($user?->balance ?? 0);
         $video = ! empty($pkg['includes_video']);
+        $canBoost = AdvertBooking::extraBudgetOptions() !== [];
 
         $summary = "🧾 *Confirm your advert*\n\n"
-            ."Package: *{$pkg['label']}*".($video ? ' 🎬 _(includes an AI video advert)_' : '')."\n"
-            .'Total: *'.$this->money($total, $cur)."*\n"
+            ."Package: *{$pkg['label']}*".($video ? ' 🎬 _(includes an AI video advert)_' : '')."\n\n"
+            .$this->breakdown($q)."\n"
             .'Balance: '.$this->money($balance, $cur)."\n\n"
             ."Once you pay, our team messages you here to get your advert details (what you're promoting, your page, the areas to target)"
-            .($video ? ' and create your AI video' : '').". 🚀\n\n";
+            .($video ? ' and create your AI video' : '').". 🚀\n\n"
+            .($canBoost && $q['extra_per_day'] <= 0 ? "💡 Want to reach more people every day? Tap *🚀 Add budget*.\n\n" : '');
+
+        $boost = ['id' => 'fs:boost', 'title' => $q['extra_per_day'] > 0 ? '🚀 Change budget' : '🚀 Add budget'];
 
         if ($balance < $total) {
             $short = round($total - $balance, 2);
@@ -166,27 +203,95 @@ class AdvertiseFlow extends AbstractFlow
                 $summary."⚠️ You're a bit short — you need *".$this->money($short, $cur)."* more.\n\n"
                 .'Top up first (I\'ve got the amount ready 👍), then confirm your advert.',
                 'confirm'
-            )->withButtons([
+            )->withButtons(array_values(array_filter([
                 ['id' => 'fl_deposit', 'title' => '💰 Deposit'],
+                $canBoost ? $boost : null,
                 ['id' => 'fs:cancel', 'title' => '✖ Cancel'],
-            ]);
-            $this->attachImage($result, $pkg['image'] ?? null);
-
-            return $result;
+            ])));
+        } else {
+            $result = FlowResult::step($summary.'Book & pay now?', 'confirm')->withButtons(array_values(array_filter([
+                ['id' => 'fs:yes', 'title' => '✅ Pay & book'],
+                $canBoost ? $boost : null,
+                ['id' => 'fs:cancel', 'title' => '✖ Cancel'],
+            ])));
         }
 
-        $result = FlowResult::step($summary.'Book & pay now?', 'confirm')->withButtons([
-            ['id' => 'fs:yes', 'title' => '✅ Pay & book'],
-            ['id' => 'fs:cancel', 'title' => '✖ Cancel'],
-        ]);
-        $this->attachImage($result, $pkg['image'] ?? null);
+        // The package card shows the list price and its budget split. Only
+        // send it when that's exactly what's being charged, so the picture
+        // never contradicts the total (grandfathered price, or extra budget).
+        if ($q['extra_per_day'] <= 0 && abs($q['total'] - (float) ($pkg['price'] ?? 0)) < 0.005) {
+            $this->attachImage($result, $pkg['image'] ?? null);
+        }
 
         return $result;
+    }
+
+    /** Where the money goes, in plain WhatsApp text. */
+    private function breakdown(array $q): string
+    {
+        return '📢 Ad budget (paid to Meta): *'.$this->usd($q['total_budget'])."*\n"
+            .'   ↳ about *'.$this->usd($q['budget_per_day']).'/day* for '.$q['days'].' day'.($q['days'] > 1 ? 's' : '')."\n"
+            .'🛠 Management & transaction charges: '.$this->usd($q['total_fee'])."\n"
+            .'💵 *Total to pay: '.$this->usd($q['total'])."*\n";
+    }
+
+    /** "Add budget": every option shows the new daily budget and the new total. */
+    private function boostMenu(SessionContext $ctx): FlowResult
+    {
+        $key = (string) $ctx->get('ad_package');
+        $base = (float) $ctx->get('_ad_quoted_price');
+        $current = (float) $ctx->get('_ad_extra_per_day', 0);
+        $rate = (int) round((float) config('adverts.extra_budget.fee_rate', 0) * 100);
+
+        $rows = [];
+        foreach ([0.0, ...AdvertBooking::extraBudgetOptions()] as $i => $perDay) {
+            $q = AdvertBooking::quote($key, $perDay, null, $base);
+            if (! $q) {
+                continue;
+            }
+            $rows[] = [
+                'id' => 'fs:b'.$i,
+                'title' => ($perDay > 0 ? '+$'.rtrim(rtrim(number_format($perDay, 2), '0'), '.').'/day' : 'As packaged').' — '.$this->usd($q['total']),
+                'description' => mb_substr(($perDay == $current ? '✓ ' : '').'Ad budget '.$this->usd($q['budget_per_day']).'/day ('.$this->usd($q['total_budget']).' total)', 0, 72),
+            ];
+        }
+
+        return FlowResult::step(
+            "🚀 *Add more daily budget*\n\nMore budget = your advert reaches more people every day. "
+            ."Extra budget goes straight to your ads, plus a {$rate}% management & transaction charge.\n\nPick an option:",
+            'boost'
+        )->withList('Choose budget', [['title' => 'Daily budget', 'rows' => $rows]], 'Ad budget', 'Totals include all charges');
+    }
+
+    private function pickBoost(string $input, SessionContext $ctx): FlowResult
+    {
+        $t = mb_strtolower(trim($input));
+        $options = [0.0, ...AdvertBooking::extraBudgetOptions()];
+
+        if (in_array($t, ['back', 'cancel', 'no', 'keep'], true)) {
+            return $this->confirmPrompt($ctx);
+        }
+
+        // A tapped row (b0, b1…) or its 1-based number as typed.
+        $idx = preg_match('/^b(\d+)$/', $t, $m) ? (int) $m[1] : (ctype_digit($t) ? (int) $t - 1 : null);
+        if ($idx === null || ! array_key_exists($idx, $options)) {
+            return FlowResult::retry('Please pick one of the budget options, or type *back*.', 'boost');
+        }
+
+        $options[$idx] > 0
+            ? $ctx->set('_ad_extra_per_day', $options[$idx])
+            : $ctx->forget('_ad_extra_per_day');
+
+        return $this->confirmPrompt($ctx);
     }
 
     private function confirm(string $input, SessionContext $ctx): FlowResult
     {
         $t = mb_strtolower(trim($input));
+
+        if (in_array($t, ['boost', 'budget', 'add budget', 'more budget', 'more'], true) && AdvertBooking::extraBudgetOptions() !== []) {
+            return $this->boostMenu($ctx);
+        }
 
         if (! in_array($t, ['yes', 'y', 'confirm', 'ok', 'pay', 'book', 'start', 'yebo', 'ehe'], true)) {
             if (in_array($t, ['no', 'n', 'cancel', 'stop', 'kwete', 'hatshi'], true)) {
@@ -212,18 +317,19 @@ class AdvertiseFlow extends AbstractFlow
         }
 
         $days = (int) ($pkg['days'] ?? 0);
-        // The price actually SHOWN at confirm — never re-read fresh here, so a
-        // reprice between "here's your total" and "yes, book it" can't change
-        // what gets charged from what was just quoted.
-        if (! $ctx->has('_ad_quoted_price')) {
-            $this->quotePrice($key, $ctx);
+        // The price actually SHOWN at confirm — the locked base price plus the
+        // extra budget chosen — never re-read fresh here, so a reprice between
+        // "here's your total" and "yes, book it" can't change what's charged.
+        $q = $this->currentQuote($ctx);
+        if (! $q) {
+            return FlowResult::fail('Something went wrong setting that up. Type *advertise* to start again.');
         }
-        $total = round((float) $ctx->get('_ad_quoted_price', $pkg['price'] ?? 0), 2);
+        $total = $q['total'];
         $cur = $this->currency($ctx);
 
         try {
-            $booking = DB::transaction(function () use ($user, $ctx, $key, $pkg, $days, $total): ?AdvertBooking {
-                $locked = \App\Models\User::lockForUpdate()->find($user->id);
+            $booking = DB::transaction(function () use ($user, $ctx, $key, $pkg, $days, $total, $q): ?AdvertBooking {
+                $locked = User::lockForUpdate()->find($user->id);
                 if (! $locked || (float) $locked->balance < $total) {
                     return null; // funds moved between confirm and tap
                 }
@@ -234,6 +340,9 @@ class AdvertiseFlow extends AbstractFlow
                     'package' => $key,
                     'days' => $days,
                     'total' => $total,
+                    'ad_budget' => $q['total_budget'],
+                    'extra_budget_per_day' => $q['extra_per_day'],
+                    'fee' => $q['total_fee'],
                     'status' => 'pending_setup',
                 ]);
 
@@ -259,6 +368,7 @@ class AdvertiseFlow extends AbstractFlow
             return FlowResult::fail('Your balance changed — top up and type *advertise* to finish. No money was taken.');
         }
 
+        $ctx->forget('_ad_extra_per_day');
         $this->alertTeam($booking, $user->name ?? 'Customer');
 
         $video = ! empty($pkg['includes_video']);
@@ -267,9 +377,10 @@ class AdvertiseFlow extends AbstractFlow
             "🎉 *Your advert is booked & paid!*\n\n"
             ."📣 *{$pkg['label']}* advert".($video ? ' 🎬 with an AI video' : '')."\n"
             .'Total paid: *'.$this->money($total, $cur)."*\n"
+            .'Ad budget: *'.$this->money($q['budget_per_day'], $cur).'/day* ('.$this->money($q['total_budget'], $cur)." in total)\n"
             .'Reference: *#'.$booking->id."*\n\n"
             ."Our team will message you *right here* shortly to get your details — what you're promoting, your Facebook/Instagram page, and the areas to target"
-            .($video ? " — then create your AI video advert and get it live." : " — then get it live.")
+            .($video ? ' — then create your AI video advert and get it live.' : ' — then get it live.')
             .' 🚀'
         );
     }
@@ -284,6 +395,7 @@ class AdvertiseFlow extends AbstractFlow
                 "New advert booking #{$booking->id}",
                 "{$customer} paid {$booking->total} for a {$booking->durationLabel()} advert"
                 .($booking->includesVideo() ? ' 🎬 (GENERATE AI VIDEO). ' : ' (boost-only). ')
+                .(($line = $booking->metaBudgetLine()) ? $line.'. ' : '')
                 .'MESSAGE THEM to collect: what they\'re promoting, their page link, and the target areas. '
                 .'Then set the campaign up and reply on WhatsApp.',
                 [
@@ -296,6 +408,12 @@ class AdvertiseFlow extends AbstractFlow
             // The booking is paid for — never fail it on a notification hiccup.
             Log::warning('Advert booking admin notify failed', ['id' => $booking->id, 'message' => $e->getMessage()]);
         }
+    }
+
+    /** Advert prices are set in USD (config/adverts.php), whatever the wallet's label. */
+    private function usd(float $amount): string
+    {
+        return '$'.number_format($amount, 2);
     }
 
     private function currency(SessionContext $ctx): string

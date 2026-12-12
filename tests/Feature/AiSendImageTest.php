@@ -90,14 +90,14 @@ class AiSendImageTest extends TestCase
     {
         $this->respondWith(['flow_data' => ['send_image' => 'why_zimbosocials']]);
 
-        $this->assertSame(1, $this->imageSendsContaining('why-zimbosocials.png'));
+        $this->assertSame(1, $this->imageSendsContaining('images/adverts/cards/overview.jpg'));
     }
 
     public function test_the_ai_can_send_a_specific_package_image_standalone(): void
     {
         $this->respondWith(['flow_data' => ['send_image' => 'week1']]);
 
-        $this->assertSame(1, $this->imageSendsContaining('images/adverts/week1.jpg'));
+        $this->assertSame(1, $this->imageSendsContaining('images/adverts/cards/week1.jpg'));
     }
 
     public function test_none_sends_no_image(): void
@@ -115,6 +115,6 @@ class AiSendImageTest extends TestCase
 
         // The flow's own intro image sends (why_zimbosocials, coincidentally
         // the same graphic) but only ONCE — never the AI's plus the flow's.
-        $this->assertSame(1, $this->imageSendsContaining('why-zimbosocials.png'));
+        $this->assertSame(1, $this->imageSendsContaining('images/adverts/cards/overview.jpg'));
     }
 }

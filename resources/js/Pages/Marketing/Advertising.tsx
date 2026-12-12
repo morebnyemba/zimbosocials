@@ -1,17 +1,19 @@
 import MarketingLayout from "@/Layouts/MarketingLayout"
-import { AdvertPackage, PackageCard, ProofFigures, ProofStrip, whatsappLink } from "@/Components/Marketing/AdvertBlocks"
+import { AdvertPackage, ExtraBudgetConfig, PackageCard, ProofFigures, ProofStrip, whatsappLink } from "@/Components/Marketing/AdvertBlocks"
 import { EXAMPLE_ADS, ExampleTag, PhoneFrame, SponsoredPost } from "@/Components/Marketing/AdMockup"
 import { Container, CtaBand, Eyebrow, FaqList, HeroGlow, SectionHeading, TownsTicker, mkt } from "@/Components/Marketing/Kit"
+import { BudgetBreakdown, ExtraBudgetPicker } from "@/Components/AdvertBudget"
+import { quoteWithExtra } from "@/lib/advertQuote"
 import { useTranslation } from "@/lib/i18n"
-import { usePage } from "@inertiajs/react"
+import { Link, usePage } from "@inertiajs/react"
 import { useState } from "react"
 import { FaWhatsapp } from "react-icons/fa6"
 import { FiArrowDown, FiBarChart2, FiCheck, FiFilm, FiMapPin, FiX } from "react-icons/fi"
 import { LuMegaphone } from "react-icons/lu"
 
-type Props = { packages: AdvertPackage[]; proof: ProofFigures }
+type Props = { packages: AdvertPackage[]; extraBudget: ExtraBudgetConfig; proof: ProofFigures }
 
-export default function Advertising({ packages, proof }: Props) {
+export default function Advertising({ packages, extraBudget, proof }: Props) {
   const { t } = useTranslation()
   const whatsapp = (usePage().props as any).contact?.whatsapp as string | undefined
   const [preview, setPreview] = useState<AdvertPackage | null>(null)
@@ -93,7 +95,7 @@ export default function Advertising({ packages, proof }: Props) {
             {packages.map((p) => (
               <div key={p.key} className="flex flex-col gap-3">
                 <PackageCard pkg={p} whatsapp={whatsapp} />
-                {p.image && (
+                {p.quote && (
                   <button type="button" onClick={() => setPreview(p)} className="text-sm font-semibold text-brand-ink/70 underline-offset-4 hover:text-brand-ink hover:underline">
                     {t("ads_view_plan")}
                   </button>
@@ -149,16 +151,58 @@ export default function Advertising({ packages, proof }: Props) {
         </CtaBand>
       )}
 
-      {preview && preview.image && (
-        <div role="dialog" aria-modal="true" aria-label={preview.label} onClick={() => setPreview(null)} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4">
-          <div className="relative max-h-full max-w-lg" onClick={(e) => e.stopPropagation()}>
-            <button type="button" onClick={() => setPreview(null)} aria-label={t("close")} className="absolute -right-3 -top-3 rounded-full bg-white p-2 shadow">
-              <FiX className="h-5 w-5" />
-            </button>
-            <img src={preview.image} alt={preview.label} className="max-h-[85vh] w-auto rounded-2xl" />
-          </div>
-        </div>
+      {preview && preview.quote && (
+        <PlanDetails pkg={preview} extraBudget={extraBudget} whatsapp={whatsapp} onClose={() => setPreview(null)} />
       )}
     </MarketingLayout>
+  )
+}
+
+const money = (n: number) => `$${n.toFixed(2)}`
+
+/** "View plan details": where the money goes, plus the add-budget upsell with a live total. */
+function PlanDetails({ pkg, extraBudget, whatsapp, onClose }: { pkg: AdvertPackage; extraBudget: ExtraBudgetConfig; whatsapp?: string; onClose: () => void }) {
+  const { t } = useTranslation()
+  const signedIn = Boolean((usePage().props as any).auth?.user)
+  const [extra, setExtra] = useState(0)
+  const q = quoteWithExtra(pkg.quote!, extra, extraBudget.fee_rate)
+  const prefill = extra > 0
+    ? t("wa_prefill_package_boost", { label: pkg.label, price: q.total.toFixed(2), per_day: extra.toFixed(0) })
+    : t("wa_prefill_package", { label: pkg.label, price: pkg.price.toFixed(0) })
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label={pkg.label} onClick={onClose} className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4">
+      <div className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-[1.75rem] bg-white p-6 text-brand-ink shadow-2xl sm:rounded-[1.75rem] sm:p-8" onClick={(e) => e.stopPropagation()}>
+        <button type="button" onClick={onClose} aria-label={t("close")} className="absolute right-4 top-4 rounded-full bg-zinc-100 p-2 hover:bg-zinc-200">
+          <FiX className="h-5 w-5" />
+        </button>
+        <p className="text-sm font-semibold uppercase tracking-[0.12em] text-brand-orange">{t("ads_package_days", { label: pkg.label })}</p>
+        <p className="mt-2 font-display text-4xl font-extrabold tracking-tight tabular-nums">{money(q.total)}</p>
+        {pkg.blurb && <p className="mt-3 text-[0.95rem] leading-relaxed text-zinc-600">{pkg.blurb}</p>}
+
+        <BudgetBreakdown q={q} money={money} className="mt-6" />
+
+        {extraBudget.options.length > 0 && (
+          <div className="mt-7 rounded-2xl bg-brand-cream/60 p-4">
+            <p className="font-semibold">{t("adb_boost_title")}</p>
+            <p className="mt-1 text-sm text-zinc-600">{t("adb_boost_sub", { per_day: money(pkg.quote!.budget_per_day) })}</p>
+            <div className="mt-3">
+              <ExtraBudgetPicker base={pkg.quote!} options={extraBudget.options} feeRate={extraBudget.fee_rate} value={extra} onChange={setExtra} money={money} />
+            </div>
+          </div>
+        )}
+
+        <div className="mt-7 grid gap-2">
+          {whatsapp && (
+            <a href={whatsappLink(whatsapp, prefill)} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3 font-semibold text-white transition hover:brightness-95">
+              <FaWhatsapp className="h-5 w-5" /> {t("ads_book_whatsapp")}
+            </a>
+          )}
+          <Link href={signedIn ? route("advertise.index") : route("register")} className="inline-flex items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold text-brand-ink/80 hover:text-brand-ink">
+            {t("ads_book_online")}
+          </Link>
+        </div>
+      </div>
+    </div>
   )
 }

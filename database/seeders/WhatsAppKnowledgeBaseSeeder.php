@@ -25,7 +25,7 @@ class WhatsAppKnowledgeBaseSeeder extends Seeder
             [
                 'title' => 'Add funds',
                 'question' => 'How do I deposit add funds top up my wallet',
-                'answer' => "Type *deposit* and follow the secure link to top up (EcoCash, card and more). Your balance updates automatically once payment is confirmed.",
+                'answer' => 'Type *deposit* and follow the secure link to top up (EcoCash, card and more). Your balance updates automatically once payment is confirmed.',
                 'keywords' => 'deposit add funds top up wallet money pay ecocash',
                 'category' => 'wallet',
             ],
@@ -39,22 +39,22 @@ class WhatsAppKnowledgeBaseSeeder extends Seeder
             [
                 'title' => 'Track an order',
                 'question' => 'How do I track my order check status',
-                'answer' => "Type *track* then send your order number, or type *orders* to see all your recent orders and their status.",
+                'answer' => 'Type *track* then send your order number, or type *orders* to see all your recent orders and their status.',
                 'keywords' => 'track order status check progress where',
                 'category' => 'orders',
             ],
             [
                 'title' => 'Is my password safe',
                 'question' => 'Do you need my password is it safe secure',
-                'answer' => "We never ask for your password on WhatsApp. Linking your account uses a one-time code sent to your email.",
+                'answer' => 'We never ask for your password on WhatsApp. Linking your account uses a one-time code sent to your email.',
                 'keywords' => 'password safe secure security privacy login',
                 'category' => 'account',
             ],
             [
                 'title' => 'Sponsored adverts',
                 'question' => 'Do you run sponsored adverts advertising facebook instagram ads promote my business get customers how much per week',
-                'answer' => "Yes! Alongside growing your page, we run *sponsored adverts* on Facebook & Instagram that put your business in front of new customers.\n\nPick the run that suits you:\n• *\$6* — 1 day (a quick test, we boost a post you have)\n• *\$14* — 3 days 🎬 *includes an AI video advert* — most people start here\n• *\$25* — 1 week 🎬 video + a progress update partway through\n• *\$42* — 2 weeks 🎬 video (pick from 2 concepts) + a progress update\n• *\$65* — 1 month 🎬 video (pick from 2 concepts) + priority setup + a progress update + a wrap-up summary\n\nJust pick a package and pay — our team then messages you to get your details (what you're promoting, your page, the areas to target) and sets it all up.",
-                'keywords' => 'sponsored advert adverts advertising ads facebook ads instagram ads promote promotion boost campaign marketing customers sales business day 3 days week month package 6 14 25 42 65 price cost target area video',
+                'answer' => "Yes! Alongside growing your page, we run *sponsored adverts* on Facebook & Instagram that put your business in front of new customers.\n\nPick the run that suits you. About half of each price is your *ad budget*, paid straight to Meta; the rest covers our management & transaction charges:\n• *\$7* — 1 day (\$3.50 ad budget — a quick test, we boost a post you have)\n• *\$16* — 3 days (\$8 ad budget, \$2.67/day) 🎬 *includes an AI video advert* — most people start here\n• *\$30* — 1 week (\$15 ad budget, \$2.14/day) 🎬 video + a progress update partway through\n• *\$100* — 1 month (\$50 ad budget, \$1.67/day) 🎬 video (pick from 2 concepts) + priority setup + a progress update + a wrap-up summary\n\nWant more reach? Add +\$1, +\$2, +\$3, +\$5 or +\$10 a day of extra ad budget to any package (plus 25% management & transaction charges on the extra). You see the exact new total before you pay.\n\nJust pick a package and pay — our team then messages you to get your details (what you're promoting, your page, the areas to target) and sets it all up.",
+                'keywords' => 'sponsored advert adverts advertising ads facebook ads instagram ads promote promotion boost campaign marketing customers sales business day 3 days week month package 7 16 30 100 budget per day extra budget price cost target area video',
                 'category' => 'advertising',
             ],
             [

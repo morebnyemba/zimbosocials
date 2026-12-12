@@ -25,6 +25,7 @@ class AdvertBooking extends Model
         'user_id', 'wa_phone', 'package', 'days', 'weeks', 'weekly_price',
         'total', 'promoting', 'target_link', 'target_audience', 'status', 'notes',
         'started_at', 'ends_at', 'meta_campaign_id',
+        'ad_budget', 'extra_budget_per_day', 'fee',
     ];
 
     protected $casts = [
@@ -34,6 +35,9 @@ class AdvertBooking extends Model
         'total' => 'decimal:2',
         'started_at' => 'datetime',
         'ends_at' => 'datetime',
+        'ad_budget' => 'decimal:2',
+        'extra_budget_per_day' => 'decimal:2',
+        'fee' => 'decimal:2',
     ];
 
     public function user(): BelongsTo
@@ -165,5 +169,77 @@ class AdvertBooking extends Model
         }
 
         return null;
+    }
+
+    /** Per-day amounts a customer may add on top of a package's ad budget. */
+    public static function extraBudgetOptions(): array
+    {
+        return array_values(array_map('floatval', (array) config('adverts.extra_budget.options_per_day', [])));
+    }
+
+    public static function isValidExtraBudget(float $perDay): bool
+    {
+        return $perDay == 0.0 || in_array($perDay, self::extraBudgetOptions(), true);
+    }
+
+    /**
+     * The one place advert money is worked out, so the website, WhatsApp and
+     * admin can never disagree.
+     *
+     *   base price  = package price (or the customer's grandfathered price)
+     *   ad budget   = package ad_budget, paid to Meta in full
+     *   fee         = base price - ad budget (management + transaction)
+     *   extra       = extra per day x days, also paid to Meta in full
+     *   extra fee   = extra x fee_rate
+     *   total       = base price + extra + extra fee
+     *
+     * $basePrice lets a flow re-quote against a price it already locked in, so
+     * adding budget never silently changes the package price underneath.
+     * Returns null for an unknown package or a per-day amount not on the menu.
+     *
+     * @return array{key:string,label:string,days:int,base_price:float,ad_budget:float,fee:float,extra_per_day:float,extra_budget:float,extra_fee:float,total_budget:float,budget_per_day:float,total_fee:float,total:float}|null
+     */
+    public static function quote(string $key, float $extraPerDay = 0.0, ?Carbon $contactSince = null, ?float $basePrice = null): ?array
+    {
+        $pkg = self::package($key);
+        if (! $pkg || ! self::isValidExtraBudget($extraPerDay)) {
+            return null;
+        }
+
+        $days = max(1, (int) ($pkg['days'] ?? 1));
+        $base = round($basePrice ?? self::priceFor($key, $contactSince), 2);
+        // Never claim more ad budget than the customer actually paid.
+        $budget = round(min((float) ($pkg['ad_budget'] ?? $base), $base), 2);
+        $extra = round($extraPerDay * $days, 2);
+        $extraFee = round($extra * (float) config('adverts.extra_budget.fee_rate', 0), 2);
+        $totalBudget = round($budget + $extra, 2);
+
+        return [
+            'key' => $key,
+            'label' => (string) $pkg['label'],
+            'days' => $days,
+            'base_price' => $base,
+            'ad_budget' => $budget,
+            'fee' => round($base - $budget, 2),
+            'extra_per_day' => round($extraPerDay, 2),
+            'extra_budget' => $extra,
+            'extra_fee' => $extraFee,
+            'total_budget' => $totalBudget,
+            'budget_per_day' => round($totalBudget / $days, 2),
+            'total_fee' => round($base - $budget + $extraFee, 2),
+            'total' => round($base + $extra + $extraFee, 2),
+        ];
+    }
+
+    /** What the team should set in Ads Manager for this booking. */
+    public function metaBudgetLine(): ?string
+    {
+        if ($this->ad_budget === null) {
+            return null;
+        }
+        $days = max(1, (int) $this->days);
+        $total = (float) $this->ad_budget;
+
+        return sprintf('Meta budget $%.2f total (about $%.2f/day for %d day%s)', $total, $total / $days, $days, $days > 1 ? 's' : '');
     }
 }

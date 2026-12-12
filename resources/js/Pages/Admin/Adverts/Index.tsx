@@ -14,6 +14,9 @@ interface Booking {
     weeks: number | null;
     weekly_price: string | null;
     total: string;
+    ad_budget: string | null;
+    extra_budget_per_day: string | null;
+    fee: string | null;
     promoting: string;
     target_link: string | null;
     target_audience: string | null;
@@ -192,6 +195,12 @@ export default function AdvertsIndex({ bookings, filters, statuses, stats, slaHo
                                             {b.status === 'active' && !b.latest_result && <Badge tone="amber">No results sent</Badge>}
                                             <span className="text-xs text-gray-500">{duration(b)}</span>
                                             <span className="text-xs font-semibold text-gray-700">${Number(b.total).toFixed(2)}</span>
+                                            {b.ad_budget !== null && (
+                                                <Badge tone="gray">
+                                                    Meta budget ${Number(b.ad_budget).toFixed(2)} (${(Number(b.ad_budget) / Math.max(1, b.days ?? 1)).toFixed(2)}/day)
+                                                    {Number(b.extra_budget_per_day) > 0 && ` · incl. +$${Number(b.extra_budget_per_day).toFixed(0)}/day extra`}
+                                                </Badge>
+                                            )}
                                         </div>
                                         <p className="mt-1 text-sm font-medium text-gray-800">{b.promoting}</p>
                                         {b.target_audience && (
@@ -277,7 +286,7 @@ export default function AdvertsIndex({ bookings, filters, statuses, stats, slaHo
                                         ].filter(Boolean).join(' · ')}
                                         {b.latest_result.spend !== null && (
                                             <span className="ml-2 font-semibold text-gray-800">
-                                                spend ${Number(b.latest_result.spend).toFixed(2)} · margin ${(Number(b.total) - Number(b.latest_result.spend)).toFixed(2)}
+                                                spend ${Number(b.latest_result.spend).toFixed(2)}{b.ad_budget !== null && ` of $${Number(b.ad_budget).toFixed(2)} budget`} · margin ${(Number(b.total) - Number(b.latest_result.spend)).toFixed(2)}
                                             </span>
                                         )}
                                         <span className="ml-2 text-gray-400">{new Date(b.latest_result.captured_at).toLocaleDateString()}</span>

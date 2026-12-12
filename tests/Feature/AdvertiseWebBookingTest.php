@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AdvertBooking;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -30,7 +31,10 @@ class AdvertiseWebBookingTest extends TestCase
                 ->component('Advertise/Index')
                 ->has('packages', 4)
                 ->where('packages.2.key', 'week1')
-                ->where('packages.2.price', fn ($v) => (float) $v === 25.0)
+                ->where('packages.2.price', fn ($v) => (float) $v === 30.0)
+                ->where('packages.2.quote.ad_budget', fn ($v) => (float) $v === 15.0)
+                ->where('packages.2.quote.budget_per_day', fn ($v) => (float) $v === 2.14)
+                ->where('extraBudget.options', fn ($v) => array_map('floatval', collect($v)->all()) === [1.0, 2.0, 3.0, 5.0, 10.0])
             );
     }
 
@@ -47,11 +51,13 @@ class AdvertiseWebBookingTest extends TestCase
             'user_id' => $user->id,
             'package' => 'week1',
             'days' => 7,
-            'total' => 25.00,
+            'total' => 30.00,
+            'ad_budget' => 15.00,
+            'fee' => 15.00,
             'status' => 'pending_setup',
         ]);
-        $this->assertSame(75.0, (float) $user->fresh()->balance);
-        $this->assertDatabaseHas('transactions', ['user_id' => $user->id, 'type' => 'order_charge', 'amount' => -25.0]);
+        $this->assertSame(70.0, (float) $user->fresh()->balance);
+        $this->assertDatabaseHas('transactions', ['user_id' => $user->id, 'type' => 'order_charge', 'amount' => -30.0]);
     }
 
     public function test_the_optional_brief_is_saved_with_the_booking(): void
@@ -119,9 +125,58 @@ class AdvertiseWebBookingTest extends TestCase
             ->post(route('advertise.store'), ['package' => 'month1'])
             ->assertSessionHas('success');
 
-        // month1 is the tier that moved in the last repricing: grandfathered
-        // to the previous $65, not the current $80.
-        $this->assertDatabaseHas('advert_bookings', ['user_id' => $user->id, 'total' => 65.00]);
-        $this->assertSame(35.0, (float) $user->fresh()->balance);
+        // Grandfathered to the previous $80, not the current $100. Meta still
+        // gets the full $50 budget; only our share is smaller.
+        $this->assertDatabaseHas('advert_bookings', ['user_id' => $user->id, 'total' => 80.00, 'ad_budget' => 50.00, 'fee' => 30.00]);
+        $this->assertSame(20.0, (float) $user->fresh()->balance);
+    }
+
+    public function test_extra_daily_budget_raises_the_budget_and_the_charge(): void
+    {
+        $user = User::factory()->create(['balance' => 100]);
+
+        $this->actingAs($user)
+            ->post(route('advertise.store'), ['package' => 'week1', 'extra_budget_per_day' => 2])
+            ->assertSessionHas('success');
+
+        // $30 + $2 x 7 days + 25% of $14 = $47.50; Meta budget $15 + $14 = $29.
+        $this->assertDatabaseHas('advert_bookings', [
+            'user_id' => $user->id, 'total' => 47.50, 'ad_budget' => 29.00, 'extra_budget_per_day' => 2.00, 'fee' => 18.50,
+        ]);
+        $this->assertSame(52.5, (float) $user->fresh()->balance);
+    }
+
+    public function test_an_extra_budget_that_is_not_on_offer_is_rejected_and_nothing_is_charged(): void
+    {
+        $user = User::factory()->create(['balance' => 100]);
+
+        foreach ([4, -1, 'lots'] as $bad) {
+            $this->actingAs($user)
+                ->post(route('advertise.store'), ['package' => 'week1', 'extra_budget_per_day' => $bad])
+                ->assertSessionHasErrors('extra_budget_per_day');
+        }
+
+        $this->assertDatabaseCount('advert_bookings', 0);
+        $this->assertSame(100.0, (float) $user->fresh()->balance);
+    }
+
+    public function test_the_quote_splits_every_package_into_budget_and_charges(): void
+    {
+        foreach (AdvertBooking::packages() as $key => $pkg) {
+            $q = AdvertBooking::quote($key);
+            $this->assertEqualsWithDelta($q['total'], $q['total_budget'] + $q['total_fee'], 0.001, $key);
+            $this->assertSame((float) $pkg['price'], (float) $q['total'], $key);
+
+            // Every option raises budget, charges and total together.
+            $prev = $q;
+            foreach (AdvertBooking::extraBudgetOptions() as $perDay) {
+                $next = AdvertBooking::quote($key, $perDay);
+                $this->assertGreaterThan($prev['total'], $next['total']);
+                $this->assertGreaterThan($prev['total_budget'], $next['total_budget']);
+                $this->assertGreaterThan($prev['total_fee'], $next['total_fee']);
+                $this->assertEqualsWithDelta($next['total'], $next['total_budget'] + $next['total_fee'], 0.001);
+                $prev = $next;
+            }
+        }
     }
 }

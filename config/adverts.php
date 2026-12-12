@@ -24,16 +24,23 @@ return [
     | 'image' => the branded plans-card graphic for that package, relative to
     | public/ (served as a plain static file, then sent as a WhatsApp image
     | message from AdvertiseFlow::confirmPrompt() once the customer has
-    | picked). Converted to JPEG from the WebP they were designed in — Meta's
-    | Cloud API only accepts image/jpeg and image/png for image messages, and
-    | WebP isn't one of them.
+    | picked). The cards are RENDERED FROM THIS FILE by
+    | `node scripts/advert-cards/render.cjs` — re-run it after any change to
+    | a price, ad budget or extra-budget option, or the images will lie.
     */
     'packages' => [
-        // Repriced 2026-08-01 back down to a $25/week anchor (was briefly $30).
-        // month1 repriced again 2026-09-15 ($65 → $80) to match the plans-card
-        // graphics. Per-day rate falls as the duration grows: $6/day, ~$4.67/day,
-        // $3.57/day, ~$2.67/day. Benefits still escalate with price, not just
-        // reach — see each blurb.
+        // Repriced 2026-12-12 to a $30/week anchor, split roughly half ad
+        // budget (the money actually paid to Meta) and half management and
+        // transaction charges. 'ad_budget' is the TOTAL Meta spend for the
+        // run; the per-day figure customers see is ad_budget / days. The
+        // budget line is what the team must set in Ads Manager, so keep it
+        // honest: lowering it without lowering the price changes the promise.
+        //
+        // History: repriced 2026-08-01 back down to a $25/week anchor (was briefly $30).
+        // month1 repriced 2026-09-15 ($65 → $80). Benefits escalate with price,
+        // not just reach — see each blurb. Note the daily AD budget falls as
+        // the run lengthens ($3.50, $2.67, $2.14, $1.67/day): longer runs buy
+        // duration and extras, and the add-budget upsell covers more per day.
         //
         // 'week2' (2 weeks / $42) was removed 2026-09 — no plans-card image
         // was made for it. Re-add here (and in previous_packages below, and
@@ -41,35 +48,39 @@ return [
         'day1' => [
             'label' => '1 day',
             'days' => 1,
-            'price' => 6.00,
+            'price' => 7.00,
+            'ad_budget' => 3.50,
             'includes_video' => false,
             'blurb' => 'A quick test run — we boost a post you already have.',
-            'image' => 'images/adverts/day1.jpg',
+            'image' => 'images/adverts/cards/day1.jpg',
         ],
         'day3' => [
             'label' => '3 days',
             'days' => 3,
-            'price' => 14.00,
+            'price' => 16.00,
+            'ad_budget' => 8.00,
             'includes_video' => true,
             'blurb' => 'Long enough to see real enquiries — includes a custom AI video advert too. Most people start here.',
             'recommended' => true,
-            'image' => 'images/adverts/day3.jpg',
+            'image' => 'images/adverts/cards/day3.jpg',
         ],
         'week1' => [
             'label' => '1 week',
             'days' => 7,
-            'price' => 25.00,
+            'price' => 30.00,
+            'ad_budget' => 15.00,
             'includes_video' => true,
             'blurb' => 'A full week of reach — custom video advert, plus a progress update from our team partway through.',
-            'image' => 'images/adverts/week1.jpg',
+            'image' => 'images/adverts/cards/week1.jpg',
         ],
         'month1' => [
             'label' => '1 month',
             'days' => 30,
-            'price' => 80.00,
+            'price' => 100.00,
+            'ad_budget' => 50.00,
             'includes_video' => true,
             'blurb' => 'Maximum reach — custom video advert (pick from 2 concepts), priority setup, a progress update partway through, and a wrap-up performance summary. Best for launches and busy seasons.',
-            'image' => 'images/adverts/month1.jpg',
+            'image' => 'images/adverts/cards/month1.jpg',
         ],
     ],
 
@@ -84,36 +95,45 @@ return [
     | price above. See AdvertBooking::priceFor().
     |
     | These are the prices in effect immediately before the CURRENT
-    | 'repriced_at' — day1/day3/week1 are unchanged (grandfathering to the
-    | same price is a harmless no-op) since only month1 moved this round.
+    | 'repriced_at'. A grandfathered price keeps the same ad budget; only the
+    | management share is smaller for that customer.
     */
     'previous_packages' => [
         'day1' => ['price' => 6.00],
         'day3' => ['price' => 14.00],
         'week1' => ['price' => 25.00],
-        'month1' => ['price' => 65.00],
+        'month1' => ['price' => 80.00],
     ],
-    'repriced_at' => '2026-09-15 21:45:00',
+    'repriced_at' => '2026-12-12 00:00:00',
     'reprice_grace_days' => 7,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Extra daily budget (upsell)
+    |--------------------------------------------------------------------------
+    | A customer can add ad budget per day on top of any package. The extra
+    | goes to Meta in full, plus 'fee_rate' on top for management and payment
+    | charges, so the price rises with the budget. Only the listed per-day
+    | amounts are accepted (keeps WhatsApp list replies and validation simple).
+    | See AdvertBooking::quote().
+    */
+    'extra_budget' => [
+        'fee_rate' => 0.25,
+        'options_per_day' => [1, 2, 3, 5, 10],
+    ],
 
     /*
     |--------------------------------------------------------------------------
     | Intro image
     |--------------------------------------------------------------------------
-    | Sent by AdvertiseFlow::packageMenu() BEFORE the picker — the "why
-    | ZimboSocials" before/after comparison (reach, enquiries, actual
-    | customers with vs without us), condensed pricing strip included. Makes
-    | the case for advertising with us at all, before the customer even looks
-    | at package options. Distinct from each package's own 'image' above,
-    | which is sent AFTER they pick, for that specific package.
-    |
-    | images/adverts/plans-detail.png is the earlier "all 4 packages, full
-    | feature lists" sheet — no longer used as the flow's own intro, but still
-    | reachable by name (see 'plans_detail_image' below) since the AI can send
-    | it directly when a customer wants the full feature breakdown.
+    | Sent by AdvertiseFlow::packageMenu() BEFORE the picker: all four plans
+    | with each one's ad budget and daily budget, plus the add-budget offer.
+    | 'plans_detail_image' is the full sheet: every plan's inclusions and a
+    | table of totals for each extra-budget option. Both are rendered by
+    | scripts/advert-cards/render.cjs; the AI can also send them by name.
     */
-    'overview_image' => 'images/adverts/why-zimbosocials.png',
-    'plans_detail_image' => 'images/adverts/plans-detail.png',
+    'overview_image' => 'images/adverts/cards/overview.jpg',
+    'plans_detail_image' => 'images/adverts/cards/plans-detail.jpg',
 
     /*
     |--------------------------------------------------------------------------
