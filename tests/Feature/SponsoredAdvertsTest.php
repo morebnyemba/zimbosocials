@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AdvertBooking;
 use App\Models\WhatsAppAccount;
 use App\Models\WhatsAppKnowledge;
 use App\Models\WhatsAppMessage;
@@ -42,9 +43,18 @@ class SponsoredAdvertsTest extends TestCase
         $this->assertNotNull($entry, 'the sponsored adverts KB entry should ship with the migration');
         // Assert against the live config rather than hardcoded figures — this
         // broke on every reprice otherwise (three times in one session).
-        foreach (config('adverts.packages') as $pkg) {
+        foreach (config('adverts.packages') as $key => $pkg) {
             $this->assertStringContainsString((string) (int) $pkg['price'], (string) $entry->answer);
+
+            // Transparency: the KB must state each package's real split, so a
+            // change to funding costs or budgets can't leave it quoting stale
+            // payment charges or management fees.
+            $q = AdvertBooking::quote($key);
+            $this->assertStringContainsString('$'.number_format($q['payment_charges'], 2).' payment charges', (string) $entry->answer, $key);
+            $this->assertStringContainsString('$'.number_format($q['management_fee'], 2).' our fee', (string) $entry->answer, $key);
         }
+        $perDollar = '$'.number_format(1 + (float) config('adverts.extra_budget.fee_rate'), 2);
+        $this->assertStringContainsString("Each extra \$1 costs {$perDollar}", (string) $entry->answer);
         $this->assertTrue((bool) $entry->status);
     }
 

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AdvertBooking;
 use App\Models\User;
+use App\Models\WhatsAppAccount;
 use App\WhatsApp\Flow\FlowEngine;
 use App\WhatsApp\Session\SessionContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,10 +33,10 @@ class AdvertiseFlowTest extends TestCase
         return [$engine, $ctx, $user];
     }
 
-    /** Pick option 3 = the flat "1 week" package ($25) — payment is the only step. */
+    /** Pick option 3 = the flat "1 week" package ($30) — payment is the only step. */
     private function toConfirm(FlowEngine $engine, SessionContext $ctx): void
     {
-        $engine->advance($ctx, '3'); // 1 week — $25 → straight to confirm
+        $engine->advance($ctx, '3'); // 1 week — $30 → straight to confirm
     }
 
     public function test_a_confirmed_advert_charges_the_wallet_and_books_it(): void
@@ -54,13 +55,16 @@ class AdvertiseFlowTest extends TestCase
             'user_id' => $user->id,
             'package' => 'week1',
             'days' => 7,
-            'total' => 25.00,
+            'total' => 30.00,
+            'ad_budget' => 15.00,
+            'extra_budget_per_day' => 0,
+            'fee' => 15.00,
             'status' => 'pending_setup',
         ]);
         // Details are collected by the team afterwards — not at booking.
-        $this->assertNull(\App\Models\AdvertBooking::first()->promoting);
-        $this->assertSame(75.0, (float) $user->fresh()->balance); // 100 - 25
-        $this->assertDatabaseHas('transactions', ['user_id' => $user->id, 'type' => 'order_charge', 'amount' => -25.0]);
+        $this->assertNull(AdvertBooking::first()->promoting);
+        $this->assertSame(70.0, (float) $user->fresh()->balance); // 100 - 30
+        $this->assertDatabaseHas('transactions', ['user_id' => $user->id, 'type' => 'order_charge', 'amount' => -30.0]);
     }
 
     public function test_an_unconfirmed_advert_never_charges(): void
@@ -76,7 +80,7 @@ class AdvertiseFlowTest extends TestCase
 
     public function test_a_short_balance_offers_a_top_up_with_the_exact_shortfall(): void
     {
-        [$engine, $ctx, $user] = $this->start(balance: 5); // week1 needs 25
+        [$engine, $ctx, $user] = $this->start(balance: 5); // week1 needs 30
         $this->toConfirm($engine, $ctx);
 
         $res = $engine->resume($ctx);
@@ -84,7 +88,7 @@ class AdvertiseFlowTest extends TestCase
         $this->assertStringContainsString('short', (string) $res->reply);
         $this->assertSame('fl_deposit', $res->buttons[0]['id']);
         // The deposit flow is handed the exact amount still needed.
-        $this->assertSame(20.0, (float) $ctx->get('_prefill_amount'));
+        $this->assertSame(25.0, (float) $ctx->get('_prefill_amount'));
         $this->assertDatabaseCount('advert_bookings', 0);
     }
 
@@ -99,10 +103,10 @@ class AdvertiseFlowTest extends TestCase
 
         // Everything gathered → straight to the money gate.
         $this->assertSame('confirm', $ctx->state);
-        $this->assertStringContainsString('80.00', (string) $res->reply); // 1 month = $80 flat
+        $this->assertStringContainsString('100.00', (string) $res->reply); // 1 month = $100 flat
     }
 
-    /** The package picker itself leads with the "why ZimboSocials" intro graphic. */
+    /** The package picker itself leads with the plans overview graphic. */
     public function test_the_package_menu_sends_the_intro_image(): void
     {
         $user = User::factory()->create(['balance' => 100]);
@@ -113,7 +117,7 @@ class AdvertiseFlowTest extends TestCase
 
         $this->assertNotNull($res->media);
         $this->assertSame('image', $res->media['kind']);
-        $this->assertStringContainsString('images/adverts/why-zimbosocials.png', $res->media['source']);
+        $this->assertStringContainsString('images/adverts/cards/overview.jpg', $res->media['source']);
     }
 
     /** Picking a package sends that package's own branded plans-card image. */
@@ -128,7 +132,7 @@ class AdvertiseFlowTest extends TestCase
 
         $this->assertNotNull($res->media);
         $this->assertSame('image', $res->media['kind']);
-        $this->assertStringContainsString('images/adverts/week1.jpg', $res->media['source']);
+        $this->assertStringContainsString('images/adverts/cards/week1.jpg', $res->media['source']);
     }
 
     /** The AI can prefill a package straight to confirm — the image still attaches. */
@@ -142,7 +146,7 @@ class AdvertiseFlowTest extends TestCase
         $res = app(FlowEngine::class)->start($ctx, 'advertise');
 
         $this->assertNotNull($res->media);
-        $this->assertStringContainsString('images/adverts/month1.jpg', $res->media['source']);
+        $this->assertStringContainsString('images/adverts/cards/month1.jpg', $res->media['source']);
     }
 
     public function test_video_packages_are_flagged_and_boost_only_ones_are_not(): void
@@ -150,11 +154,11 @@ class AdvertiseFlowTest extends TestCase
         // week1 (video) vs day1 (boost-only, the only tier without one now
         // that day3 also includes a video) — includesVideo() keys off the
         // package id, not the total, so these fixture amounts are incidental.
-        $videoBooking = \App\Models\AdvertBooking::create([
+        $videoBooking = AdvertBooking::create([
             'user_id' => User::factory()->create()->id, 'wa_phone' => self::PHONE,
             'package' => 'week1', 'days' => 7, 'total' => 20.0, 'promoting' => 'x', 'status' => 'pending_setup',
         ]);
-        $boostBooking = \App\Models\AdvertBooking::create([
+        $boostBooking = AdvertBooking::create([
             'user_id' => User::factory()->create()->id, 'wa_phone' => self::PHONE,
             'package' => 'day1', 'days' => 1, 'total' => 5.0, 'promoting' => 'x', 'status' => 'pending_setup',
         ]);
@@ -165,7 +169,7 @@ class AdvertiseFlowTest extends TestCase
 
     public function test_day3_now_includes_a_video_now_that_prices_are_higher(): void
     {
-        $pkg = \App\Models\AdvertBooking::package('day3');
+        $pkg = AdvertBooking::package('day3');
         $this->assertTrue($pkg['includes_video']);
     }
 
@@ -177,10 +181,12 @@ class AdvertiseFlowTest extends TestCase
         $titles = collect($res->list['sections'][0]['rows'])->pluck('title')->implode(' | ');
 
         // A cheap day test AND longer week/month options, all flat-priced.
-        $this->assertStringContainsString('1 day — $6.00', $titles);
-        $this->assertStringContainsString('3 days — $14.00', $titles);
-        $this->assertStringContainsString('1 week — $25.00', $titles);
-        $this->assertStringContainsString('1 month — $80.00', $titles);
+        $this->assertStringContainsString('1 day — $7.00', $titles);
+        $this->assertStringContainsString('3 days — $16.00', $titles);
+        $this->assertStringContainsString('1 week — $30.00', $titles);
+        $this->assertStringContainsString('1 month — $100.00', $titles);
+        // Each row says how much of it is daily ad budget.
+        $this->assertStringContainsString('$2.14/day ad budget', collect($res->list['sections'][0]['rows'])->pluck('description')->implode(' '));
     }
 
     public function test_an_existing_contact_still_sees_the_old_price_during_the_grace_window(): void
@@ -195,7 +201,7 @@ class AdvertiseFlowTest extends TestCase
 
         $user = User::factory()->create(['balance' => 100]);
         // Existed BEFORE the reprice — grandfathered.
-        $account = \App\Models\WhatsAppAccount::create([
+        $account = WhatsAppAccount::create([
             'wa_phone' => self::PHONE, 'user_id' => $user->id,
             'link_status' => 'linked', 'opted_in' => true,
         ]);
@@ -216,7 +222,7 @@ class AdvertiseFlowTest extends TestCase
 
         $user = User::factory()->create(['balance' => 100]);
         // Created AFTER the reprice — never saw the old price, doesn't get it.
-        \App\Models\WhatsAppAccount::create([
+        WhatsAppAccount::create([
             'wa_phone' => self::PHONE, 'user_id' => $user->id,
             'link_status' => 'linked', 'opted_in' => true,
             'created_at' => now(),
@@ -227,7 +233,7 @@ class AdvertiseFlowTest extends TestCase
         app(FlowEngine::class)->start($ctx, 'advertise');
         $res = app(FlowEngine::class)->advance($ctx, '3');
 
-        $this->assertStringContainsString('25.00', (string) $res->reply);
+        $this->assertStringContainsString('30.00', (string) $res->reply);
     }
 
     public function test_the_grandfathered_price_survives_a_flow_reset_mid_booking(): void
@@ -241,7 +247,7 @@ class AdvertiseFlowTest extends TestCase
         ]);
 
         $user = User::factory()->create(['balance' => 0]);
-        $account = \App\Models\WhatsAppAccount::create([
+        $account = WhatsAppAccount::create([
             'wa_phone' => self::PHONE, 'user_id' => $user->id,
             'link_status' => 'linked', 'opted_in' => true,
         ]);
@@ -255,5 +261,124 @@ class AdvertiseFlowTest extends TestCase
         $ctx->resetFlow(); // simulates a detour flow completing elsewhere
 
         $this->assertSame(20.0, (float) $ctx->get('_ad_quoted_price'));
+    }
+
+    public function test_confirm_shows_where_the_money_goes(): void
+    {
+        [$engine, $ctx] = $this->start(balance: 100);
+        $this->toConfirm($engine, $ctx);
+
+        $res = $engine->resume($ctx);
+        $reply = (string) $res->reply;
+
+        $this->assertStringContainsString('Ad budget (paid to Meta): *$15.00*', $reply);
+        $this->assertStringContainsString('$2.14/day', $reply);
+        // Transparent split: Meta budget, payment charges at cost, our fee.
+        $this->assertStringContainsString('Payment charges (DSTW 15.5%, card & tax, at cost): $4.35', $reply);
+        $this->assertStringContainsString('Our management fee: $10.65', $reply);
+        $this->assertStringContainsString('Total to pay: $30.00', $reply);
+        $this->assertSame(['fs:yes', 'fs:boost', 'fs:cancel'], array_column($res->buttons, 'id'));
+    }
+
+    public function test_adding_daily_budget_raises_the_budget_and_the_total_and_charges_it(): void
+    {
+        [$engine, $ctx, $user] = $this->start(balance: 100);
+        $this->toConfirm($engine, $ctx);
+
+        $menu = $engine->advance($ctx, 'boost');
+        $this->assertSame('boost', $ctx->state);
+        $rows = collect($menu->list['sections'][0]['rows']);
+        $this->assertStringContainsString('+$2/day — $48.20', $rows->firstWhere('id', 'fs:b2')['title']);
+
+        $res = $engine->advance($ctx, 'b2'); // +$2/day for 7 days
+        $this->assertSame('confirm', $ctx->state);
+        $this->assertStringContainsString('*$29.00*', (string) $res->reply); // 15 + 14
+        $this->assertStringContainsString('$4.14/day', (string) $res->reply);
+        $this->assertStringContainsString('Total to pay: $48.20', (string) $res->reply); // 30 + 14 + 30% of 14
+        $this->assertNull($res->media, 'the package card shows the base price, so it must not go with a boosted total');
+
+        $engine->advance($ctx, 'yes');
+
+        $this->assertDatabaseHas('advert_bookings', [
+            'user_id' => $user->id, 'package' => 'week1', 'total' => 48.20,
+            'ad_budget' => 29.00, 'extra_budget_per_day' => 2.00, 'fee' => 19.20, 'payment_charges' => 7.01,
+        ]);
+        $this->assertSame(51.8, (float) $user->fresh()->balance);
+        $this->assertNull($ctx->get('_ad_extra_per_day'), 'the extra must not carry into the next booking');
+    }
+
+    public function test_keeping_as_packaged_removes_the_extra(): void
+    {
+        [$engine, $ctx] = $this->start(balance: 100);
+        $this->toConfirm($engine, $ctx);
+        $engine->advance($ctx, 'boost');
+        $engine->advance($ctx, 'b3');
+        $engine->advance($ctx, 'boost');
+
+        $res = $engine->advance($ctx, 'b0');
+
+        $this->assertStringContainsString('Total to pay: $30.00', (string) $res->reply);
+    }
+
+    public function test_an_unknown_budget_option_is_refused(): void
+    {
+        [$engine, $ctx] = $this->start(balance: 100);
+        $this->toConfirm($engine, $ctx);
+        $engine->advance($ctx, 'boost');
+
+        $engine->advance($ctx, 'b99');
+
+        $this->assertSame('boost', $ctx->state);
+        $this->assertNull($ctx->get('_ad_extra_per_day'));
+    }
+
+    public function test_a_grandfathered_price_keeps_the_full_ad_budget_with_extra(): void
+    {
+        config([
+            'adverts.repriced_at' => now()->subDay()->toDateTimeString(),
+            'adverts.reprice_grace_days' => 7,
+            'adverts.previous_packages.week1.price' => 25.00,
+        ]);
+        $user = User::factory()->create(['balance' => 100]);
+        $account = WhatsAppAccount::create([
+            'wa_phone' => self::PHONE, 'user_id' => $user->id, 'link_status' => 'linked', 'opted_in' => true,
+        ]);
+        $account->forceFill(['created_at' => now()->subDays(3)])->save();
+
+        $ctx = new SessionContext(self::PHONE);
+        $ctx->set('_user_id', $user->id);
+        $engine = app(FlowEngine::class);
+        $engine->start($ctx, 'advertise');
+        $engine->advance($ctx, '3');
+        $engine->advance($ctx, 'boost');
+        $engine->advance($ctx, 'b1'); // +$1/day
+        $engine->advance($ctx, 'yes');
+
+        // $25 old price + $7 extra + $2.10 charge; Meta still gets the full $15 + $7.
+        $this->assertDatabaseHas('advert_bookings', ['total' => 34.10, 'ad_budget' => 22.00, 'fee' => 12.10]);
+    }
+
+    public function test_the_team_alert_tells_them_the_meta_budget(): void
+    {
+        $booking = AdvertBooking::create([
+            'user_id' => User::factory()->create()->id, 'wa_phone' => self::PHONE, 'package' => 'week1',
+            'days' => 7, 'total' => 60, 'ad_budget' => 40, 'extra_budget_per_day' => 2, 'fee' => 20, 'status' => 'pending_setup',
+        ]);
+
+        config(['adverts.funding_cost' => ['dstw_rate' => 0.155, 'card_rate' => 0.015, 'card_cap' => 20.0, 'tax_rate' => 0.02, 'free_up_to' => 5.0]]);
+
+        // $40 + 15.5% DSTW + 1.5% card + 2% tax ($7.60) = $47.60 to fund.
+        $this->assertSame('Meta budget $40.00 total (about $5.71/day for 7 days), about $47.60 to fund with charges', $booking->metaBudgetLine());
+    }
+
+    public function test_funding_cost_follows_the_ecocash_mastercard_tariff(): void
+    {
+        config(['adverts.funding_cost' => ['dstw_rate' => 0.155, 'card_rate' => 0.015, 'card_cap' => 20.0, 'tax_rate' => 0.02, 'free_up_to' => 5.0]]);
+
+        $this->assertSame(0.62, AdvertBooking::fundingCost(4));      // $5 and under: DSTW only
+        $this->assertSame(1.9, AdvertBooking::fundingCost(10));      // 19%
+        $this->assertSame(5.7, AdvertBooking::fundingCost(30));
+        $this->assertSame(370.0, AdvertBooking::fundingCost(2000));  // 310 DSTW + card capped at $20 + 40 tax
+        $this->assertSame(0.0, AdvertBooking::fundingCost(0));
     }
 }

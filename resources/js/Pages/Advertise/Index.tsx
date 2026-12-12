@@ -5,7 +5,9 @@ import { useTranslation } from '@/lib/i18n';
 import { useCurrency } from '@/lib/currency';
 import { cn } from '@/lib/utils';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { FiAlertCircle, FiFilm, FiStar } from 'react-icons/fi';
+import { FiAlertCircle, FiFilm, FiStar, FiTrendingUp } from 'react-icons/fi';
+import { BudgetBreakdown, ExtraBudgetPicker } from '@/Components/AdvertBudget';
+import { AdvertQuote, pickQuote } from '@/lib/advertQuote';
 
 interface Package {
     key: string;
@@ -15,6 +17,8 @@ interface Package {
     includes_video: boolean;
     blurb: string;
     recommended?: boolean;
+    quote: AdvertQuote;
+    quotes: AdvertQuote[];
 }
 
 interface Campaign {
@@ -23,6 +27,7 @@ interface Campaign {
     status: 'pending_setup' | 'active' | 'completed' | 'cancelled' | string;
     promoting: string | null;
     total: number;
+    ad_budget: number | null;
     booked_at: string | null;
     started_at: string | null;
     ends_at: string | null;
@@ -33,6 +38,7 @@ interface Props extends PageProps {
     packages: Package[];
     recommended: string | null;
     campaigns: Campaign[];
+    extraBudget: { options: number[]; fee_rate: number };
 }
 
 const CAMPAIGN_STATUS: Record<string, { key: string; tone: 'amber' | 'green' | 'gray' | 'red' }> = {
@@ -84,7 +90,7 @@ function CampaignCard({ c }: { c: Campaign }) {
     );
 }
 
-export default function AdvertiseIndex({ auth, packages, recommended, campaigns = [] }: Props) {
+export default function AdvertiseIndex({ auth, packages, recommended, campaigns = [], extraBudget }: Props) {
     const { t } = useTranslation();
     const { formatUSD } = useCurrency();
     const { data, setData, post, processing, errors } = useForm({
@@ -92,11 +98,15 @@ export default function AdvertiseIndex({ auth, packages, recommended, campaigns 
         promoting: '',
         target_link: '',
         target_audience: '',
+        extra_budget_per_day: 0,
     });
 
     const chosen = packages.find((p) => p.key === data.package);
     const balance = Number(auth.user?.balance ?? 0);
-    const total = chosen ? Number(chosen.price) : 0;
+    const feeRate = extraBudget?.fee_rate ?? 0;
+    // Server-made quote for the chosen option; it re-quotes on submit anyway.
+    const q = chosen ? pickQuote(chosen.quotes, chosen.quote, data.extra_budget_per_day) : null;
+    const total = q ? q.total : 0;
     const shortfall = Math.max(0, Math.round((total - balance) * 100) / 100);
     const isInsufficient = shortfall > 0;
 
@@ -146,12 +156,29 @@ export default function AdvertiseIndex({ auth, packages, recommended, campaigns 
                                             {pkg.includes_video && <Badge tone="blue"><FiFilm className="mr-1 h-3 w-3" />{t('advertise_ai_video_tag')}</Badge>}
                                         </div>
                                         <p className="mt-2 text-sm leading-relaxed text-zinc-600">{pkg.blurb}</p>
+                                        <p className="mt-2 text-xs font-medium text-zinc-500">
+                                            {t('adb_card_line', { budget: formatUSD(pkg.quote.ad_budget), per_day: formatUSD(pkg.quote.budget_per_day) })}
+                                        </p>
                                     </button>
                                 );
                             })}
                         </div>
                         {errs.package && <p className="mt-3 flex items-center gap-1 text-sm text-red-600"><FiAlertCircle /> {errs.package}</p>}
                     </Panel>
+
+                    {chosen && (extraBudget?.options.length ?? 0) > 0 && (
+                        <Panel title={t('adb_boost_title')} description={t('adb_boost_sub', { per_day: formatUSD(chosen.quote.budget_per_day) })}>
+                            <ExtraBudgetPicker quotes={chosen.quotes} base={chosen.quote} feeRate={feeRate} value={data.extra_budget_per_day}
+                                onChange={(v) => setData('extra_budget_per_day', v)} money={formatUSD} />
+                            {data.extra_budget_per_day > 0 && q && (
+                                <p className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-sm text-emerald-900">
+                                    <FiTrendingUp className="h-4 w-4 shrink-0" />
+                                    {t('adb_boost_result', { per_day: formatUSD(q.budget_per_day), budget: formatUSD(q.total_budget) })}
+                                </p>
+                            )}
+                            {errs.extra_budget_per_day && <p className="mt-3 text-sm text-red-600">{errs.extra_budget_per_day}</p>}
+                        </Panel>
+                    )}
 
                     <Panel title={t('advertise_step_brief')} description={t('advertise_brief_optional')}>
                         <div className="space-y-4">
@@ -175,9 +202,9 @@ export default function AdvertiseIndex({ auth, packages, recommended, campaigns 
                                 <div className="flex justify-between"><dt className="text-zinc-500">{t('advertise_package_label')}</dt><dd className="font-medium text-zinc-900">{chosen.label}</dd></div>
                                 {chosen.includes_video && <div className="flex justify-between"><dt className="text-zinc-500">{t('advertise_includes')}</dt><dd className="font-medium text-zinc-900">{t('advertise_includes_video')}</dd></div>}
                                 <div className="flex justify-between"><dt className="text-zinc-500">{t('current_balance')}</dt><dd className="font-medium text-zinc-900">{formatUSD(balance)}</dd></div>
-                                <div className="flex items-end justify-between border-t border-zinc-100 pt-3"><dt className="font-medium text-zinc-900">{t('charge')}</dt><dd className="text-2xl font-bold text-zinc-900">{formatUSD(total)}</dd></div>
                             </dl>
                         )}
+                        {q && <BudgetBreakdown q={q} money={formatUSD} className="mt-4 text-zinc-900" />}
 
                         {isInsufficient ? (
                             <div className="mt-4 space-y-3">

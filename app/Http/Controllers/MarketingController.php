@@ -44,6 +44,10 @@ class MarketingController extends Controller
     {
         return Inertia::render('Marketing/Advertising', [
             'packages' => $this->advertPackages(),
+            'extraBudget' => [
+                'options' => AdvertBooking::extraBudgetOptions(),
+                'fee_rate' => (float) config('adverts.extra_budget.fee_rate', 0),
+            ],
             'proof' => $proof->figures(),
         ]);
     }
@@ -66,6 +70,8 @@ class MarketingController extends Controller
                 'blurb' => $pkg['blurb'] ?? '',
                 'image' => isset($pkg['image']) ? '/'.ltrim($pkg['image'], '/') : null,
                 'recommended' => $key === $recommended,
+                'quote' => AdvertBooking::quote($key),
+                'quotes' => AdvertBooking::quoteOptions($key),
             ])
             ->values()
             ->all();

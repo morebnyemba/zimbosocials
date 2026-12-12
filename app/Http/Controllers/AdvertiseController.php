@@ -31,6 +31,10 @@ class AdvertiseController extends Controller
         $packages = collect(AdvertBooking::packages())->map(function (array $pkg, string $key) use ($since) {
             $pkg['key'] = $key;
             $pkg['price'] = AdvertBooking::priceFor($key, $since);
+            // Every extra-budget option pre-quoted by the server, so the page
+            // only looks prices up; the server re-quotes on submit anyway.
+            $pkg['quote'] = AdvertBooking::quote($key, 0, $since);
+            $pkg['quotes'] = AdvertBooking::quoteOptions($key, $since);
 
             return $pkg;
         })->values();
@@ -48,6 +52,7 @@ class AdvertiseController extends Controller
                 'status' => $b->status,
                 'promoting' => $b->promoting,
                 'total' => (float) $b->total,
+                'ad_budget' => $b->ad_budget !== null ? (float) $b->ad_budget : null,
                 'booked_at' => $b->created_at?->toIso8601String(),
                 'started_at' => $b->started_at?->toIso8601String(),
                 'ends_at' => $b->ends_at?->toIso8601String(),
@@ -58,6 +63,10 @@ class AdvertiseController extends Controller
             'packages' => $packages,
             'recommended' => AdvertBooking::recommendedKey(),
             'campaigns' => $campaigns,
+            'extraBudget' => [
+                'options' => AdvertBooking::extraBudgetOptions(),
+                'fee_rate' => (float) config('adverts.extra_budget.fee_rate', 0),
+            ],
         ]);
     }
 
@@ -65,6 +74,7 @@ class AdvertiseController extends Controller
     {
         $data = $request->validate([
             'package' => ['required', 'string'],
+            'extra_budget_per_day' => ['nullable', 'numeric', 'min:0'],
             // Optional brief, so setup can start without a WhatsApp round trip.
             'promoting' => ['nullable', 'string', 'max:160'],
             'target_link' => ['nullable', 'url:http,https', 'max:500'],
@@ -77,11 +87,15 @@ class AdvertiseController extends Controller
         }
 
         $user = Auth::user();
-        $total = AdvertBooking::priceFor($data['package'], $user->created_at);
+        $quote = AdvertBooking::quote($data['package'], (float) ($data['extra_budget_per_day'] ?? 0), $user->created_at);
+        if (! $quote) {
+            return back()->withErrors(['extra_budget_per_day' => 'Please pick one of the listed daily budget options.']);
+        }
+        $total = $quote['total'];
         $days = (int) ($pkg['days'] ?? 0);
 
         try {
-            $booking = DB::transaction(function () use ($user, $data, $pkg, $days, $total): ?AdvertBooking {
+            $booking = DB::transaction(function () use ($user, $data, $pkg, $days, $total, $quote): ?AdvertBooking {
                 $locked = User::lockForUpdate()->find($user->id);
                 if (! $locked || (float) $locked->balance < $total) {
                     return null;
@@ -93,6 +107,10 @@ class AdvertiseController extends Controller
                     'package' => $data['package'],
                     'days' => $days,
                     'total' => $total,
+                    'ad_budget' => $quote['total_budget'],
+                    'extra_budget_per_day' => $quote['extra_per_day'],
+                    'fee' => $quote['total_fee'],
+                    'payment_charges' => $quote['payment_charges'],
                     'status' => 'pending_setup',
                     'promoting' => $data['promoting'] ?? null,
                     'target_link' => $data['target_link'] ?? null,
@@ -127,6 +145,7 @@ class AdvertiseController extends Controller
                 "New advert booking #{$booking->id}",
                 "{$user->name} paid {$booking->total} for a {$booking->durationLabel()} advert"
                 .($booking->includesVideo() ? ' 🎬 (GENERATE AI VIDEO). ' : ' (boost-only). ')
+                .$booking->metaBudgetLine().'. '
                 .($booking->promoting
                     ? "Brief: {$booking->promoting}"
                         .($booking->target_link ? " | {$booking->target_link}" : '')
