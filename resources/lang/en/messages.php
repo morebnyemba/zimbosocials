@@ -1218,7 +1218,7 @@ return [
     'adb_none' => 'None',
     'adb_plus_per_day' => '+:amount/day',
     'adb_included' => 'As packaged',
-    'adb_boost_hint' => 'Extra budget goes straight to your ads, plus a :rate% management and transaction charge.',
+    'adb_boost_hint' => 'Each extra $1 of ad budget costs :per_dollar, with DSTW, card and management charges included.',
     'adb_card_line' => ':budget ad budget · :per_day a day',
     'wa_prefill_package_boost' => 'Hi Zimbo Socials, I would like to book the :label advert package with +$:per_day a day extra budget ($:price in total).',
 ];

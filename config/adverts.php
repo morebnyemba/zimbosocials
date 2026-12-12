@@ -128,20 +128,23 @@ return [
     /*
     | What it costs US to put ad budget into Meta. Not Meta's own fee: DSTW
     | (digital services withholding tax) plus Mastercard charges on the card
-    | payment. Fitted to observed costs: $10 of budget costs $3 extra and $3
-    | costs about $1.60, i.e. $1 fixed + 20%. Re-fit if the bank's rates move.
+    | payment. Observed: $3 costs $1.50-$2 extra, $10 costs $3, $30 costs $5,
+    | which fits $1.50 fixed + 12% ($1.86 / $2.70 / $5.10). Re-fit from real
+    | statements if the bank's rates move.
     | Used for the team's "fund about $X" line and by AdvertiseWebBookingTest,
     | which fails if any package nets under $2 after funding, or if the
     | extra-budget charge doesn't cover the funding share.
     */
     'funding_cost' => [
-        'fixed' => 1.00,
-        'rate' => 0.20,
+        'fixed' => 1.50,
+        'rate' => 0.12,
     ],
 
     'extra_budget' => [
-        // Must stay above funding_cost.rate, or extra budget loses money.
-        'fee_rate' => 0.35,
+        // Must stay at least 10 points above funding_cost.rate, or extra
+        // budget stops paying (each +$1 of ad budget costs us ~$1.12 to fund).
+        // Shown to customers as a per-dollar price ("each $1 costs $1.25").
+        'fee_rate' => 0.25,
         'options_per_day' => [1, 2, 3, 5, 10],
     ],
 

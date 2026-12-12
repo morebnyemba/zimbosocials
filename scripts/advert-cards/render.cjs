@@ -126,7 +126,7 @@ function overview() {
       <p class="d" style="font-size:72px;font-weight:900;text-align:right">${$0(q.total)}</p>
     </div>`).join('')}
     <div style="border:3px dashed #DC7112;border-radius:26px;padding:20px 30px;font-size:23px;line-height:1.45">
-      <b style="color:#DC7112">Want more reach?</b> Add +$${data.opts.join(', +$')} a day of ad budget to any plan (plus ${Math.round(data.rate * 100)}% management &amp; charges on the extra).
+      <b style="color:#DC7112">Want more reach?</b> Add +$${data.opts.join(', +$')} a day of ad budget to any plan. Each extra $1 costs ${$(1 + data.rate)}, all charges included.
     </div>
   </div>
   ${foot}`);
@@ -151,7 +151,7 @@ function detail() {
   </div>
   <div style="flex:1;padding:28px 56px 30px">
     <p class="d" style="font-size:40px;font-weight:900">Add more daily budget</p>
-    <p style="font-size:21px;margin-top:6px;color:#3f4a3e">Extra budget goes straight to your ads, plus ${Math.round(data.rate * 100)}% management &amp; charges. Total to pay, and your new daily ad budget:</p>
+    <p style="font-size:21px;margin-top:6px;color:#3f4a3e">Each extra $1 of ad budget costs ${$(1 + data.rate)}, with DSTW, card and management charges included. Total to pay, and your new daily ad budget:</p>
     <style>table{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:12px;font-size:21px}th{text-align:left;font-weight:800;padding:12px 14px;text-transform:uppercase;font-size:19px}td{background:#fff;text-align:center;font-weight:800;padding:12px 6px}td small{display:block;font-weight:500;font-size:16px;color:#6b7280}thead th{text-align:center;font-size:17px;color:#DC7112}thead th:first-child{text-align:left}tr td:last-child{border-radius:0 14px 14px 0}</style>
     <table><thead><tr><th>Plan</th><th>As packaged</th>${data.opts.map((o) => `<th>+$${o}/day</th>`).join('')}</tr></thead><tbody>${examples}</tbody></table>
   </div>

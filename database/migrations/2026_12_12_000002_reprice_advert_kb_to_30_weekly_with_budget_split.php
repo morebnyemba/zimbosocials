@@ -22,7 +22,7 @@ return new class extends Migration
         ."• *\$16* — 3 days (\$6 ad budget, \$2/day) 🎬 *includes an AI video advert* — most people start here\n"
         ."• *\$30* — 1 week (\$15 ad budget, \$2.14/day) 🎬 video + a progress update partway through\n"
         ."• *\$100* — 1 month (\$60 ad budget, \$2/day) 🎬 video (pick from 2 concepts) + priority setup + a progress update + a wrap-up summary\n\n"
-        .'Want more reach? Add +$1, +$2, +$3, +$5 or +$10 a day of extra ad budget to any package (plus 35% management & transaction charges on the extra). You see the exact new total before you pay.';
+        .'Want more reach? Add +$1, +$2, +$3, +$5 or +$10 a day of extra ad budget to any package Each extra $1 costs $1.25, with DSTW, card and management charges included. You see the exact new total before you pay.';
 
     public function up(): void
     {

@@ -1212,7 +1212,7 @@ return [
     'adb_none' => 'Hapana',
     'adb_plus_per_day' => '+:amount/zuva',
     'adb_included' => 'Sezvazviri',
-    'adb_boost_hint' => 'Mari yawedzerwa inoenda yakananga kuma advert ako, pamwe ne :rate% yekutarisira nekubhadhara.',
+    'adb_boost_hint' => '$1 yega yega yekushambadza yawedzerwa inodhura :per_dollar, DSTW, mari yekadhi neyekutarisira zvabatanidzwa.',
     'adb_card_line' => ':budget yekushambadza · :per_day pazuva',
     'wa_prefill_package_boost' => 'Mhoro Zimbo Socials, ndinoda kubhuka package ye advert ye :label ndichiwedzera +$:per_day pazuva ($:price zvese).',
 ];

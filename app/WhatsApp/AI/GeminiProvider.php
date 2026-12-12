@@ -974,7 +974,7 @@ class GeminiProvider
             if ($options !== []) {
                 $rate = (int) round((float) config('adverts.extra_budget.fee_rate', 0) * 100);
                 $lines[] = 'EXTRA DAILY BUDGET (upsell): any package can add +$'.implode(', +$', $options).' a day of ad budget. '
-                    ."The extra is per day × the package's days, plus {$rate}% management & transaction charges on the extra. "
+                    ."The extra is per day × the package's days, and each \$1 of it costs \$".number_format(1 + $rate / 100, 2).' (DSTW, card and management charges included). '
                     .$this->extraBudgetExample($options)
                     ."Only these options exist. The customer adds it themselves at the confirm step of the 'advertise' flow "
                     .'(the *🚀 Add budget* button), which shows the exact new total; offer it to anyone who wants more reach.';

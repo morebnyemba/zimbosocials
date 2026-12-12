@@ -241,7 +241,7 @@ class AdvertiseFlow extends AbstractFlow
         $key = (string) $ctx->get('ad_package');
         $base = (float) $ctx->get('_ad_quoted_price');
         $current = (float) $ctx->get('_ad_extra_per_day', 0);
-        $rate = (int) round((float) config('adverts.extra_budget.fee_rate', 0) * 100);
+        $perDollar = $this->usd(1 + (float) config('adverts.extra_budget.fee_rate', 0));
 
         $rows = [];
         foreach ([0.0, ...AdvertBooking::extraBudgetOptions()] as $i => $perDay) {
@@ -258,7 +258,7 @@ class AdvertiseFlow extends AbstractFlow
 
         return FlowResult::step(
             "🚀 *Add more daily budget*\n\nMore budget = your advert reaches more people every day. "
-            ."Extra budget goes straight to your ads, plus a {$rate}% management & transaction charge.\n\nPick an option:",
+            ."Each extra \$1 of ad budget costs {$perDollar}, with DSTW, card and management charges included.\n\nPick an option:",
             'boost'
         )->withList('Choose budget', [['title' => 'Daily budget', 'rows' => $rows]], 'Ad budget', 'Totals include all charges');
     }

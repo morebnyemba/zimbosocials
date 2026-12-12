@@ -1211,7 +1211,7 @@ return [
     'adb_none' => 'Lutho',
     'adb_plus_per_day' => '+:amount/ilanga',
     'adb_included' => 'Njengoba injalo',
-    'adb_boost_hint' => 'Imali eyengeziweyo iya ngqo kuma-advert akho, kanye le-:rate% yokuphatha lokubhadala.',
+    'adb_boost_hint' => 'I-$1 ngayinye yokukhangisa eyengeziweyo ibiza :per_dollar, kufakwe i-DSTW, imali yekhadi leyokuphatha.',
     'adb_card_line' => ':budget yokukhangisa · :per_day ngelanga',
     'wa_prefill_package_boost' => 'Sawubona Zimbo Socials, ngifuna ukubhuka i-package ye-advert ye-:label ngengeza +$:per_day ngelanga ($:price yonke).',
 ];

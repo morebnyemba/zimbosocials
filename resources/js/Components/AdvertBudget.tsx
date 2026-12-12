@@ -65,7 +65,7 @@ export function ExtraBudgetPicker({ base, options, feeRate, value, onChange, mon
                     );
                 })}
             </div>
-            <p className={cn('mt-2 text-xs', dark ? 'text-white/60' : 'text-zinc-500')}>{t('adb_boost_hint', { rate: String(Math.round(feeRate * 100)) })}</p>
+            <p className={cn('mt-2 text-xs', dark ? 'text-white/60' : 'text-zinc-500')}>{t('adb_boost_hint', { per_dollar: money(1 + feeRate) })}</p>
         </div>
     );
 }
