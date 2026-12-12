@@ -48,8 +48,8 @@ function Row({ row, locale, t }: { row: StringRow; locale: string; t: (k: string
             <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="font-mono text-[11px] text-zinc-400">{row.key}</span>
                 {row.pending && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
-                        <FaClock className="text-[8px]" /> {t('in_review')}
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
+                        <FaClock className="text-[11px]" /> {t('in_review')}
                     </span>
                 )}
             </div>
@@ -58,7 +58,7 @@ function Row({ row, locale, t }: { row: StringRow; locale: string; t: (k: string
             </p>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                 <label className="flex-1">
-                    <span className="mb-1 block text-[10px] font-black uppercase tracking-widest text-zinc-400">{t('your_suggestion')}</span>
+                    <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('your_suggestion')}</span>
                     <textarea
                         value={data.value}
                         onChange={(e) => setData('value', e.target.value)}
@@ -95,7 +95,7 @@ export default function TranslationsIndex({ locales, activeLocale, strings, mySu
     }
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-black text-zinc-900">{t('translations_title')}</h2>}>
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-zinc-900">{t('translations_title')}</h2>}>
             <Head title={t('translations_title')} />
 
             <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
@@ -105,7 +105,7 @@ export default function TranslationsIndex({ locales, activeLocale, strings, mySu
                         <FaLanguage className="text-2xl" />
                     </div>
                     <div>
-                        <h1 className="text-lg font-black">{t('translations_title')}</h1>
+                        <h1 className="text-lg font-semibold">{t('translations_title')}</h1>
                         <p className="mt-1 text-sm text-zinc-300">{t('translations_subtitle')}</p>
                     </div>
                 </div>
@@ -128,7 +128,7 @@ export default function TranslationsIndex({ locales, activeLocale, strings, mySu
                 {/* My suggestions */}
                 {mySuggestions.length > 0 && (
                     <details className="rounded-2xl border border-zinc-200 bg-white p-4">
-                        <summary className="cursor-pointer text-sm font-black text-zinc-900">{t('my_suggestions')} ({mySuggestions.length})</summary>
+                        <summary className="cursor-pointer text-sm font-semibold text-zinc-900">{t('my_suggestions')} ({mySuggestions.length})</summary>
                         <ul className="mt-3 space-y-2">
                             {mySuggestions.map((s) => (
                                 <li key={s.id} className="flex items-center justify-between gap-3 border-t border-zinc-50 pt-2 text-xs">

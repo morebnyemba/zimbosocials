@@ -1,51 +1,28 @@
-import PrimaryButton from '@/Components/PrimaryButton';
-import GuestLayout from '@/Layouts/GuestLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import AuthLayout, { authButton, Notice } from '@/Layouts/AuthLayout';
+import { useTranslation } from '@/lib/i18n';
+import { Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
 export default function VerifyEmail({ status }: { status?: string }) {
+    const { t } = useTranslation();
     const { post, processing } = useForm({});
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-
         post(route('verification.send'));
     };
 
     return (
-        <GuestLayout>
-            <Head title="Email Verification" />
-
-            <div className="mb-4 text-sm text-gray-600">
-                Thanks for signing up! Before getting started, could you verify
-                your email address by clicking on the link we just emailed to
-                you? If you didn't receive the email, we will gladly send you
-                another.
-            </div>
-
-            {status === 'verification-link-sent' && (
-                <div className="mb-4 text-sm font-medium text-green-600">
-                    A new verification link has been sent to the email address
-                    you provided during registration.
-                </div>
-            )}
-
+        <AuthLayout title={t('auth_verify_title')} heading={t('auth_verify_title')} subtitle={t('auth_verify_sub')}>
+            {status === 'verification-link-sent' && <div className="mb-6"><Notice>{t('auth_verify_sent')}</Notice></div>}
             <form onSubmit={submit}>
-                <div className="mt-4 flex items-center justify-between">
-                    <PrimaryButton disabled={processing}>
-                        Resend Verification Email
-                    </PrimaryButton>
-
-                    <Link
-                        href={route('logout')}
-                        method="post"
-                        as="button"
-                        className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    >
-                        Log Out
-                    </Link>
-                </div>
+                <button type="submit" disabled={processing} className={authButton}>{t('auth_verify_cta')}</button>
             </form>
-        </GuestLayout>
+            <p className="mt-8 border-t border-brand-ink/10 pt-6 text-center">
+                <Link href={route('logout')} method="post" as="button" className="text-sm font-medium text-zinc-500 underline hover:text-brand-ink">
+                    {t('auth_logout')}
+                </Link>
+            </p>
+        </AuthLayout>
     );
 }

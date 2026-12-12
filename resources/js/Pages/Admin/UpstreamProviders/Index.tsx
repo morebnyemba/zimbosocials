@@ -334,7 +334,7 @@ export default function UpstreamProvidersIndex({ auth, providers, aiEnrichmentEn
         <AdminLayout header={<h2 className="text-xl font-bold text-gray-900">Upstream Providers</h2>}>
             <Head title="Upstream Providers" />
 
-            <div className="py-8">
+            <div>
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
                     
                     <div className="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-gray-200">

@@ -16,6 +16,13 @@ return [
     'default' => env('QUEUE_CONNECTION', 'database'),
 
     /*
+    | Drain the queue from the scheduler once a minute instead of relying on a
+    | long-running worker. Only for hosts that cannot run one (shared hosting).
+    | The Docker stack runs real workers, so this stays off there.
+    */
+    'via_scheduler' => (bool) env('QUEUE_VIA_SCHEDULER', false),
+
+    /*
     |--------------------------------------------------------------------------
     | Queue Connections
     |--------------------------------------------------------------------------

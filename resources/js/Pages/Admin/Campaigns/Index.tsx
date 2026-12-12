@@ -130,7 +130,7 @@ function CampaignRow({ campaign }: { campaign: Campaign }) {
                                     if (!subject && !body) return null;
                                     return (
                                         <div key={locale} className="bg-white border border-gray-200 rounded-lg p-3 text-xs space-y-1">
-                                            <div className="font-bold uppercase tracking-widest text-gray-400 text-[10px]">
+                                            <div className="font-bold uppercase tracking-wide text-gray-400 text-xs">
                                                 {locale === 'en' ? 'English' : locale === 'sn' ? 'Shona' : 'Ndebele'}
                                             </div>
                                             <div className="font-semibold text-gray-800">{subject}</div>
@@ -316,7 +316,7 @@ export default function CampaignsIndex({ campaigns, whatsappTemplates = [] }: Pr
                             initial={{ scale: 0.95, opacity: 0, y: 16 }}
                             animate={{ scale: 1, opacity: 1, y: 0 }}
                             exit={{ scale: 0.95, opacity: 0, y: 16 }}
-                            className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+                            className="bg-white rounded-2xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto"
                         >
                             <div className="flex items-center justify-between p-6 border-b border-gray-100">
                                 <h2 className="text-lg font-bold text-gray-900">New Broadcast Campaign</h2>
@@ -328,7 +328,7 @@ export default function CampaignsIndex({ campaigns, whatsappTemplates = [] }: Pr
                             <form onSubmit={submit} className="p-6 space-y-6">
                                 {/* Campaign Name */}
                                 <div>
-                                    <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">Campaign Name</label>
+                                    <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">Campaign Name</label>
                                     <input
                                         type="text"
                                         value={data.name}
@@ -341,7 +341,7 @@ export default function CampaignsIndex({ campaigns, whatsappTemplates = [] }: Pr
 
                                 {/* Channels */}
                                 <div>
-                                    <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Channels</label>
+                                    <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">Channels</label>
                                     <div className="flex flex-wrap gap-2">
                                         {CHANNELS.map(ch => (
                                             <button
@@ -364,7 +364,7 @@ export default function CampaignsIndex({ campaigns, whatsappTemplates = [] }: Pr
                                 {/* WhatsApp template — marketing sends outside the 24h window need a Meta-approved template */}
                                 {data.channels.includes('whatsapp') && whatsappTemplates.length > 0 && (
                                     <div>
-                                        <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">
+                                        <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">
                                             WhatsApp template
                                         </label>
                                         <select
@@ -399,7 +399,7 @@ export default function CampaignsIndex({ campaigns, whatsappTemplates = [] }: Pr
                                 {/* Audience Filters */}
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Roles</label>
+                                        <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">Roles</label>
                                         <div className="flex flex-wrap gap-1.5">
                                             {ROLES.map(r => (
                                                 <button
@@ -418,7 +418,7 @@ export default function CampaignsIndex({ campaigns, whatsappTemplates = [] }: Pr
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Account Types</label>
+                                        <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">Account Types</label>
                                         <div className="flex flex-wrap gap-1.5">
                                             {ACCOUNT_TYPES.map(t => (
                                                 <button
@@ -442,7 +442,7 @@ export default function CampaignsIndex({ campaigns, whatsappTemplates = [] }: Pr
                                 <div className="rounded-xl border border-dashed border-brand-green/30 bg-brand-green/5 p-4 space-y-3">
                                     <div className="flex items-center gap-2">
                                         <Sparkles className="w-4 h-4 text-brand-green" />
-                                        <span className="text-xs font-bold uppercase tracking-widest text-brand-green">AI Copywriter</span>
+                                        <span className="text-xs font-bold uppercase tracking-wide text-brand-green">AI Copywriter</span>
                                     </div>
                                     <textarea
                                         rows={2}
@@ -475,7 +475,7 @@ export default function CampaignsIndex({ campaigns, whatsappTemplates = [] }: Pr
                                 {/* Content by Locale */}
                                 <div>
                                     <div className="flex items-center justify-between mb-3">
-                                        <label className="block text-xs font-bold uppercase tracking-widest text-gray-500">Content</label>
+                                        <label className="block text-xs font-bold uppercase tracking-wide text-gray-500">Content</label>
                                         <div className="flex gap-1">
                                             {(['en', 'sn', 'nd'] as const).map(locale => (
                                                 <button

@@ -229,5 +229,15 @@
             }
         ],
         "expect_flow": null
+    },
+    {
+        "authenticated": true,
+        "expect_flow": null,
+        "message": "I need 4000 watch hours to get monetized on YouTube, can I buy them from you?"
+    },
+    {
+        "authenticated": true,
+        "expect_flow": null,
+        "message": "how many subscribers should I buy to join the youtube partner program"
     }
 ]

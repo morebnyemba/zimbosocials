@@ -17,7 +17,7 @@ function BarChart({ data, maxH = 64 }: { data: { label: string; value: number }[
             {data.map((d, i) => (
                 <div key={i} className="flex-1 group relative">
                     <div className="w-full rounded-t bg-brand-green/80 group-hover:bg-brand-green transition-all" style={{ height: `${Math.max((d.value / max) * maxH, 2)}px` }} />
-                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-[10px] text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 pointer-events-none">{d.label}: ${d.value.toFixed(2)}</div>
+                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-xs text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 pointer-events-none">{d.label}: ${d.value.toFixed(2)}</div>
                 </div>
             ))}
         </div>
@@ -84,7 +84,7 @@ export default function Revenue({ daily_revenue, top_services, new_users, orders
                             {userGrowth.map((d, i) => (
                                 <div key={i} className="flex-1 group relative">
                                     <div className="w-full rounded-t bg-brand-orange/80 group-hover:bg-brand-orange transition-all" style={{ height: `${Math.max((d.value / maxUsers) * 64, 2)}px` }} />
-                                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-[10px] text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 pointer-events-none">{d.label}: {d.value}</div>
+                                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-xs text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 pointer-events-none">{d.label}: {d.value}</div>
                                 </div>
                             ))}
                         </div>
@@ -128,7 +128,7 @@ export default function Revenue({ daily_revenue, top_services, new_users, orders
                                         </div>
                                         <div className="flex flex-col items-end w-20">
                                             <span className="text-xs font-bold text-gray-900">{o.count}</span>
-                                            <span className="text-[10px] font-medium text-gray-500">${Number(o.revenue || 0).toFixed(0)}</span>
+                                            <span className="text-xs font-medium text-gray-500">${Number(o.revenue || 0).toFixed(0)}</span>
                                         </div>
                                     </div>
                                 );

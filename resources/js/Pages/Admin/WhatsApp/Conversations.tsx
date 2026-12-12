@@ -88,13 +88,13 @@ export default function Conversations({ conversations, stats, filters }: Props) 
     return (
         <AdminLayout>
             <Head title="WhatsApp Assistant" />
-            <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto">
+            <div className="space-y-8 max-w-7xl mx-auto">
                 <div className="flex items-center gap-3">
                     <div className="h-12 w-12 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-2xl">
                         <FaWhatsapp />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-black text-zinc-900 tracking-tight">WhatsApp Assistant</h1>
+                        <h1 className="text-2xl font-semibold text-zinc-900 tracking-tight">WhatsApp Assistant</h1>
                         <p className="text-sm text-zinc-500 font-medium">Conversations & live agent takeover</p>
                     </div>
                     <Link
@@ -111,9 +111,9 @@ export default function Conversations({ conversations, stats, filters }: Props) 
                         <div key={t.key} className="bg-white rounded-2xl border border-zinc-200 p-4">
                             <div className="flex items-center gap-2 text-zinc-400 mb-2">
                                 <t.icon className="text-sm" />
-                                <span className="text-[10px] font-black uppercase tracking-widest">{t.label}</span>
+                                <span className="text-xs font-semibold uppercase tracking-wide">{t.label}</span>
                             </div>
-                            <p className="text-3xl font-black text-zinc-900">{stats[t.key] ?? 0}</p>
+                            <p className="text-3xl font-semibold text-zinc-900">{stats[t.key] ?? 0}</p>
                         </div>
                     ))}
                 </div>
@@ -146,7 +146,7 @@ export default function Conversations({ conversations, stats, filters }: Props) 
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="text-left text-[10px] font-black uppercase tracking-widest text-zinc-400 border-b border-zinc-100">
+                                <tr className="text-left text-xs font-semibold uppercase tracking-wide text-zinc-400 border-b border-zinc-100">
                                     <th className="px-5 py-4">Contact</th>
                                     <th className="px-5 py-4">Linked user</th>
                                     <th className="px-5 py-4">Last message</th>
@@ -184,11 +184,11 @@ export default function Conversations({ conversations, stats, filters }: Props) 
                                         </td>
                                         <td className="px-5 py-4">
                                             <div className="flex gap-1.5">
-                                                {c.in_handoff && <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 text-[10px] font-black uppercase">Handoff</span>}
+                                                {c.in_handoff && <span className="px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 text-xs font-semibold uppercase">Handoff</span>}
                                                 {c.link_status === 'linked'
-                                                    ? <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase">Linked</span>
-                                                    : <span className="px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-500 text-[10px] font-black uppercase">{c.link_status}</span>}
-                                                {!c.opted_in && <span className="px-2 py-0.5 rounded-md bg-red-100 text-red-600 text-[10px] font-black uppercase">Opted out</span>}
+                                                    ? <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-xs font-semibold uppercase">Linked</span>
+                                                    : <span className="px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-500 text-xs font-semibold uppercase">{c.link_status}</span>}
+                                                {!c.opted_in && <span className="px-2 py-0.5 rounded-md bg-red-100 text-red-600 text-xs font-semibold uppercase">Opted out</span>}
                                             </div>
                                         </td>
                                         <td className="px-5 py-4 text-zinc-400">{timeAgo(c.last_seen_at)}</td>

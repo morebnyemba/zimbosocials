@@ -113,7 +113,7 @@ export default function OrdersIndex({ orders, filters, status_counts }: Props) {
                                             <td className="py-3 px-5 text-right font-mono font-bold text-gray-900">${Number(o.charge).toFixed(2)}</td>
                                             <td className="py-3 px-5 text-gray-500 whitespace-nowrap">
                                                 <span title={new Date(o.created_at).toLocaleString()}>{relativeTime(o.created_at)}</span>
-                                                {isAging && <span className="ml-2 inline-block px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700" title={`Still ${o.status} after ${AGING_HOURS}h+`}>Aging</span>}
+                                                {isAging && <span className="ml-2 inline-block px-1.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-700" title={`Still ${o.status} after ${AGING_HOURS}h+`}>Aging</span>}
                                             </td>
                                             <td className="py-3 px-5 text-center">
                                                 <button onClick={() => { setStatusModal(o); setNewStatus(o.status); }} className={`px-2.5 py-0.5 text-xs font-medium rounded-full border cursor-pointer hover:opacity-80 uppercase tracking-wider ${sC[o.status] || 'bg-gray-100 text-gray-800 border-gray-200'}`}>{o.status}</button>

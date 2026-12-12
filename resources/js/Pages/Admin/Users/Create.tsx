@@ -22,37 +22,37 @@ export default function UserCreate() {
         <AdminLayout>
             <Head title="Create New Account" />
 
-            <div className="p-8 max-w-4xl mx-auto space-y-8">
+            <div className="max-w-4xl mx-auto space-y-8">
                 {/* Header */}
                 <div className="flex items-center justify-between">
                     <div>
-                        <Link href={route('admin.users.index')} className="group flex items-center gap-3 text-sm font-bold text-zinc-400 hover:text-brand-green transition-all uppercase tracking-widest mb-4">
+                        <Link href={route('admin.users.index')} className="group flex items-center gap-3 text-sm font-bold text-zinc-400 hover:text-brand-green transition-all uppercase tracking-wide mb-4">
                             <div className="p-2 rounded-xl bg-zinc-100 group-hover:bg-brand-green group-hover:text-white transition-all">
                                 <FaChevronLeft className="w-3 h-3" />
                             </div>
                             Back to Directory
                         </Link>
-                        <h1 className="text-4xl font-black text-zinc-900 tracking-tight">Onboard New User</h1>
-                        <p className="text-zinc-500 font-bold uppercase tracking-widest text-[10px] mt-2">Manual Account Provisioning</p>
+                        <h1 className="text-4xl font-semibold text-zinc-900 tracking-tight">Onboard New User</h1>
+                        <p className="text-zinc-500 font-bold uppercase tracking-wide text-xs mt-2">Manual Account Provisioning</p>
                     </div>
                 </div>
 
                 <motion.div 
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-white rounded-[3rem] border border-zinc-200 shadow-2xl shadow-zinc-200/40 overflow-hidden"
+                    className="bg-white rounded-2xl border border-zinc-200 overflow-hidden"
                 >
-                    <form onSubmit={submit} className="p-12 space-y-10">
+                    <form onSubmit={submit} className="p-6 space-y-10">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                             {/* Basic Info */}
                             <div className="space-y-6">
-                                <h2 className="text-[10px] font-black text-brand-green uppercase tracking-[0.3em] border-b border-zinc-100 pb-4 flex items-center gap-2">
+                                <h2 className="text-xs font-semibold text-brand-green uppercase tracking-wide border-b border-zinc-100 pb-4 flex items-center gap-2">
                                     <FaUserShield /> Identity & Access
                                 </h2>
                                 
                                 <div className="space-y-4">
                                     <div>
-                                        <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-4 mb-2 block">Full Name</label>
+                                        <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide ml-4 mb-2 block">Full Name</label>
                                         <div className="relative">
                                             <FaUserPlus className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-300" />
                                             <input 
@@ -63,11 +63,11 @@ export default function UserCreate() {
                                                 placeholder="Enter display name"
                                             />
                                         </div>
-                                        {errors.name && <p className="text-red-500 text-[10px] font-bold mt-2 ml-4">{errors.name}</p>}
+                                        {errors.name && <p className="text-red-500 text-xs font-bold mt-2 ml-4">{errors.name}</p>}
                                     </div>
 
                                     <div>
-                                        <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-4 mb-2 block">Email Address</label>
+                                        <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide ml-4 mb-2 block">Email Address</label>
                                         <div className="relative">
                                             <FaEnvelope className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-300" />
                                             <input 
@@ -78,11 +78,11 @@ export default function UserCreate() {
                                                 placeholder="user@example.com"
                                             />
                                         </div>
-                                        {errors.email && <p className="text-red-500 text-[10px] font-bold mt-2 ml-4">{errors.email}</p>}
+                                        {errors.email && <p className="text-red-500 text-xs font-bold mt-2 ml-4">{errors.email}</p>}
                                     </div>
 
                                     <div>
-                                        <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-4 mb-2 block">Initial Password</label>
+                                        <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide ml-4 mb-2 block">Initial Password</label>
                                         <div className="relative">
                                             <FaLock className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-300" />
                                             <input 
@@ -93,20 +93,20 @@ export default function UserCreate() {
                                                 placeholder="Minimum 8 characters"
                                             />
                                         </div>
-                                        {errors.password && <p className="text-red-500 text-[10px] font-bold mt-2 ml-4">{errors.password}</p>}
+                                        {errors.password && <p className="text-red-500 text-xs font-bold mt-2 ml-4">{errors.password}</p>}
                                     </div>
                                 </div>
                             </div>
 
                             {/* Role & Treasury */}
                             <div className="space-y-6">
-                                <h2 className="text-[10px] font-black text-indigo-500 uppercase tracking-[0.3em] border-b border-zinc-100 pb-4 flex items-center gap-2">
+                                <h2 className="text-xs font-semibold text-indigo-500 uppercase tracking-wide border-b border-zinc-100 pb-4 flex items-center gap-2">
                                     <FaWallet /> Governance & Treasury
                                 </h2>
 
                                 <div className="space-y-4">
                                     <div>
-                                        <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-4 mb-2 block">System Role</label>
+                                        <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide ml-4 mb-2 block">System Role</label>
                                         <select 
                                             value={data.role}
                                             onChange={e => setData('role', e.target.value)}
@@ -124,7 +124,7 @@ export default function UserCreate() {
                                             initial={{ opacity: 0, height: 0 }}
                                             animate={{ opacity: 1, height: 'auto' }}
                                         >
-                                            <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-4 mb-2 block">Admin Level (RBAC)</label>
+                                            <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide ml-4 mb-2 block">Admin Level (RBAC)</label>
                                             <select 
                                                 value={data.admin_role}
                                                 onChange={e => setData('admin_role', e.target.value)}
@@ -139,7 +139,7 @@ export default function UserCreate() {
                                     )}
 
                                     <div>
-                                        <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-4 mb-2 block">Opening Balance (USD)</label>
+                                        <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wide ml-4 mb-2 block">Opening Balance (USD)</label>
                                         <div className="relative">
                                             <span className="absolute left-6 top-1/2 -translate-y-1/2 text-lg font-bold text-zinc-300">$</span>
                                             <input 
@@ -163,7 +163,7 @@ export default function UserCreate() {
                             <button 
                                 type="submit"
                                 disabled={processing}
-                                className="flex items-center gap-3 px-12 py-5 rounded-3xl bg-zinc-900 text-white text-sm font-black uppercase tracking-[0.2em] shadow-2xl hover:bg-zinc-800 transition-all active:scale-95 disabled:opacity-50"
+                                className="flex items-center gap-3 px-12 py-5 rounded-3xl bg-zinc-900 text-white text-sm font-semibold uppercase tracking-wide shadow-lg hover:bg-zinc-800 transition-all active:scale-95 disabled:opacity-50"
                             >
                                 <FaSave className="text-brand-green" /> Create Account
                             </button>

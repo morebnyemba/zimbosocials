@@ -77,7 +77,7 @@ export default function SeoGenerator({ categories }: Props) {
 
                 <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-4">
                     <div>
-                        <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Content Type</label>
+                        <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">Content Type</label>
                         <div className="flex gap-2">
                             {(['category', 'faq'] as const).map(t => (
                                 <button
@@ -98,7 +98,7 @@ export default function SeoGenerator({ categories }: Props) {
 
                     {type === 'category' && (
                         <div>
-                            <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">Category</label>
+                            <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">Category</label>
                             <select
                                 value={category}
                                 onChange={e => setCategory(e.target.value)}
@@ -111,7 +111,7 @@ export default function SeoGenerator({ categories }: Props) {
 
                     {type === 'faq' && (
                         <div>
-                            <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">Number of FAQs</label>
+                            <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">Number of FAQs</label>
                             <input
                                 type="number"
                                 min={1}
@@ -124,7 +124,7 @@ export default function SeoGenerator({ categories }: Props) {
                     )}
 
                     <div>
-                        <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">Optional Angle</label>
+                        <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">Optional Angle</label>
                         <input
                             type="text"
                             value={angle}
@@ -159,7 +159,7 @@ export default function SeoGenerator({ categories }: Props) {
                         ).map(([key, label]) => (
                             <div key={key} className="space-y-1">
                                 <div className="flex items-center justify-between">
-                                    <label className="text-xs font-bold uppercase tracking-widest text-gray-500">{label}</label>
+                                    <label className="text-xs font-bold uppercase tracking-wide text-gray-500">{label}</label>
                                     <button
                                         onClick={() => copy(result[key], key)}
                                         className="text-xs text-brand-green hover:text-brand-green/80 flex items-center gap-1"

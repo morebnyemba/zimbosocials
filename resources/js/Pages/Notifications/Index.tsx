@@ -70,7 +70,7 @@ export default function NotificationsIndex({ notifications }: Props) {
                             <div className="h-10 w-10 rounded-2xl bg-zinc-900 flex items-center justify-center shadow-lg">
                                 <FaBell className="text-white text-lg" />
                             </div>
-                            <h1 className="text-3xl font-black text-zinc-900 tracking-tight">Activity Hub</h1>
+                            <h1 className="text-3xl font-semibold text-zinc-900 tracking-tight">Activity Hub</h1>
                         </div>
                         <p className="text-zinc-500 font-medium ml-13">
                             You have <strong className="text-zinc-900">{unreadCount} unread</strong> notification{unreadCount !== 1 && 's'} out of {notifications.total} total.
@@ -80,9 +80,9 @@ export default function NotificationsIndex({ notifications }: Props) {
                     <button 
                         onClick={markAll} 
                         disabled={unreadCount === 0}
-                        className={`relative z-10 flex items-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-black uppercase tracking-widest transition-all ${
+                        className={`relative z-10 flex items-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-semibold uppercase tracking-wide transition-all ${
                             unreadCount > 0 
-                                ? 'bg-zinc-900 text-white shadow-xl shadow-zinc-900/20 hover:bg-zinc-800 active:scale-95' 
+                                ? 'bg-zinc-900 text-white hover:bg-zinc-800 active:scale-95' 
                                 : 'bg-zinc-100 text-zinc-400 cursor-not-allowed'
                         }`}
                     >
@@ -118,10 +118,10 @@ export default function NotificationsIndex({ notifications }: Props) {
                                     
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center justify-between gap-4 mb-1">
-                                            <h3 className={`text-base font-black truncate ${!n.read_at ? 'text-zinc-900' : 'text-zinc-600'}`}>
+                                            <h3 className={`text-base font-semibold truncate ${!n.read_at ? 'text-zinc-900' : 'text-zinc-600'}`}>
                                                 {n.title}
                                             </h3>
-                                            <span className="shrink-0 text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+                                            <span className="shrink-0 text-[11px] font-bold uppercase tracking-wide text-zinc-400">
                                                 {new Date(n.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                             </span>
                                         </div>
@@ -142,7 +142,7 @@ export default function NotificationsIndex({ notifications }: Props) {
                                 <div className="h-20 w-20 rounded-full bg-zinc-50 border-2 border-dashed border-zinc-200 flex items-center justify-center mb-6">
                                     <FaInbox className="text-3xl text-zinc-300" />
                                 </div>
-                                <h3 className="text-xl font-black text-zinc-900 mb-2 tracking-tight">All Caught Up!</h3>
+                                <h3 className="text-xl font-semibold text-zinc-900 mb-2 tracking-tight">All Caught Up!</h3>
                                 <p className="text-zinc-500 font-medium max-w-sm">
                                     You don't have any notifications at the moment. We'll alert you when something important happens.
                                 </p>
@@ -158,7 +158,7 @@ export default function NotificationsIndex({ notifications }: Props) {
                             <Link 
                                 key={i} 
                                 href={l.url || '#'} 
-                                className={`px-4 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition-all ${
+                                className={`px-4 py-2 text-xs font-semibold uppercase tracking-wide rounded-xl transition-all ${
                                     l.active 
                                         ? 'bg-zinc-900 text-white shadow-lg shadow-zinc-900/20' 
                                         : !l.url

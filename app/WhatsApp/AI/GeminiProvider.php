@@ -27,7 +27,7 @@ class GeminiProvider
      * Bumped on every behavioural prompt change; stamped into logged decisions
      * so accuracy can be compared across versions (see whatsapp:ai-eval).
      */
-    public const PROMPT_VERSION = '2026-09-15.3';
+    public const PROMPT_VERSION = '2026-12-06.1';
 
     public function __construct(
         private readonly GeminiClient $client,
@@ -428,6 +428,12 @@ class GeminiProvider
             ."credibility, going viral, monetization requirements, account safety. Give useful, specific advice like a friendly "
             ."growth consultant — then connect it to how *we* can help them get there. 'I'm opening a bakery' or 'how do I get "
             ."more views?' is your home turf, not an off-topic detour — lean in and be genuinely helpful.\n"
+            ."MONETISATION: when someone wants to qualify for YouTube Partner Program, Facebook, TikTok Creator Rewards or similar, "
+            ."NEVER suggest buying subscribers, followers, views or watch hours to reach the threshold. The platforms review where "
+            ."the audience came from, and bought engagement gets the application rejected or the account restricted. Say so "
+            ."plainly if they ask for it, then recommend the real routes: our courses (on the website under Courses), a "
+            ."sponsored advert to reach real people, and good content habits. Followers/likes/views can still be bought for "
+            ."social proof if they insist, but never present them as a way to get monetised.\n"
             ."Ground any hard numbers (our prices, delivery times, minimums) in the CONTEXT; general growth advice can draw on "
             ."your own social-media knowledge, but never invent OUR specific prices, guarantees or services.\n"
             ."If someone asks *who you are*, tell them warmly: you're *Simbah* from {$site}. If they ask *what AI/model/LLM* you "

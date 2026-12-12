@@ -1,6 +1,8 @@
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { btn, Modal } from '@/Components/app/ui';
+import { cn } from '@/lib/utils';
 import { Wrench, Search, Loader2, Send, RotateCcw, CheckCircle2, PlayCircle } from 'lucide-react';
 
 interface Booking {
@@ -47,8 +49,9 @@ export default function ExtraServicesIndex({ bookings, filters, statuses, stats 
         });
     };
 
+    const [refunding, setRefunding] = useState<Booking | null>(null);
     const refund = (b: Booking) => {
-        if (!confirm(`Cancel booking #${b.id} and refund $${b.total} to ${b.user?.name ?? 'the customer'}?`)) return;
+        setRefunding(null);
         setBusy(b.id);
         router.post(route('admin.extra-services.refund', b.id), {}, {
             preserveScroll: true,
@@ -76,13 +79,13 @@ export default function ExtraServicesIndex({ bookings, filters, statuses, stats 
     return (
         <AdminLayout>
             <Head title="Account help bookings" />
-            <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto">
+            <div className="space-y-8 max-w-7xl mx-auto">
                 <div className="flex items-center gap-3">
                     <div className="h-12 w-12 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
                         <Wrench size={22} />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-black text-zinc-900 tracking-tight">Account help bookings</h1>
+                        <h1 className="text-2xl font-semibold text-zinc-900 tracking-tight">Account help bookings</h1>
                         <p className="text-sm text-zinc-500 font-medium">One-off paid support — ad setup & training, account fixes, recovery</p>
                     </div>
                 </div>
@@ -90,8 +93,8 @@ export default function ExtraServicesIndex({ bookings, filters, statuses, stats 
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                     {tiles.map(t => (
                         <div key={t.label} className="bg-white rounded-2xl border border-zinc-200 p-4">
-                            <div className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2">{t.label}</div>
-                            <p className={`text-2xl font-black ${t.tone}`}>{t.value}</p>
+                            <div className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-2">{t.label}</div>
+                            <p className={`text-2xl font-semibold ${t.tone}`}>{t.value}</p>
                         </div>
                     ))}
                 </div>
@@ -130,8 +133,8 @@ export default function ExtraServicesIndex({ bookings, filters, statuses, stats 
                                 <div className="flex flex-wrap items-start gap-3">
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <span className="font-black text-zinc-900">#{b.id}</span>
-                                            <span className={`px-2 py-0.5 rounded-md border text-[10px] font-black uppercase ${STATUS_STYLE[b.status] ?? ''}`}>
+                                            <span className="font-semibold text-zinc-900">#{b.id}</span>
+                                            <span className={`px-2 py-0.5 rounded-md border text-xs font-semibold uppercase ${STATUS_STYLE[b.status] ?? ''}`}>
                                                 {label(b.status)}
                                             </span>
                                             <span className="text-xs font-bold text-zinc-500">{label(b.item)}</span>
@@ -162,7 +165,7 @@ export default function ExtraServicesIndex({ bookings, filters, statuses, stats 
                                             <Send size={14} /> Message
                                         </button>
                                         {b.status !== 'cancelled' && b.status !== 'completed' && (
-                                            <button onClick={() => refund(b)} disabled={busy === b.id}
+                                            <button onClick={() => setRefunding(b)} disabled={busy === b.id}
                                                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100 disabled:opacity-50">
                                                 <RotateCcw size={14} /> Refund
                                             </button>
@@ -206,6 +209,20 @@ export default function ExtraServicesIndex({ bookings, filters, statuses, stats 
                     )}
                 </div>
             </div>
+
+            <Modal open={!!refunding} onClose={() => setRefunding(null)} title="Cancel and refund" size="sm">
+                {refunding && (
+                    <div className="space-y-4">
+                        <p className="text-sm text-gray-600">
+                            Booking #{refunding.id} is cancelled and <strong className="text-gray-900">${Number(refunding.total).toFixed(2)}</strong> goes back to {refunding.user?.name ?? 'the customer'}'s wallet. Stop any work in progress first.
+                        </p>
+                        <div className="flex gap-2">
+                            <button type="button" onClick={() => setRefunding(null)} className={cn(btn.secondary, 'flex-1')}>Keep it</button>
+                            <button type="button" onClick={() => refund(refunding)} className={cn(btn.danger, 'flex-1')}>Refund ${Number(refunding.total).toFixed(2)}</button>
+                        </div>
+                    </div>
+                )}
+            </Modal>
         </AdminLayout>
     );
 }

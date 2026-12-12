@@ -1,26 +1,13 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { Badge, Empty, Field, Modal, PageHeader, Panel, btn, inputClass } from '@/Components/app/ui';
 import { PageProps } from '@/types';
 import { Head, useForm, router } from '@inertiajs/react';
 import { useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { useCurrency } from '@/lib/currency';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-    FaWallet, 
-    FaHistory, 
-    FaPlus, 
-    FaMinus, 
-    FaRegCreditCard, 
-    FaMobileAlt, 
-    FaUniversity, 
-    FaPaypal,
-    FaCheckCircle,
-    FaClock,
-    FaArrowUp,
-    FaArrowDown,
-    FaInfoCircle,
-    FaExclamationCircle
-} from 'react-icons/fa';
+import { cn } from '@/lib/utils';
+import { FiArrowDownLeft, FiArrowUpRight, FiClock, FiCopy, FiInfo, FiMinus, FiUpload } from 'react-icons/fi';
+import { FaMobileAlt, FaRegCreditCard, FaUniversity, FaPaypal } from 'react-icons/fa';
 
 interface Transaction {
     id: number;
@@ -31,6 +18,7 @@ interface Transaction {
     status?: string;
     method?: string;
     reference_code?: string;
+    is_gateway?: boolean;
 }
 
 interface ManualPaymentDetail {
@@ -56,53 +44,42 @@ interface ToastState {
     message: string;
 }
 
-const typeThemes: Record<string, { icon: any; color: string; bg: string }> = {
-    deposit: { icon: FaArrowDown, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    contract_earning: { icon: FaArrowDown, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    debit: { icon: FaArrowUp, color: 'text-red-600', bg: 'bg-red-50' },
-    withdrawal: { icon: FaArrowUp, color: 'text-amber-600', bg: 'bg-amber-50' },
-    contract_payout: { icon: FaArrowUp, color: 'text-rose-600', bg: 'bg-rose-50' },
-    refund: { icon: FaArrowDown, color: 'text-blue-600', bg: 'bg-blue-50' },
-};
-
-// Status overrides the type-based theme above — a failed/rejected deposit must
-// never render with the "money in" green just because its type is 'deposit'.
-const statusThemeOverrides: Record<string, { icon: any; color: string; bg: string; badge: string; badgeText: string }> = {
-    pending: { icon: FaClock, color: 'text-amber-600', bg: 'bg-amber-50', badge: 'bg-amber-100 text-amber-700', badgeText: 'Pending' },
-    rejected: { icon: FaClock, color: 'text-red-600', bg: 'bg-red-50', badge: 'bg-red-100 text-red-700', badgeText: 'Failed' },
-    failed: { icon: FaClock, color: 'text-red-600', bg: 'bg-red-50', badge: 'bg-red-100 text-red-700', badgeText: 'Failed' },
-    cancelled: { icon: FaClock, color: 'text-red-600', bg: 'bg-red-50', badge: 'bg-red-100 text-red-700', badgeText: 'Cancelled' },
-};
-
 const methodIcons: Record<string, any> = {
     paynow: FaRegCreditCard,
     ecocash: FaMobileAlt,
     onemoney: FaMobileAlt,
     innbucks: FaMobileAlt,
+    omari: FaMobileAlt,
+    telecash: FaMobileAlt,
     bank: FaUniversity,
     paypal: FaPaypal,
 };
 
+const QUICK_AMOUNTS = [5, 10, 25, 50];
+
+// Unresolved/failed states override the money-in/out colouring: a failed
+// deposit must never look like money arrived.
+const unsettled: Record<string, { tone: 'amber' | 'red'; key: string }> = {
+    pending: { tone: 'amber', key: 'wallet_status_pending' },
+    rejected: { tone: 'red', key: 'wallet_status_failed' },
+    failed: { tone: 'red', key: 'wallet_status_failed' },
+    cancelled: { tone: 'red', key: 'wallet_status_cancelled' },
+};
+
 export default function WalletIndex({ auth, transactions, totals, manualPaymentDetails, availableMethods, gatewayMethods, manualDepositBonusPercent }: Props) {
     const { t } = useTranslation();
-    const { formatUSD, currencyCode } = useCurrency();
+    const { formatUSD } = useCurrency();
     const user = auth.user;
     const isMarketer = user.role === 'marketer' || user.role === 'reseller';
     const methods = Object.entries(availableMethods ?? {});
     const gatewaySet = new Set(gatewayMethods ?? []);
-    const manualMethodLabels = methods
-        .filter(([key]) => !gatewaySet.has(key))
-        .map(([, label]) => label);
-    const manualMethodsDisplay = manualMethodLabels.length > 0
-        ? `(${manualMethodLabels.join(', ')})`
-        : '(No manual methods configured)';
-    
-    const [showDeposit, setShowDeposit] = useState(false);
+    const onlineMethods = methods.filter(([k]) => gatewaySet.has(k));
+    const manualMethods = methods.filter(([k]) => !gatewaySet.has(k));
+
     const [showWithdraw, setShowWithdraw] = useState(false);
     const [toast, setToast] = useState<ToastState | null>(null);
     const [pollingTxId, setPollingTxId] = useState<number | null>(null);
 
-    // InnBucks auth-code flow
     const [innbucksData, setInnbucksData] = useState<{
         authorizationCode: string;
         authorizationExpires: string;
@@ -111,19 +88,15 @@ export default function WalletIndex({ auth, transactions, totals, manualPaymentD
         txId: number;
     } | null>(null);
 
-    // O'mari OTP flow
     const [omariOtp, setOmariOtp] = useState<{ txId: number; reference: string; otp: string; submitting: boolean } | null>(null);
 
+    // ?amount=12.50 pre-fills the top-up (linked from "not enough balance").
+    const prefill = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('amount') : null;
     const depositForm = useForm({
-        amount: '',
-        method: methods[0]?.[0] ?? 'paynow',
+        amount: prefill && Number(prefill) > 0 ? String(Math.ceil(Number(prefill) * 100) / 100) : '',
+        method: onlineMethods[0]?.[0] ?? methods[0]?.[0] ?? 'paynow',
         reference: '',
         phone: '',
-    });
-
-    const proofForm = useForm({
-        transaction_id: '',
-        proof_file: null as File | null,
     });
 
     const withdrawalForm = useForm({
@@ -139,6 +112,10 @@ export default function WalletIndex({ auth, transactions, totals, manualPaymentD
     const bonusPreview = !isPaynowMethod && bonusPercent > 0 && !isNaN(depositAmount) && depositAmount > 0
         ? Math.round(depositAmount * bonusPercent) / 100
         : null;
+
+    const copy = (text: string) => {
+        navigator.clipboard?.writeText(text).then(() => notify('success', t('wallet_copied')));
+    };
 
     const notify = (kind: ToastState['kind'], message: string) => {
         setToast({ kind, message });
@@ -188,8 +165,7 @@ export default function WalletIndex({ auth, transactions, totals, manualPaymentD
                     window.location.href = result.redirect_url;
                 } else if (result.success && result.flow === 'innbucks_authcode') {
                     // InnBucks — show authorization code UI
-                    setShowDeposit(false);
-                    depositForm.reset();
+                    depositForm.reset('amount', 'phone');
                     setInnbucksData({
                         authorizationCode: result.authorization_code,
                         authorizationExpires: result.authorization_expires,
@@ -200,15 +176,13 @@ export default function WalletIndex({ auth, transactions, totals, manualPaymentD
                     startPolling(result.transaction_id);
                 } else if (result.success && result.flow === 'omari_otp') {
                     // O'mari — show OTP input
-                    setShowDeposit(false);
-                    depositForm.reset();
+                    depositForm.reset('amount', 'phone');
                     notify('info', result.message || 'Enter the OTP sent to your phone.');
                     setOmariOtp({ txId: result.transaction_id, reference: result.otp_reference, otp: '', submitting: false });
                 } else if (result.success && (result.flow === 'ussd_pin' || result.transaction_id)) {
                     // EcoCash / OneMoney / TeleCash — poll for completion
                     notify('info', result.message || 'Check your phone and enter your PIN.');
-                    setShowDeposit(false);
-                    depositForm.reset();
+                    depositForm.reset('amount', 'phone');
                     if (result.transaction_id) {
                         startPolling(result.transaction_id);
                     }
@@ -221,9 +195,9 @@ export default function WalletIndex({ auth, transactions, totals, manualPaymentD
         } else {
             // Manual flow - create pending transaction and show POP submission
             depositForm.post(route('wallet.add'), {
+                preserveScroll: true,
                 onSuccess: () => {
-                    depositForm.reset();
-                    setShowDeposit(false);
+                    depositForm.reset('amount', 'reference');
                     notify('success', t('wallet_deposit_request_created'));
                 },
             });
@@ -252,8 +226,8 @@ export default function WalletIndex({ auth, transactions, totals, manualPaymentD
                     setPollingTxId(null);
                     if (data.status === 'completed') {
                         notify('success', 'Deposit confirmed! Your balance has been updated.');
-                        // Reload page to reflect new balance
-                        window.setTimeout(() => window.location.reload(), 1500);
+                        // Refresh balance and history without a full page load.
+                        router.reload({ only: ['auth', 'transactions', 'totals'] });
                     } else if (data.status === 'rejected') {
                         notify('error', 'Payment was not successful. No funds were deducted.');
                     } else {
@@ -307,598 +281,313 @@ export default function WalletIndex({ auth, transactions, totals, manualPaymentD
         }
     };
 
-    const submitProof = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!proofForm.data.proof_file) {
+    // Per-row file + explicit id. The old version shared one file input
+    // across every pending deposit and read transaction_id from form state
+    // right after setData (async), so the first submit sent an empty id.
+    const [proofFiles, setProofFiles] = useState<Record<number, File | null>>({});
+    const [proofSubmitting, setProofSubmitting] = useState<number | null>(null);
+
+    const submitProof = (txId: number) => {
+        const file = proofFiles[txId];
+        if (!file) {
             notify('error', t('wallet_failed_submit_proof'));
             return;
         }
-
-        // Inertia handles CSRF (XSRF cookie), the redirect, and reloads the
-        // transaction list so the submitted proof shows immediately. The old
-        // raw fetch used a nonexistent csrf-token meta tag (→ 419) and grepped
-        // the HTML for "success", so submissions silently failed.
-        router.post(route('wallet.submit-proof'), {
-            transaction_id: proofForm.data.transaction_id,
-            proof_file: proofForm.data.proof_file,
-        }, {
+        setProofSubmitting(txId);
+        router.post(route('wallet.submit-proof'), { transaction_id: txId, proof_file: file }, {
             forceFormData: true,
             preserveScroll: true,
             onSuccess: () => {
                 notify('success', t('wallet_proof_submitted'));
-                proofForm.reset();
+                setProofFiles((f) => ({ ...f, [txId]: null }));
             },
             onError: () => notify('error', t('wallet_failed_submit_proof')),
+            onFinish: () => setProofSubmitting(null),
         });
     };
 
     const submitWithdrawal = (e: React.FormEvent) => {
         e.preventDefault();
         withdrawalForm.post(route('wallet.withdraw'), {
+            preserveScroll: true,
             onSuccess: () => { withdrawalForm.reset(); setShowWithdraw(false); },
         });
     };
 
+    const pendingManualDeposits = (transactions.data ?? []).filter(
+        (tx) => tx.type === 'deposit' && tx.status === 'pending' && !tx.is_gateway && !gatewaySet.has(tx.method ?? ''),
+    );
+
+    const MethodButton = ({ k, label }: { k: string; label: string }) => {
+        const Icon = methodIcons[k] || FaRegCreditCard;
+        const selected = depositForm.data.method === k;
+        return (
+            <button
+                type="button"
+                onClick={() => depositForm.setData('method', k)}
+                aria-pressed={selected}
+                className={cn(
+                    'flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm font-medium transition',
+                    selected ? 'border-emerald-600 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-600' : 'border-zinc-200 text-zinc-700 hover:border-zinc-300',
+                )}
+            >
+                <Icon className={cn('h-4 w-4 shrink-0', selected ? 'text-emerald-700' : 'text-zinc-400')} />
+                <span className="truncate">{label}</span>
+            </button>
+        );
+    };
+
     return (
         <AuthenticatedLayout>
-            <Head title="Wallet & Finance" />
+            <Head title={t('nav_wallet')} />
 
-            <AnimatePresence>
-                {toast && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        className="fixed right-6 top-6 z-[120]"
-                    >
-                        <div className={`min-w-[260px] max-w-sm rounded-2xl border px-5 py-4 shadow-2xl ${
-                            toast.kind === 'success'
-                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                : toast.kind === 'error'
-                                    ? 'border-red-200 bg-red-50 text-red-700'
-                                    : 'border-blue-200 bg-blue-50 text-blue-700'
-                        }`}>
-                            <p className="text-xs font-black uppercase tracking-widest">{toast.message}</p>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* Mobile money polling indicator */}
-            <AnimatePresence>
-                {pollingTxId && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 20 }}
-                        className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[120]"
-                    >
-                        <div className="flex items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50 px-5 py-3 shadow-xl text-blue-700">
-                            <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-                            </svg>
-                            <p className="text-xs font-black uppercase tracking-widest">Waiting for payment confirmation…</p>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* InnBucks authorization code modal */}
-            <AnimatePresence>
-                {innbucksData && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-                    >
-                        <motion.div
-                            initial={{ scale: 0.95, y: 10 }}
-                            animate={{ scale: 1, y: 0 }}
-                            exit={{ scale: 0.95, y: 10 }}
-                            className="bg-white rounded-3xl p-8 shadow-2xl max-w-sm w-full space-y-6"
-                        >
-                            <div className="text-center space-y-1">
-                                <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">InnBucks Payment</p>
-                                <h2 className="text-2xl font-black text-zinc-900">Authorization Code</h2>
-                                <p className="text-xs text-zinc-500">Open your InnBucks app and enter the code below, or tap the button to open the app directly.</p>
-                            </div>
-
-                            <div className="bg-zinc-900 rounded-2xl p-6 text-center space-y-2">
-                                <p className="text-4xl font-black tracking-[0.2em] text-emerald-400 select-all">{innbucksData.authorizationCode}</p>
-                                {innbucksData.authorizationExpires && (
-                                    <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Expires: {innbucksData.authorizationExpires}</p>
-                                )}
-                            </div>
-
-                            {innbucksData.qrUrl && (
-                                <div className="flex justify-center">
-                                    <img src={innbucksData.qrUrl} alt="InnBucks QR Code" className="w-40 h-40 rounded-xl border border-zinc-100" />
-                                </div>
-                            )}
-
-                            <div className="space-y-3">
-                                <a
-                                    href={innbucksData.deepLink}
-                                    className="block w-full text-center py-4 rounded-2xl bg-emerald-500 text-white font-black text-xs uppercase tracking-widest shadow-xl hover:bg-emerald-600 transition-all"
-                                >
-                                    Open InnBucks App
-                                </a>
-                                <button
-                                    onClick={() => setInnbucksData(null)}
-                                    className="w-full text-center py-3 rounded-2xl border-2 border-zinc-100 text-zinc-500 font-black text-xs uppercase tracking-widest hover:border-zinc-300 transition-all"
-                                >
-                                    Close (payment is being tracked)
-                                </button>
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* O'mari OTP modal */}
-            <AnimatePresence>
-                {omariOtp && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-                    >
-                        <motion.div
-                            initial={{ scale: 0.95, y: 10 }}
-                            animate={{ scale: 1, y: 0 }}
-                            exit={{ scale: 0.95, y: 10 }}
-                            className="bg-white rounded-3xl p-8 shadow-2xl max-w-sm w-full space-y-6"
-                        >
-                            <div className="text-center space-y-1">
-                                <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">O'mari Payment</p>
-                                <h2 className="text-2xl font-black text-zinc-900">Enter OTP</h2>
-                                <p className="text-xs text-zinc-500">An OTP has been sent to your phone. Enter it below to complete the payment.</p>
-                            </div>
-
-                            {omariOtp.reference && (
-                                <div className="bg-zinc-50 rounded-2xl px-5 py-3 text-center">
-                                    <p className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">OTP Reference</p>
-                                    <p className="text-sm font-black text-zinc-900 mt-1">{omariOtp.reference}</p>
-                                </div>
-                            )}
-
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-1">One-Time Password</label>
-                                <input
-                                    type="text"
-                                    inputMode="numeric"
-                                    pattern="[0-9]*"
-                                    maxLength={8}
-                                    value={omariOtp.otp}
-                                    onChange={e => setOmariOtp(prev => prev ? { ...prev, otp: e.target.value } : null)}
-                                    placeholder="Enter OTP"
-                                    className="w-full bg-zinc-50 border-2 border-zinc-100 rounded-2xl px-6 py-4 font-black text-zinc-900 text-center text-xl tracking-[0.3em] focus:outline-none focus:border-emerald-500 transition-all"
-                                    autoFocus
-                                />
-                            </div>
-
-                            <div className="space-y-3">
-                                <button
-                                    onClick={submitOmariOtpHandler}
-                                    disabled={omariOtp.submitting || !omariOtp.otp.trim()}
-                                    className="w-full py-4 rounded-2xl bg-emerald-500 text-white font-black text-xs uppercase tracking-widest shadow-xl hover:bg-emerald-600 transition-all disabled:opacity-50"
-                                >
-                                    {omariOtp.submitting ? 'Submitting…' : 'Confirm Payment'}
-                                </button>
-                                <button
-                                    onClick={() => setOmariOtp(null)}
-                                    disabled={omariOtp.submitting}
-                                    className="w-full text-center py-3 rounded-2xl border-2 border-zinc-100 text-zinc-500 font-black text-xs uppercase tracking-widest hover:border-zinc-300 transition-all disabled:opacity-50"
-                                >
-                                    Cancel
-                                </button>
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            <div className="space-y-12">
-                {/* Header & Main Balance */}
-                <section className="relative overflow-hidden rounded-[3rem] bg-zinc-900 text-white shadow-2xl shadow-zinc-900/40">
-                    <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-emerald-500/10 to-transparent pointer-events-none" />
-                    
-                    <div className="relative px-12 py-16 flex flex-col md:flex-row justify-between items-center gap-12">
-                        <div className="space-y-4 text-center md:text-left">
-                            <span className="px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase tracking-widest">
-                                Financial Overview
-                            </span>
-                            <h1 className="text-4xl lg:text-6xl font-black tracking-tighter">Your <span className="text-zinc-500">Balance</span></h1>
-                            <div className="flex items-baseline gap-3 justify-center md:justify-start">
-                                <span className="text-6xl font-black tracking-tighter">{formatUSD(Number(user.balance || 0))}</span>
-                                <span className="text-emerald-400 text-sm font-black">{currencyCode}</span>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
-                            <button 
-                                onClick={() => { setShowDeposit(true); setShowWithdraw(false); }}
-                                className="px-10 py-5 rounded-2xl bg-emerald-500 text-zinc-900 font-black text-sm uppercase tracking-widest shadow-xl shadow-emerald-500/20 hover:scale-105 transition-all flex items-center justify-center gap-3"
-                            >
-                                <FaPlus /> Add Funds
-                            </button>
-                            {isMarketer && (
-                                <button 
-                                    onClick={() => { setShowWithdraw(true); setShowDeposit(false); }}
-                                    className="px-10 py-5 rounded-2xl bg-white/5 border border-white/10 text-white font-black text-sm uppercase tracking-widest hover:bg-white/10 transition-all flex items-center justify-center gap-3"
-                                >
-                                    <FaMinus /> Cash Out
-                                </button>
-                            )}
-                        </div>
+            {toast && (
+                <div className="fixed right-4 top-20 z-[120] max-w-sm" role="status">
+                    <div className={cn('rounded-xl border px-4 py-3 text-sm font-medium shadow-lg',
+                        toast.kind === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                            : toast.kind === 'error' ? 'border-red-200 bg-red-50 text-red-700'
+                                : 'border-sky-200 bg-sky-50 text-sky-800')}>
+                        {toast.message}
                     </div>
-                </section>
+                </div>
+            )}
 
-                {/* Sub-Stats Grid */}
-                <section className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-                    <StatCard label="Total Deposited" value={formatUSD(Number(totals.deposited))} />
-                    <StatCard label="Manual Earnings" value={formatUSD(Number(totals.contract_earnings))} />
-                    <StatCard label="Total Spent" value={formatUSD(Number(totals.spent))} />
-                    <StatCard label="Withdrawn" value={formatUSD(Number(totals.withdrawn))} />
-                </section>
+            {pollingTxId && (
+                <div className="fixed bottom-24 left-1/2 z-[120] -translate-x-1/2 lg:bottom-6" role="status">
+                    <div className="flex items-center gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-medium text-sky-800 shadow-lg">
+                        <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" /></svg>
+                        {t('wallet_waiting_confirmation')}
+                    </div>
+                </div>
+            )}
 
-                <AnimatePresence>
-                    {showDeposit && (
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            onClick={() => setShowDeposit(false)}
-                            className="fixed inset-0 z-[115] flex items-start justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm"
-                        >
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.96, y: 16 }}
-                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.96, y: 16 }}
-                            onClick={(e) => e.stopPropagation()}
-                            className="my-8 w-full max-w-3xl rounded-[2.5rem] border border-zinc-200 bg-white p-7 shadow-2xl sm:p-10"
-                        >
-                            <div className="flex items-center justify-between mb-8">
-                                <h3 className="text-2xl font-black text-zinc-900">
-                                    {isPaynowMethod ? 'Online Payment' : `Manual Deposit ${manualMethodsDisplay}`}
-                                </h3>
-                                <button onClick={() => setShowDeposit(false)} className="text-zinc-300 hover:text-zinc-500 transition-colors">Close</button>
-                            </div>
+            <Modal open={!!innbucksData} onClose={() => setInnbucksData(null)} title={t('wallet_innbucks_title')} size="sm">
+                {innbucksData && (
+                    <div className="space-y-4">
+                        <p className="text-sm text-zinc-600">{t('wallet_innbucks_body')}</p>
+                        <button type="button" onClick={() => copy(innbucksData.authorizationCode)} className="w-full rounded-xl bg-zinc-900 p-5 text-center">
+                            <span className="block select-all font-mono text-3xl font-bold tracking-[0.2em] text-emerald-400">{innbucksData.authorizationCode}</span>
+                            {innbucksData.authorizationExpires && <span className="mt-1 block text-xs text-zinc-400">{t('wallet_expires', { time: innbucksData.authorizationExpires })}</span>}
+                        </button>
+                        {innbucksData.qrUrl && <img src={innbucksData.qrUrl} alt="InnBucks QR" className="mx-auto h-40 w-40 rounded-xl border border-zinc-100" />}
+                        <a href={innbucksData.deepLink} className={cn(btn.primary, 'w-full')}>{t('wallet_open_innbucks')}</a>
+                        <button type="button" onClick={() => setInnbucksData(null)} className={cn(btn.secondary, 'w-full')}>{t('wallet_close_tracking')}</button>
+                    </div>
+                )}
+            </Modal>
 
-                            <form onSubmit={submitDeposit} className="grid md:grid-cols-2 gap-8">
-                                <div className="space-y-6">
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-4">Payment Method</label>
-                                        <div className="grid grid-cols-2 gap-3">
-                                            {methods.map(([key, label]) => {
-                                                const Icon = methodIcons[key] || FaRegCreditCard;
-                                                const isSelected = depositForm.data.method === key;
-                                                const isPaynow = gatewaySet.has(key);
-                                                const badge = isPaynow ? 'ONLINE' : (bonusPercent > 0 ? `MANUAL +${bonusPercent}%` : 'MANUAL');
-                                                return (
-                                                    <button 
-                                                        key={key}
-                                                        type="button"
-                                                        onClick={() => depositForm.setData('method', key)}
-                                                        className={`p-4 rounded-2xl border-2 flex flex-col items-start gap-3 font-bold transition-all ${isSelected ? 'bg-zinc-900 border-zinc-900 text-white' : 'bg-zinc-50 border-zinc-100 text-zinc-500 hover:border-emerald-200'}`}
-                                                    >
-                                                        <div className="flex items-center justify-between w-full">
-                                                            <Icon className={isSelected ? 'text-emerald-400' : ''} />
-                                                            <span className={`text-[7px] font-black px-2 py-1 rounded-full ${isPaynow ? 'bg-emerald-500/20 text-emerald-600' : 'bg-amber-500/20 text-amber-600'}`}>
-                                                                {badge}
-                                                            </span>
-                                                        </div>
-                                                        <span className="text-xs truncate">{label}</span>
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                        {manualMethodLabels.length > 0 && (
-                                            <p className="text-[10px] font-black text-amber-600 uppercase tracking-widest ml-1">
-                                                Manual methods {manualMethodsDisplay}
-                                            </p>
-                                        )}
-                                    </div>
-                                    
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-4">Amount to Deposit (USD)</label>
-                                        <input 
-                                            type="number" step="0.01" min="1" required
-                                            value={depositForm.data.amount}
-                                            onChange={e => depositForm.setData('amount', e.target.value)}
-                                            className="w-full bg-zinc-50 border-2 border-zinc-100 rounded-2xl px-6 py-4 font-black text-zinc-900 focus:outline-none focus:border-emerald-500 transition-all"
-                                        />
-                                    </div>
-                                </div>
+            <Modal open={!!omariOtp} onClose={() => !omariOtp?.submitting && setOmariOtp(null)} title={t('wallet_omari_title')} size="sm">
+                {omariOtp && (
+                    <div className="space-y-4">
+                        <p className="text-sm text-zinc-600">{t('wallet_omari_body')}</p>
+                        {omariOtp.reference && (
+                            <p className="rounded-xl bg-zinc-50 px-4 py-2 text-center text-sm text-zinc-600">{t('wallet_otp_reference')}: <strong className="text-zinc-900">{omariOtp.reference}</strong></p>
+                        )}
+                        <input
+                            type="text" inputMode="numeric" pattern="[0-9]*" maxLength={8} autoFocus
+                            aria-label={t('wallet_otp')}
+                            value={omariOtp.otp}
+                            onChange={(e) => setOmariOtp((prev) => prev ? { ...prev, otp: e.target.value } : null)}
+                            className={cn(inputClass, 'text-center font-mono text-xl tracking-[0.3em]')}
+                        />
+                        <button type="button" onClick={submitOmariOtpHandler} disabled={omariOtp.submitting || !omariOtp.otp.trim()} className={cn(btn.primary, 'w-full')}>
+                            {omariOtp.submitting ? t('wallet_submitting') : t('wallet_confirm_payment')}
+                        </button>
+                    </div>
+                )}
+            </Modal>
 
-                                <div className="space-y-6">
-                                    {isPaynowMethod ? (
-                                        <>
-                                            {depositForm.data.method !== 'paynow' ? (
-                                                <div className="space-y-2">
-                                                    <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-4">Mobile Number</label>
-                                                    <input 
-                                                        type="tel" required
-                                                        value={depositForm.data.phone}
-                                                        onChange={e => depositForm.setData('phone', e.target.value)}
-                                                        placeholder="e.g. 0771234567"
-                                                        className="w-full bg-zinc-50 border-2 border-zinc-100 rounded-2xl px-6 py-4 font-black text-zinc-900 focus:outline-none focus:border-emerald-500 transition-all"
-                                                    />
-                                                    {depositForm.data.method === 'innbucks' && (
-                                                        <p className="text-[10px] text-zinc-500 ml-4">You'll receive an authorization code to enter in your InnBucks app.</p>
-                                                    )}
-                                                    {depositForm.data.method === 'omari' && (
-                                                        <p className="text-[10px] text-zinc-500 ml-4">An OTP will be sent to your phone via SMS.</p>
-                                                    )}
-                                                </div>
-                                            ) : (
-                                                <div className="p-6 rounded-3xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium leading-relaxed">
-                                                    <p className="font-black uppercase tracking-widest text-[9px] mb-2 flex items-center gap-2">
-                                                        <FaCheckCircle /> Quick & Secure
-                                                    </p>
-                                                    You'll be redirected to Paynow for secure online payment. No additional details needed.
-                                                </div>
-                                            )}
-                                            <button 
-                                                disabled={depositForm.processing}
-                                                className="w-full py-5 rounded-2xl bg-emerald-500 text-white font-black text-xs uppercase tracking-widest shadow-xl hover:bg-emerald-600 transition-all disabled:opacity-50"
-                                            >
-                                                Proceed to Payment
-                                            </button>
-                                        </>
-                                    ) : (
-                                        <>
-                                            {bonusPercent > 0 && (
-                                                <div className="p-5 rounded-3xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium leading-relaxed">
-                                                    <p className="font-black uppercase tracking-widest text-[9px] mb-1 flex items-center gap-2">
-                                                        <FaCheckCircle /> {bonusPercent}% Bonus on Every Manual Deposit
-                                                    </p>
-                                                    {bonusPreview !== null
-                                                        ? <>Deposit <span className="font-black">${depositAmount.toFixed(2)}</span> and get an extra <span className="font-black">${bonusPreview.toFixed(2)}</span> credited instantly when your payment is confirmed.</>
-                                                        : <>Every manual deposit earns an instant {bonusPercent}% wallet bonus once your payment is confirmed.</>}
-                                                </div>
-                                            )}
-                                            {chosenDetails && (
-                                                <div className="p-6 rounded-3xl bg-zinc-900 text-zinc-300 text-xs font-medium leading-relaxed border border-white/5 space-y-4">
-                                                    <p className="text-emerald-400 font-black uppercase tracking-widest text-[9px] flex items-center gap-2">
-                                                        <FaInfoCircle /> Payment Details
-                                                    </p>
-                                                    {chosenDetails.account_name && (
-                                                        <div>
-                                                            <span className="text-zinc-400 text-[9px] uppercase tracking-widest">Account Name</span>
-                                                            <p className="text-white font-black">{chosenDetails.account_name}</p>
-                                                        </div>
-                                                    )}
-                                                    {chosenDetails.account_number && (
-                                                        <div>
-                                                            <span className="text-zinc-400 text-[9px] uppercase tracking-widest">Account Number</span>
-                                                            <p className="text-white font-black break-all">{chosenDetails.account_number}</p>
-                                                        </div>
-                                                    )}
-                                                    {chosenDetails.instructions && (
-                                                        <div>
-                                                            <span className="text-zinc-400 text-[9px] uppercase tracking-widest">Instructions</span>
-                                                            <p className="text-white text-xs mt-1">{chosenDetails.instructions}</p>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
-                                            <button 
-                                                disabled={depositForm.processing}
-                                                className="w-full py-5 rounded-2xl bg-zinc-900 text-white font-black text-xs uppercase tracking-widest shadow-xl hover:bg-zinc-800 transition-all disabled:opacity-50"
-                                            >
-                                                Create Deposit Request
-                                            </button>
-                                            <p className="text-[10px] text-zinc-500 text-center font-medium">
-                                                After transfer, upload your proof of payment to complete the deposit.
-                                            </p>
-                                        </>
-                                    )}
-                                </div>
-                            </form>
-                        </motion.div>
-                        </motion.div>
-                    )}
+            <PageHeader
+                title={t('nav_wallet')}
+                subtitle={t('wallet_subtitle')}
+                actions={isMarketer && (
+                    <button type="button" onClick={() => setShowWithdraw(true)} className={btn.secondary}>
+                        <FiMinus className="h-4 w-4" /> {t('wallet_cash_out')}
+                    </button>
+                )}
+            />
 
-                    {showWithdraw && (
-                        <motion.section 
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className="bg-white rounded-[3rem] p-10 border border-zinc-200 shadow-xl shadow-zinc-200/40"
-                        >
-                            <div className="flex items-center justify-between mb-8">
-                                <h3 className="text-2xl font-black text-zinc-900">Withdrawal Terminal</h3>
-                                <button onClick={() => setShowWithdraw(false)} className="text-zinc-300 hover:text-zinc-500 transition-colors">Close</button>
-                            </div>
+            <div className="rounded-2xl bg-zinc-900 p-6 text-white">
+                <p className="text-sm text-zinc-400">{t('dash_balance')}</p>
+                <p className="mt-1 text-4xl font-bold tracking-tight">{formatUSD(Number(user.balance || 0))}</p>
+                <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-white/10 pt-4 text-sm sm:grid-cols-4">
+                    <div><dt className="text-zinc-400">{t('wallet_total_deposited')}</dt><dd className="font-semibold">{formatUSD(Number(totals.deposited))}</dd></div>
+                    <div><dt className="text-zinc-400">{t('wallet_total_spent')}</dt><dd className="font-semibold">{formatUSD(Number(totals.spent))}</dd></div>
+                    {(isMarketer || Number(totals.contract_earnings) > 0) && <div><dt className="text-zinc-400">{t('wallet_earnings')}</dt><dd className="font-semibold">{formatUSD(Number(totals.contract_earnings))}</dd></div>}
+                    {(isMarketer || Number(totals.withdrawn) > 0) && <div><dt className="text-zinc-400">{t('wallet_withdrawn')}</dt><dd className="font-semibold">{formatUSD(Number(totals.withdrawn))}</dd></div>}
+                </dl>
+            </div>
 
-                            <form onSubmit={submitWithdrawal} className="grid md:grid-cols-2 gap-8">
-                                <div className="space-y-6">
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-4">Method</label>
-                                        <select 
-                                            value={withdrawalForm.data.method}
-                                            onChange={e => withdrawalForm.setData('method', e.target.value)}
-                                            className="w-full bg-zinc-50 border-2 border-zinc-100 rounded-2xl px-6 py-4 font-black text-zinc-900 focus:outline-none focus:border-emerald-500 appearance-none"
-                                        >
-                                            <option value="ecocash">EcoCash</option>
-                                            <option value="innbucks">InnBucks</option>
-                                            <option value="bank">Bank Transfer</option>
-                                            <option value="paypal">PayPal</option>
-                                        </select>
-                                    </div>
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-4">Amount to Extract (USD)</label>
-                                        <input 
-                                            type="number" step="0.01" min="1" required
-                                            value={withdrawalForm.data.amount}
-                                            onChange={e => withdrawalForm.setData('amount', e.target.value)}
-                                            className="w-full bg-zinc-50 border-2 border-zinc-100 rounded-2xl px-6 py-4 font-black text-zinc-900 focus:outline-none focus:border-emerald-500 transition-all"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="space-y-6">
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-4">Destination Account</label>
-                                        <input 
-                                            type="text" required
-                                            value={withdrawalForm.data.reference}
-                                            onChange={e => withdrawalForm.setData('reference', e.target.value)}
-                                            placeholder="Wallet number or Bank details"
-                                            className="w-full bg-zinc-50 border-2 border-zinc-100 rounded-2xl px-6 py-4 font-black text-zinc-900 focus:outline-none focus:border-emerald-500 transition-all"
-                                        />
-                                    </div>
-                                    <button 
-                                        disabled={withdrawalForm.processing}
-                                        className="w-full py-5 rounded-2xl bg-amber-600 text-white font-black text-xs uppercase tracking-widest shadow-xl hover:bg-amber-700 transition-all disabled:opacity-50"
-                                    >
-                                        Request Withdrawal
-                                    </button>
-                                </div>
-                            </form>
-                        </motion.section>
-                    )}
-                </AnimatePresence>
-
-                {/* Pending Manual Deposits - POP Submission */}
-                {transactions.data && (
-                    (() => {
-                        // Only MANUAL pending deposits need proof. is_gateway is
-                        // computed per-transaction on the server (Paynow poll-URL
-                        // reference or an always-gateway method); fall back to the
-                        // method set for safety.
-                        const pendingManualDeposits = (transactions.data ?? []).filter(
-                            t => t.type === 'deposit' && t.status === 'pending'
-                                && !(t as any).is_gateway && !gatewaySet.has(t.method ?? '')
-                        );
-                        
-                        return pendingManualDeposits.length > 0 ? (
-                            <section className="bg-amber-50 rounded-[3rem] p-10 border-2 border-amber-200 shadow-xl shadow-amber-100/40">
-                                <div className="flex items-center justify-between mb-8">
-                                    <div className="flex items-center gap-3">
-                                        <FaExclamationCircle className="text-amber-600 text-2xl" />
-                                        <div>
-                                            <h3 className="text-2xl font-black text-zinc-900">Pending Proof of Payment</h3>
-                                            <p className="text-[10px] font-black text-amber-600 uppercase tracking-widest mt-1">Complete your manual deposit by uploading proof</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-6">
-                                    {pendingManualDeposits.map((transaction) => (
-                                        <div key={transaction.id} className="bg-white rounded-2xl p-6 border border-amber-100">
-                                            <div className="flex items-center justify-between mb-6">
-                                                <div>
-                                                    <p className="text-sm font-black text-zinc-900">
-                                                        Deposit of <span className="text-emerald-600">${Number(transaction.amount).toFixed(2)}</span> via {transaction.method}
-                                                    </p>
-                                                    <p className="text-[10px] text-zinc-400 uppercase tracking-widest mt-1">
-                                                        Created {new Date(transaction.created_at).toLocaleDateString()}
-                                                    </p>
-                                                </div>
-                                                <span className="px-4 py-2 rounded-full bg-amber-100 text-amber-700 text-[10px] font-black uppercase tracking-widest">
-                                                    Awaiting Proof
-                                                </span>
+            <div className="mt-6 grid gap-6 lg:grid-cols-5">
+                {/* DOM order is the mobile order (proofs, add money, history);
+                    on desktop add money is pinned to the right column. */}
+                {pendingManualDeposits.length > 0 && (
+                    <div className="min-w-0 lg:col-span-3 lg:col-start-1">
+                        <Panel title={t('wallet_proof_title')} description={t('wallet_proof_subtitle')} className="border-amber-300 bg-amber-50/40">
+                            <ul className="space-y-4">
+                                {pendingManualDeposits.map((tx) => (
+                                    <li key={tx.id} className="rounded-xl border border-amber-200 bg-white p-4">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div>
+                                                <p className="font-medium text-zinc-900">{t('wallet_proof_row', { amount: formatUSD(Number(tx.amount)), method: tx.method ?? '' })}</p>
+                                                <p className="text-xs text-zinc-500">{new Date(tx.created_at).toLocaleString()}{tx.reference_code ? ` · ${tx.reference_code}` : ''}</p>
                                             </div>
-
-                                            <form onSubmit={(e) => {
-                                                e.preventDefault();
-                                                proofForm.setData({
-                                                    transaction_id: String(transaction.id),
-                                                    proof_file: proofForm.data.proof_file
-                                                });
-                                                submitProof(e);
-                                            }} className="space-y-4">
-                                                <div className="space-y-2">
-                                                    <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest ml-4">
-                                                        Upload Proof of Payment (Receipt/Screenshot)
-                                                    </label>
-                                                    <input 
-                                                        type="file" 
-                                                        accept="image/*"
-                                                        required
-                                                        onChange={(e) => proofForm.setData('proof_file', e.target.files?.[0] || null)}
-                                                        className="w-full bg-zinc-50 border-2 border-dashed border-amber-300 rounded-2xl px-6 py-4 text-zinc-600 focus:outline-none focus:border-emerald-500 transition-all"
-                                                    />
-                                                    <p className="text-[9px] text-zinc-400">PNG, JPG or GIF (max 5MB). Clearly show transaction details.</p>
-                                                </div>
-                                                <button 
-                                                    type="submit"
-                                                    className="w-full py-4 rounded-2xl bg-amber-600 text-white font-black text-xs uppercase tracking-widest shadow-xl hover:bg-amber-700 transition-all"
-                                                >
-                                                    Submit Proof of Payment
-                                                </button>
-                                            </form>
+                                            <Badge tone="amber">{t('wallet_awaiting_proof')}</Badge>
                                         </div>
+                                        <form onSubmit={(e) => { e.preventDefault(); submitProof(tx.id); }} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                                            <label className="flex flex-1 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-amber-300 px-3 py-2.5 text-sm text-zinc-600 hover:border-amber-400">
+                                                <FiUpload className="h-4 w-4 shrink-0 text-amber-700" />
+                                                <span className="truncate">{proofFiles[tx.id]?.name ?? t('wallet_choose_screenshot')}</span>
+                                                <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
+                                                    onChange={(e) => setProofFiles((f) => ({ ...f, [tx.id]: e.target.files?.[0] ?? null }))} />
+                                            </label>
+                                            <button type="submit" disabled={!proofFiles[tx.id] || proofSubmitting === tx.id} className={btn.primary}>
+                                                {proofSubmitting === tx.id ? t('wallet_submitting') : t('wallet_send_proof')}
+                                            </button>
+                                        </form>
+                                        <p className="mt-1.5 text-xs text-zinc-500">{t('wallet_proof_hint')}</p>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Panel>
+                    </div>
+                )}
+                <div className="min-w-0 lg:col-span-2 lg:col-start-4 lg:row-span-2 lg:row-start-1">
+                    <Panel title={t('wallet_add_money')} className="lg:sticky lg:top-24">
+                        <form onSubmit={submitDeposit} className="space-y-5">
+                            {onlineMethods.length > 0 && (
+                                <div>
+                                    <p className="mb-2 text-sm font-medium text-zinc-800">{t('wallet_pay_online')} <span className="font-normal text-zinc-500">· {t('wallet_instant')}</span></p>
+                                    <div className="grid grid-cols-2 gap-2">{onlineMethods.map(([k, l]) => <MethodButton key={k} k={k} label={l} />)}</div>
+                                </div>
+                            )}
+                            {manualMethods.length > 0 && (
+                                <div>
+                                    <p className="mb-2 text-sm font-medium text-zinc-800">
+                                        {t('wallet_pay_manually')} <span className="font-normal text-zinc-500">· {t('wallet_manual_hint')}</span>
+                                        {bonusPercent > 0 && <span className="ml-1"><Badge tone="green">+{bonusPercent}%</Badge></span>}
+                                    </p>
+                                    <div className="grid grid-cols-2 gap-2">{manualMethods.map(([k, l]) => <MethodButton key={k} k={k} label={l} />)}</div>
+                                </div>
+                            )}
+
+                            <Field label={t('wallet_amount_usd')} htmlFor="deposit-amount" error={depositForm.errors.amount}>
+                                <input id="deposit-amount" type="number" step="0.01" min="1" required inputMode="decimal"
+                                    value={depositForm.data.amount} onChange={(e) => depositForm.setData('amount', e.target.value)} className={inputClass} />
+                                <div className="mt-2 flex flex-wrap gap-2">
+                                    {QUICK_AMOUNTS.map((a) => (
+                                        <button key={a} type="button" onClick={() => depositForm.setData('amount', String(a))}
+                                            className={cn('rounded-lg border px-3 py-1 text-sm font-medium', depositForm.data.amount === String(a) ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-zinc-200 text-zinc-700 hover:border-zinc-300')}>
+                                            ${a}
+                                        </button>
                                     ))}
                                 </div>
-                            </section>
-                        ) : null;
-                    })()
-                )}
+                            </Field>
 
-                {/* Transaction Table */}
-                <section className="bg-white rounded-[3rem] p-10 border border-zinc-200 shadow-xl shadow-zinc-200/40">
-                    <div className="flex items-center justify-between mb-10">
-                        <div>
-                            <h3 className="text-2xl font-black text-zinc-900 tracking-tight">Financial History</h3>
-                            <p className="text-zinc-500 text-[10px] font-black uppercase tracking-widest mt-1">Audit log of all wallet movements</p>
-                        </div>
-                        <FaHistory className="text-zinc-200 text-2xl" />
-                    </div>
-
-                    <div className="space-y-4">
-                        {(transactions.data ?? []).length === 0 && (
-                            <p className="text-center py-20 text-zinc-400 font-bold italic">No financial activity recorded yet.</p>
-                        )}
-                        {(transactions.data ?? []).map((t) => {
-                            const statusOverride = t.status ? statusThemeOverrides[t.status] : undefined;
-                            const theme = statusOverride ?? typeThemes[t.type] ?? { icon: FaClock, color: 'text-zinc-400', bg: 'bg-zinc-50' };
-                            const Icon = theme.icon;
-                            // Only unresolved/failed transactions get a badge — a completed one
-                            // is self-evident from its color and doesn't need a label.
-                            const isUnsettled = Boolean(statusOverride);
-                            const amountColor = isUnsettled ? 'text-zinc-400' : (t.amount >= 0 ? 'text-emerald-600' : 'text-zinc-900');
-                            return (
-                                <div key={t.id} className="flex items-center gap-6 p-6 rounded-[2rem] border border-zinc-50 hover:bg-zinc-50 transition-all group">
-                                    <div className={`h-14 w-14 rounded-2xl flex items-center justify-center text-xl shadow-sm ${theme.bg} ${theme.color}`}>
-                                        <Icon />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex items-center gap-2">
-                                            <p className="font-black text-zinc-900 truncate group-hover:text-zinc-600 transition-colors uppercase tracking-tight text-sm">{t.description || t.type}</p>
-                                            {statusOverride && (
-                                                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-widest ${statusOverride.badge}`}>
-                                                    {statusOverride.badgeText}
-                                                </span>
+                            {isPaynowMethod ? (
+                                depositForm.data.method !== 'paynow' ? (
+                                    <Field label={t('wallet_mobile_number')} htmlFor="deposit-phone"
+                                        hint={depositForm.data.method === 'innbucks' ? t('wallet_innbucks_hint') : depositForm.data.method === 'omari' ? t('wallet_omari_hint') : t('wallet_ussd_hint')}>
+                                        <input id="deposit-phone" type="tel" required inputMode="tel" placeholder="0771234567"
+                                            value={depositForm.data.phone} onChange={(e) => depositForm.setData('phone', e.target.value)} className={inputClass} />
+                                    </Field>
+                                ) : (
+                                    <p className="flex gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-sm text-emerald-900"><FiInfo className="mt-0.5 h-4 w-4 shrink-0" /> {t('wallet_paynow_redirect')}</p>
+                                )
+                            ) : (
+                                <>
+                                    {bonusPreview !== null && (
+                                        <p className="rounded-xl bg-emerald-50 px-3 py-2.5 text-sm text-emerald-900">
+                                            {t('wallet_bonus_preview', { amount: formatUSD(depositAmount), bonus: formatUSD(bonusPreview) })}
+                                        </p>
+                                    )}
+                                    {chosenDetails ? (
+                                        <div className="space-y-2 rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm">
+                                            <p className="font-medium text-zinc-900">{t('wallet_send_to', { method: chosenDetails.label })}</p>
+                                            {chosenDetails.account_name && <p className="text-zinc-600">{t('wallet_account_name')}: <strong className="text-zinc-900">{chosenDetails.account_name}</strong></p>}
+                                            {chosenDetails.account_number && (
+                                                <button type="button" onClick={() => copy(chosenDetails.account_number!)} className="flex w-full items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-left">
+                                                    <span className="break-all font-mono font-semibold text-zinc-900">{chosenDetails.account_number}</span>
+                                                    <FiCopy className="h-4 w-4 shrink-0 text-zinc-400" />
+                                                </button>
                                             )}
+                                            {chosenDetails.instructions && <p className="whitespace-pre-line text-zinc-600">{chosenDetails.instructions}</p>}
                                         </div>
-                                        <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mt-1">{new Date(t.created_at).toLocaleDateString()} · {t.type.replace('_', ' ')}</p>
-                                        {t.reference_code && (
-                                            <p className="text-[10px] font-mono text-zinc-300 mt-0.5 select-all">{t.reference_code}</p>
-                                        )}
-                                    </div>
-                                    <div className={`text-xl font-black ${amountColor} ${isUnsettled ? 'line-through' : ''}`}>
-                                        {t.amount >= 0 ? '+' : '-'}{formatUSD(Math.abs(Number(t.amount)))}
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </section>
-            </div>
-        </AuthenticatedLayout>
-    );
-}
+                                    ) : (
+                                        <p className="text-sm text-zinc-500">{t('wallet_no_details')}</p>
+                                    )}
+                                    <ol className="list-decimal space-y-1 pl-5 text-sm text-zinc-600">
+                                        <li>{t('wallet_manual_step1')}</li>
+                                        <li>{t('wallet_manual_step2')}</li>
+                                        <li>{t('wallet_manual_step3')}</li>
+                                    </ol>
+                                </>
+                            )}
 
-function StatCard({ label, value }: { label: string; value: string }) {
-    return (
-        <div className="bg-white rounded-[2rem] p-8 border border-zinc-200 shadow-xl shadow-zinc-200/40 group hover:-translate-y-1 transition-all">
-            <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2">{label}</p>
-            <p className="text-2xl font-black text-zinc-900 tracking-tighter">{value}</p>
-        </div>
+                            <button type="submit" disabled={depositForm.processing} className={cn(btn.primary, 'w-full py-3')}>
+                                {isPaynowMethod ? t('wallet_pay_now_cta') : t('wallet_manual_cta')}
+                            </button>
+                        </form>
+                    </Panel>
+                </div>
+                <div className="min-w-0 lg:col-span-3 lg:col-start-1">
+                    <Panel title={t('wallet_history')} bodyClassName="p-0">
+                        {(transactions.data ?? []).length === 0 ? (
+                            <div className="p-5"><Empty text={t('dash_tx_empty')} /></div>
+                        ) : (
+                            <ul className="divide-y divide-zinc-100">
+                                {transactions.data.map((tx) => {
+                                    const u = tx.status ? unsettled[tx.status] : undefined;
+                                    const amount = Number(tx.amount);
+                                    const incoming = amount >= 0;
+                                    return (
+                                        <li key={tx.id} className="flex items-center gap-3 px-5 py-3">
+                                            <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
+                                                u ? (u.tone === 'red' ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-700') : incoming ? 'bg-emerald-50 text-emerald-700' : 'bg-zinc-100 text-zinc-600')}>
+                                                {u ? <FiClock className="h-4 w-4" /> : incoming ? <FiArrowDownLeft className="h-4 w-4" /> : <FiArrowUpRight className="h-4 w-4" />}
+                                            </span>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center gap-2">
+                                                    <p className="truncate text-sm font-medium text-zinc-900">{tx.description || tx.type.replace(/_/g, ' ')}</p>
+                                                    {u && <Badge tone={u.tone}>{t(u.key)}</Badge>}
+                                                </div>
+                                                <p className="truncate text-xs text-zinc-500">
+                                                    {new Date(tx.created_at).toLocaleDateString()} · {tx.type.replace(/_/g, ' ')}
+                                                    {tx.reference_code && <span className="font-mono"> · {tx.reference_code}</span>}
+                                                </p>
+                                            </div>
+                                            <span className={cn('shrink-0 text-sm font-semibold', u ? 'text-zinc-400 line-through' : incoming ? 'text-emerald-700' : 'text-zinc-900')}>
+                                                {incoming ? '+' : '−'}{formatUSD(Math.abs(amount))}
+                                            </span>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        )}
+                    </Panel>
+                </div>
+            </div>
+
+            <Modal open={showWithdraw} onClose={() => setShowWithdraw(false)} title={t('wallet_cash_out')}>
+                <form onSubmit={submitWithdrawal} className="space-y-4">
+                    <p className="text-sm text-zinc-600">{t('wallet_withdraw_body', { balance: formatUSD(Number(user.balance || 0)) })}</p>
+                    <Field label={t('wallet_withdraw_method')} htmlFor="wd-method" error={withdrawalForm.errors.method}>
+                        <select id="wd-method" value={withdrawalForm.data.method} onChange={(e) => withdrawalForm.setData('method', e.target.value)} className={inputClass}>
+                            <option value="ecocash">EcoCash</option>
+                            <option value="innbucks">InnBucks</option>
+                            <option value="bank">{t('wallet_bank_transfer')}</option>
+                            <option value="paypal">PayPal</option>
+                        </select>
+                    </Field>
+                    <Field label={t('wallet_amount_usd')} htmlFor="wd-amount" error={withdrawalForm.errors.amount}>
+                        <input id="wd-amount" type="number" step="0.01" min="1" required inputMode="decimal" value={withdrawalForm.data.amount} onChange={(e) => withdrawalForm.setData('amount', e.target.value)} className={inputClass} />
+                    </Field>
+                    <Field label={t('wallet_destination')} htmlFor="wd-ref" hint={t('wallet_destination_hint')} error={withdrawalForm.errors.reference}>
+                        <input id="wd-ref" type="text" required value={withdrawalForm.data.reference} onChange={(e) => withdrawalForm.setData('reference', e.target.value)} className={inputClass} />
+                    </Field>
+                    <button type="submit" disabled={withdrawalForm.processing} className={cn(btn.primary, 'w-full')}>{t('wallet_request_withdrawal')}</button>
+                </form>
+            </Modal>
+        </AuthenticatedLayout>
     );
 }

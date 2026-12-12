@@ -1,7 +1,7 @@
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
-import { Users, ShoppingCart, Activity, DollarSign, Ticket, CreditCard, Box, PieChart, UserCheck, FileText, Sparkles, Loader2, RefreshCw, ShieldAlert, Bot } from 'lucide-react';
+import { Users, ShoppingCart, Activity, DollarSign, Ticket, CreditCard, Box, PieChart, UserCheck, FileText, Sparkles, Loader2, RefreshCw, ShieldAlert, Bot, Megaphone, GraduationCap } from 'lucide-react';
 import { AreaChart, Area, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useTranslation } from '@/lib/i18n';
 
@@ -250,34 +250,79 @@ export default function AdminDashboard({ stats, recent_orders, pending_proofs, d
                     {!summary && !summaryError && summaryLoading && <p className="text-xs text-gray-500">{t('ai_loading')}</p>}
                 </div>
 
-                {/* Stats Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-                    <StatCard label={t('total_users')} value={stats.users} icon={Users} href={route('admin.users.index')} colorClass="bg-blue-50 text-blue-600" />
-                    <StatCard label={t('total_orders')} value={stats.orders} icon={ShoppingCart} href={route('admin.orders.index')} colorClass="bg-brand-green/10 text-brand-green" />
-                    <StatCard label={t('active_orders')} value={stats.active_orders} icon={Activity} href={route('admin.orders.index') + '?status=processing'} colorClass="bg-brand-orange/10 text-brand-orange" />
-                    <StatCard label={t('revenue')} value={`$${Number(stats.revenue).toFixed(2)}`} icon={DollarSign} href={route('admin.revenue')} colorClass="bg-zinc-100 text-zinc-900" />
-                    <StatCard label={t('open_tickets')} value={stats.open_tickets} icon={Ticket} href={route('admin.tickets.index')} colorClass="bg-red-50 text-red-600" badge={stats.open_tickets} />
-                    <StatCard label={t('today_revenue')} value={`$${Number(stats.today_revenue).toFixed(2)}`} icon={DollarSign} colorClass="bg-brand-green/10 text-brand-green" />
-                    <StatCard label={t('month_revenue')} value={`$${Number(stats.month_revenue).toFixed(2)}`} icon={DollarSign} colorClass="bg-brand-green/10 text-brand-green" />
-                    <StatCard label={t('services')} value={stats.services} icon={Box} href={route('admin.services.index')} colorClass="bg-indigo-50 text-indigo-600" />
-                    {/* AI spend, so a jump is noticed on the day rather than on
-                        the bill. The subtitle shows how much of the prompt is
-                        being served from cache — near 0% means the system
-                        prompt is being re-billed in full on every message. */}
-                    {stats.ai && (
-                        <StatCard
-                            label="AI cost (month)"
-                            value={`$${Number(stats.ai.month_cost).toFixed(2)}`}
-                            subtitle={`$${Number(stats.ai.today_cost).toFixed(2)} today · ${stats.ai.month_requests} calls · ${stats.ai.cache_hit_percent}% cached`}
-                            icon={Bot}
-                            colorClass="bg-purple-50 text-purple-600"
-                        />
-                    )}
-                    <StatCard label={t('pending_deposits')} value={stats.pending_deposits} icon={CreditCard} href={route('admin.transactions.index') + '?status=pending&type=deposit'} colorClass="bg-brand-orange/10 text-brand-orange" badge={stats.pending_deposits} />
-                    <StatCard label={t('pending_withdrawals')} value={stats.pending_withdrawals} icon={CreditCard} href={route('admin.transactions.index') + '?status=pending&type=withdrawal'} colorClass="bg-red-50 text-red-600" badge={stats.pending_withdrawals} />
-                    <StatCard label={t('pending_marketer_apps')} value={(stats as any).pending_marketers} icon={UserCheck} href={route('admin.marketers.index') + '?status=pending'} colorClass="bg-brand-green/10 text-brand-green" badge={(stats as any).pending_marketers} />
-                    <StatCard label={t('available_contracts')} value={(stats as any).total_contracts} icon={FileText} href={route('admin.contracts.index')} colorClass="bg-indigo-50 text-indigo-600" />
-                </div>
+                {/* Needs attention: queues someone has to act on. Only
+                    non-zero items show, so an empty row means all clear. */}
+                {(() => {
+                    const st = stats as any;
+                    const queue = [
+                        { n: st.pending_deposits, label: t('pending_deposits'), href: route('admin.transactions.index') + '?status=pending&type=deposit', icon: CreditCard },
+                        { n: st.pending_withdrawals, label: t('pending_withdrawals'), href: route('admin.transactions.index') + '?status=pending&type=withdrawal', icon: CreditCard },
+                        { n: st.pending_adverts, label: t('admin_adverts_to_setup'), href: route('admin.adverts.index') + '?status=pending_setup', icon: Megaphone },
+                        { n: st.open_tickets, label: t('open_tickets'), href: route('admin.tickets.index'), icon: Ticket },
+                        { n: st.pending_marketers, label: t('pending_marketer_apps'), href: route('admin.marketers.index') + '?status=pending', icon: UserCheck },
+                        { n: pending_proofs.length, label: t('admin_proofs_to_review'), href: '#pending-proofs', icon: FileText },
+                    ].filter((q) => Number(q.n) > 0);
+                    return (
+                        <section>
+                            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-500">{t('admin_needs_attention')}</h2>
+                            {queue.length === 0 ? (
+                                <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{t('admin_all_clear')}</p>
+                            ) : (
+                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                                    {queue.map((q) => {
+                                        const body = (
+                                            <>
+                                                <q.icon className="h-4 w-4 text-amber-700" />
+                                                <p className="mt-2 text-2xl font-bold text-gray-900">{q.n}</p>
+                                                <p className="text-xs font-medium text-amber-900">{q.label}</p>
+                                            </>
+                                        );
+                                        const cls = 'rounded-xl border border-amber-200 bg-amber-50 p-4 transition hover:border-amber-400';
+                                        return q.href.startsWith('#')
+                                            ? <a key={q.label} href={q.href} className={cls}>{body}</a>
+                                            : <Link key={q.label} href={q.href} className={cls}>{body}</Link>;
+                                    })}
+                                </div>
+                            )}
+                        </section>
+                    );
+                })()}
+
+                {/* This month's money, by product line */}
+                <section>
+                    <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-500">{t('admin_this_month')}</h2>
+                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                        <StatCard label={t('admin_advert_revenue')} value={`$${Number((stats as any).advert_month_revenue ?? 0).toFixed(2)}`} subtitle={t('admin_live_adverts', { count: (stats as any).live_adverts ?? 0 })} icon={Megaphone} href={route('admin.adverts.index')} colorClass="bg-brand-green/10 text-brand-green" />
+                        <StatCard label={t('admin_course_revenue')} value={`$${Number((stats as any).course_month_revenue ?? 0).toFixed(2)}`} subtitle={t('admin_enrolments', { count: (stats as any).course_month_enrollments ?? 0 })} icon={GraduationCap} href={route('admin.courses.index')} colorClass="bg-indigo-50 text-indigo-600" />
+                        <StatCard label={t('admin_order_revenue')} value={`$${Number(stats.month_revenue).toFixed(2)}`} subtitle={`$${Number(stats.today_revenue).toFixed(2)} ${t('admin_today')}`} icon={DollarSign} href={route('admin.revenue')} colorClass="bg-zinc-100 text-zinc-900" />
+                        {stats.ai ? (
+                            <StatCard
+                                label={t('admin_ai_cost')}
+                                value={`$${Number(stats.ai.month_cost).toFixed(2)}`}
+                                subtitle={`$${Number(stats.ai.today_cost).toFixed(2)} ${t('admin_today')} · ${stats.ai.month_requests} calls · ${stats.ai.cache_hit_percent}% cached`}
+                                icon={Bot}
+                                colorClass="bg-purple-50 text-purple-600"
+                            />
+                        ) : (
+                            <StatCard label={t('revenue')} value={`$${Number(stats.revenue).toFixed(2)}`} icon={DollarSign} href={route('admin.revenue')} colorClass="bg-zinc-100 text-zinc-900" />
+                        )}
+                    </div>
+                </section>
+
+                {/* Platform totals: context, not alarms */}
+                <section className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-gray-200 bg-gray-200 sm:grid-cols-4">
+                    {[
+                        { label: t('total_users'), value: stats.users, href: route('admin.users.index') },
+                        { label: t('active_orders'), value: stats.active_orders, href: route('admin.orders.index') + '?status=processing' },
+                        { label: t('services'), value: stats.services, href: route('admin.services.index') },
+                        { label: t('available_contracts'), value: (stats as any).total_contracts, href: route('admin.contracts.index') },
+                    ].map((m) => (
+                        <Link key={m.label} href={m.href} className="bg-white px-4 py-3 hover:bg-gray-50">
+                            <p className="text-xs text-gray-500">{m.label}</p>
+                            <p className="text-lg font-semibold text-gray-900">{m.value}</p>
+                        </Link>
+                    ))}
+                </section>
 
                 {/* Charts Row */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -383,7 +428,7 @@ export default function AdminDashboard({ stats, recent_orders, pending_proofs, d
                                             <p className="text-sm font-medium text-zinc-900 truncate group-hover:text-brand-green transition-colors">{u.name}</p>
                                             <p className="text-xs text-zinc-500 truncate">{u.email}</p>
                                         </div>
-                                        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded bg-zinc-100 text-zinc-600">{u.role}</span>
+                                        <span className="text-xs uppercase font-bold tracking-wider px-2 py-1 rounded bg-zinc-100 text-zinc-600">{u.role}</span>
                                     </Link>
                                 ))}
                             </div>
@@ -393,7 +438,7 @@ export default function AdminDashboard({ stats, recent_orders, pending_proofs, d
 
                 {/* Pending Proofs */}
                 {pending_proofs.length > 0 && (
-                    <div className="rounded-xl border border-brand-orange/30 bg-brand-orange/5 p-6 shadow-sm">
+                    <div id="pending-proofs" className="scroll-mt-6 rounded-xl border border-brand-orange/30 bg-brand-orange/5 p-6 shadow-sm">
                         <h2 className="text-base font-semibold text-brand-orange mb-4 flex items-center gap-2">
                             <span className="flex h-2 w-2 rounded-full bg-brand-orange"></span>
                                 {t('pending_proof_subs')} ({pending_proofs.length})
@@ -405,7 +450,7 @@ export default function AdminDashboard({ stats, recent_orders, pending_proofs, d
                                         <div className="overflow-hidden pr-3">
                                             <p className="text-sm font-semibold text-zinc-900 truncate">{p.marketer?.name}</p>
                                             <p className="text-xs text-zinc-500 truncate">{p.contract_application?.contract?.title}</p>
-                                            <p className="text-[10px] font-bold uppercase tracking-wider text-brand-orange mt-1">{p.contract_application?.contract?.platform}</p>
+                                            <p className="text-xs font-bold uppercase tracking-wider text-brand-orange mt-1">{p.contract_application?.contract?.platform}</p>
                                         </div>
                                         <a href={p.proof_url} target="_blank" rel="noopener" className="shrink-0 text-xs font-semibold text-brand-green hover:text-brand-green/80 px-3 py-1.5 rounded-lg border border-brand-green/20 bg-brand-green/5 hover:bg-brand-green/10 transition-colors">
                                             {t('review')}

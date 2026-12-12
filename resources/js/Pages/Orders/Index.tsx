@@ -17,7 +17,7 @@ interface Props extends PageProps {
     filters: { status?: string; search?: string }
 }
 
-const STATUS_OPTIONS = ['', 'pending', 'processing', 'completed', 'cancelled', 'failed']
+const STATUS_OPTIONS = ['', 'pending', 'processing', 'in_progress', 'completed', 'partial', 'cancelled', 'refunded', 'failed']
 const statusColors: Record<string, string> = {
     pending: 'bg-amber-100 text-amber-800',
     processing: 'bg-blue-100 text-blue-800',
@@ -46,10 +46,10 @@ export default function OrdersIndex({ orders, filters }: Props) {
         new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
     return (
-        <AuthenticatedLayout header={<h2 className="text-xl font-black text-zinc-900">{t('orders')}</h2>}>
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold text-zinc-900">{t('orders')}</h2>}>
             <Head title={t('orders')} />
 
-            <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+            <div className="space-y-6">
                 {/* Filter bar */}
                 <div className="flex flex-wrap items-center gap-3">
                     <div className="relative flex-1 min-w-[200px]">
@@ -106,7 +106,7 @@ export default function OrdersIndex({ orders, filters }: Props) {
                                 <thead className="bg-zinc-50">
                                     <tr>
                                         {[t('order_id'), t('service'), t('link'), t('quantity'), t('charge'), t('status'), t('date'), ''].map((h, i) => (
-                                            <th key={i} className="px-5 py-3.5 text-left text-[11px] font-black uppercase tracking-wider text-zinc-400">{h}</th>
+                                            <th key={i} className="px-5 py-3.5 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{h}</th>
                                         ))}
                                     </tr>
                                 </thead>
@@ -151,7 +151,7 @@ export default function OrdersIndex({ orders, filters }: Props) {
                                     <div className="mt-3 flex items-center justify-between border-t border-zinc-50 pt-3 text-xs">
                                         <span className="font-mono text-zinc-400">#{o.id}</span>
                                         <span className="text-zinc-500">{Number(o.quantity).toLocaleString()} · {fmtDate(o.created_at)}</span>
-                                        <span className="font-black text-zinc-900">${Number(o.charge).toFixed(2)}</span>
+                                        <span className="font-semibold text-zinc-900">${Number(o.charge).toFixed(2)}</span>
                                     </div>
                                 </Link>
                             ))}
@@ -164,11 +164,11 @@ export default function OrdersIndex({ orders, filters }: Props) {
                     <div className="flex items-center justify-center gap-2">
                         {orders.prev_page_url ? (
                             <Link href={orders.prev_page_url} preserveScroll className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-bold text-zinc-700 transition-colors hover:bg-zinc-50">
-                                <FaChevronLeft className="text-[10px]" /> {t('previous')}
+                                <FaChevronLeft className="text-xs" /> {t('previous')}
                             </Link>
                         ) : (
                             <span className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-100 px-4 py-2 text-sm font-bold text-zinc-300">
-                                <FaChevronLeft className="text-[10px]" /> {t('previous')}
+                                <FaChevronLeft className="text-xs" /> {t('previous')}
                             </span>
                         )}
                         <span className="px-3 text-sm font-medium text-zinc-500">
@@ -176,11 +176,11 @@ export default function OrdersIndex({ orders, filters }: Props) {
                         </span>
                         {orders.next_page_url ? (
                             <Link href={orders.next_page_url} preserveScroll className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-bold text-zinc-700 transition-colors hover:bg-zinc-50">
-                                {t('next')} <FaChevronRight className="text-[10px]" />
+                                {t('next')} <FaChevronRight className="text-xs" />
                             </Link>
                         ) : (
                             <span className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-100 px-4 py-2 text-sm font-bold text-zinc-300">
-                                {t('next')} <FaChevronRight className="text-[10px]" />
+                                {t('next')} <FaChevronRight className="text-xs" />
                             </span>
                         )}
                     </div>

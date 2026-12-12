@@ -95,7 +95,7 @@ export default function ContractShow({ contract }: Props) {
                                 <div className="space-y-1">
                                     <h1 className="text-2xl font-bold text-zinc-900 leading-tight">{contract.title}</h1>
                                     <div className="flex flex-wrap items-center gap-3 text-sm text-zinc-500">
-                                        <span className="inline-flex items-center gap-1.5 font-bold text-brand-green uppercase tracking-widest">{contract.platform}</span>
+                                        <span className="inline-flex items-center gap-1.5 font-bold text-brand-green uppercase tracking-wide">{contract.platform}</span>
                                         <span>·</span>
                                         <span className="inline-flex items-center gap-1.5"><Clock className="w-4 h-4" /> Posted {new Date(contract.created_at).toLocaleDateString()}</span>
                                         {contract.deadline_at && (
@@ -106,7 +106,7 @@ export default function ContractShow({ contract }: Props) {
                                         )}
                                     </div>
                                 </div>
-                                <div className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border ${
+                                <div className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide border ${
                                     contract.status === 'open' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                                     contract.status === 'filled' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                                     'bg-zinc-100 text-zinc-700 border-zinc-200'
@@ -131,7 +131,7 @@ export default function ContractShow({ contract }: Props) {
                             
                             <div className="space-y-4">
                                 {contract.applications.length === 0 && (
-                                    <div className="p-12 text-center bg-white rounded-2xl border border-zinc-200 border-dashed">
+                                    <div className="p-6 text-center bg-white rounded-2xl border border-zinc-200 border-dashed">
                                         <Users className="h-12 w-12 text-zinc-200 mx-auto mb-4" />
                                         <p className="text-zinc-500 font-medium">No marketers have applied to this contract yet.</p>
                                     </div>
@@ -152,13 +152,13 @@ export default function ContractShow({ contract }: Props) {
                                                         <p className="text-xs text-zinc-500">{app.marketer?.email}</p>
                                                     </div>
                                                 </div>
-                                                <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest border ${statusColors[app.status]}`}>
+                                                <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide border ${statusColors[app.status]}`}>
                                                     {app.status}
                                                 </span>
                                             </div>
 
                                             <div className="bg-zinc-50 p-5 rounded-xl border border-zinc-100 mb-4">
-                                                <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                                                <p className="text-xs font-bold text-zinc-400 uppercase tracking-wide mb-2 flex items-center gap-1.5">
                                                     <Info className="w-3 h-3" /> Marketer Pitch
                                                 </p>
                                                 <p className="text-sm text-zinc-700 whitespace-pre-wrap leading-relaxed">
@@ -182,7 +182,7 @@ export default function ContractShow({ contract }: Props) {
                     {/* Sidebar Stats */}
                     <div className="space-y-6">
                         <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-                            <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-widest mb-6">Business Partner</h3>
+                            <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-wide mb-6">Business Partner</h3>
                             <div className="flex items-center gap-4 mb-6">
                                 <div className="h-12 w-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-xl border border-amber-100">
                                     {(contract.business?.company_name || contract.business?.name || 'B').charAt(0).toUpperCase()}
@@ -201,7 +201,7 @@ export default function ContractShow({ contract }: Props) {
                         </div>
 
                         <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm space-y-4">
-                            <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-widest mb-2">Contract Financials</h3>
+                            <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-wide mb-2">Contract Financials</h3>
                             <div className="flex items-center justify-between">
                                 <span className="text-zinc-500 text-sm">Budget</span>
                                 <span className="text-zinc-900 font-bold font-mono text-lg">${Number(contract.budget).toFixed(2)}</span>

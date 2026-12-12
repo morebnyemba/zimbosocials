@@ -4,6 +4,7 @@ namespace App\WhatsApp\Persistence;
 
 use App\Models\WhatsAppAccount;
 use App\Models\WhatsAppMessage;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
  * Reads/writes the unified WhatsApp transcript and provides idempotency:
@@ -21,16 +22,36 @@ class MessageStore
             return 0;
         }
 
-        $row = WhatsAppMessage::create([
-            'wa_phone' => $msg['from'] ?? '',
-            'direction' => 'in',
-            'wa_message_id' => $waId,
-            'msg_type' => $msg['type'] ?? 'text',
-            'body' => $msg['text'] ?? null,
-            'payload' => $msg['raw'] ?? null,
-        ]);
+        // The exists() check above is only a fast path. Meta retries a slow
+        // delivery while the first copy is still in flight, so two requests can
+        // both pass it; the unique index on wa_message_id is what actually
+        // decides. Losing that race is a duplicate, not an error — throwing here
+        // used to abort the whole webhook batch and drop the other messages.
+        try {
+            $row = WhatsAppMessage::create([
+                'wa_phone' => $msg['from'] ?? '',
+                'direction' => 'in',
+                'wa_message_id' => $waId,
+                'msg_type' => $msg['type'] ?? 'text',
+                'body' => $msg['text'] ?? null,
+                'payload' => $msg['raw'] ?? null,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            return 0;
+        }
 
         return (int) $row->id;
+    }
+
+    /** Remove an inbound row that was recorded but could not be queued. */
+    public function forgetInbound(int $id): void
+    {
+        try {
+            WhatsAppMessage::where('id', $id)->where('direction', 'in')->delete();
+        } catch (\Throwable) {
+            // Best effort: if the database is the thing that's down, there's
+            // nothing more useful to do here.
+        }
     }
 
     public function recordOutbound(string $phone, string $body, array $meta = [], ?string $waMessageId = null): void

@@ -95,7 +95,7 @@ export default function PortfolioCaption() {
 
                 <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-4">
                     <div>
-                        <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">
+                        <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">
                             {t('ai_portfolio_title')}
                         </label>
                         <input
@@ -109,7 +109,7 @@ export default function PortfolioCaption() {
 
                     <div className="grid gap-4 md:grid-cols-2">
                         <div>
-                            <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">
+                            <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">
                                 {t('ai_portfolio_platform')}
                             </label>
                             <select
@@ -124,7 +124,7 @@ export default function PortfolioCaption() {
                         </div>
 
                         <div>
-                            <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">
+                            <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">
                                 {t('ai_portfolio_tone')}
                             </label>
                             <input
@@ -163,7 +163,7 @@ export default function PortfolioCaption() {
                                 return (
                                     <div key={key} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm space-y-3">
                                         <div className="flex items-center justify-between">
-                                            <span className="text-xs font-bold uppercase tracking-widest text-gray-500">
+                                            <span className="text-xs font-bold uppercase tracking-wide text-gray-500">
                                                 {t(label)}
                                             </span>
                                             <button

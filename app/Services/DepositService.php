@@ -7,6 +7,7 @@ use App\Models\ManualPaymentDetail;
 use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\User;
+use App\WhatsApp\Order\OrderResumeService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -103,7 +104,7 @@ class DepositService
         // crediting.
         if ($credited) {
             try {
-                app(\App\WhatsApp\Order\OrderResumeService::class)
+                app(OrderResumeService::class)
                     ->afterDepositCredited($transaction);
             } catch (\Throwable $e) {
                 Log::warning('WhatsApp deposit-credited notice failed', [
@@ -247,7 +248,7 @@ class DepositService
      * rejection path (gateway failure, admin manual reject) should tell the
      * user their deposit didn't go through, not just credited ones.
      */
-    public function reject(Transaction $transaction, string $source = 'system', ?string $notes = null): bool
+    public function reject(Transaction $transaction, string $source = 'system', ?string $notes = null, ?string $customerReason = null): bool
     {
         if ($transaction->status !== 'pending') {
             return false;
@@ -273,7 +274,10 @@ class DepositService
             (int) $transaction->user_id,
             'deposit_rejected',
             'Deposit Rejected',
-            'Your deposit request has been rejected. No funds were deducted.',
+            // A reason tells the customer what to fix (unreadable proof,
+            // wrong amount) instead of leaving them to open a ticket.
+            'Your deposit request has been rejected. No funds were deducted.'
+                .($customerReason ? " Reason: {$customerReason}" : ''),
             ['transaction_id' => $transaction->id]
         );
 
@@ -288,7 +292,7 @@ class DepositService
     private function notifyWhatsAppDepositFailed(Transaction $transaction, bool $expired): void
     {
         try {
-            app(\App\WhatsApp\Order\OrderResumeService::class)
+            app(OrderResumeService::class)
                 ->afterDepositFailed($transaction, $expired);
         } catch (\Throwable $e) {
             Log::warning('WhatsApp deposit-failed notice failed', [

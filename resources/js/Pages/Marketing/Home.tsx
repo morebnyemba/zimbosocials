@@ -1,620 +1,256 @@
 import MarketingLayout from "@/Layouts/MarketingLayout"
-import { Button } from "@/Components/ui/button"
-import { Input } from "@/Components/ui/input"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/Components/ui/card"
-import TestimonialsSection from "@/Components/TestimonialsSection"
-import FaqSection from "@/Components/FaqSection"
-import AnimatedCounter from "@/Components/AnimatedCounter"
-import { PageProps } from "@/types"
-import { motion, useReducedMotion } from "framer-motion"
+import { useTranslation } from "@/lib/i18n"
 import { Link, usePage } from "@inertiajs/react"
-import { useEffect, useState, useMemo } from "react"
-import {
-  FiArrowRight,
-  FiBarChart2,
-  FiBell,
-  FiBriefcase,
-  FiCheckCircle,
-  FiClock,
-  FiDollarSign,
-  FiEye,
-  FiLock,
-  FiRadio,
-  FiShield,
-  FiStar,
-  FiTrendingUp,
-  FiUsers,
-  FiZap,
-} from "react-icons/fi"
-import {
-  FaFacebookF,
-  FaInstagram,
-  FaTelegram,
-  FaTiktok,
-  FaWhatsapp,
-  FaXTwitter,
-  FaYoutube,
-} from "react-icons/fa6"
+import { FaWhatsapp } from "react-icons/fa6"
+import { FiArrowRight, FiBarChart2, FiCheck, FiGift, FiTrendingUp } from "react-icons/fi"
+import { LuGraduationCap } from "react-icons/lu"
+import { AdvertPackage, ProofFigures, ProofStrip, PackageCard, whatsappLink } from "@/Components/Marketing/AdvertBlocks"
+import { EXAMPLE_ADS, ExampleTag, PhoneFrame, SponsoredPost } from "@/Components/Marketing/AdMockup"
+import { Container, CtaBand, Eyebrow, FaqList, HeroGlow, SectionHeading, TownsTicker, mkt } from "@/Components/Marketing/Kit"
 
-import { fallbackServices, fallbackCategories } from "@/lib/constants"
-import { Service } from "@/lib/types"
-
-
-type HomeStats = {
-  services: number
-  categories: number
+type CourseTeaser = {
+  slug: string
+  title: string
+  summary: string | null
+  cover_image: string | null
+  price: number
+  lessons_count: number
 }
 
 type Props = {
-  activityServices: Service[]
-  categories: string[]
-  stats?: HomeStats
+  packages: AdvertPackage[]
+  courses: CourseTeaser[]
+  platforms: string[]
+  proof: ProofFigures
 }
 
+export default function Home({ packages, courses, proof }: Props) {
+  const { t } = useTranslation()
+  const whatsapp = (usePage().props as any).contact?.whatsapp as string | undefined
+  const signedIn = Boolean((usePage().props as any).auth?.user)
+  const fromPrice = packages.length ? Math.min(...packages.map((p) => p.price)) : null
 
-
-const sectionViewport = { once: true, amount: 0.2 }
-
-const sectionVariants = {
-  hidden: { opacity: 0, y: 36 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.7,
-      staggerChildren: 0.1,
-      delayChildren: 0.08,
-    },
-  },
-}
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 24, scale: 0.98 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { duration: 0.55 },
-  },
-}
-
-// Motion-reduced fallbacks: fade only, no transform/stagger (avoids vestibular discomfort).
-const reducedSectionVariants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: 0.2, staggerChildren: 0 } },
-}
-const reducedItemVariants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: 0.2 } },
-}
-
-export default function Home() {
-  const { props } = usePage<PageProps<Props>>()
-  const reduceMotion = useReducedMotion()
-  const sv = reduceMotion ? reducedSectionVariants : sectionVariants
-  const iv = reduceMotion ? reducedItemVariants : itemVariants
-  const servicePool = useMemo(() => props.activityServices.length > 0 ? props.activityServices : fallbackServices, [props.activityServices])
-  const displayCategories = props.categories.length > 0 ? props.categories : fallbackCategories
-  const stats = props.stats ?? { services: 0, categories: 0 }
-  const servicesValue = stats.services > 0 ? stats.services : 500
-  const platformsValue = stats.categories > 0 ? stats.categories : displayCategories.length
-  const heroMetrics = [
-    { label: "Services Available", value: servicesValue, suffix: "+" },
-    { label: "Average Setup Time", value: "< 2 mins", suffix: "" },
-    { label: "Platforms Supported", value: platformsValue, suffix: "" },
-  ]
-
-  const homeStructuredData: Array<Record<string, unknown>> = [
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: "Zimbo Socials",
-      url: "https://zimsocials.co.zw",
-      potentialAction: {
-        "@type": "ViewAction",
-        target: "https://zimsocials.co.zw/services",
-      },
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "ItemList",
-      name: "Popular Social Growth Services",
-      itemListElement: servicePool.slice(0, 8).map((service: Service, index: number) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name: service.name,
-      })),
-    },
-  ]
-
-  const categoryLabel = (category: string) => {
-    if (category === "twitter") return "X / Twitter"
-    if (category === "whatsapp") return "WhatsApp"
-    return category.charAt(0).toUpperCase() + category.slice(1)
-  }
-
-  const categoryIcon = (category: string) => {
-    switch (category.toLowerCase()) {
-      case "instagram":
-        return <FaInstagram className="h-6 w-6" />
-      case "youtube":
-        return <FaYoutube className="h-6 w-6" />
-      case "facebook":
-        return <FaFacebookF className="h-6 w-6" />
-      case "twitter":
-        return <FaXTwitter className="h-6 w-6" />
-      case "telegram":
-        return <FaTelegram className="h-6 w-6" />
-      case "tiktok":
-        return <FaTiktok className="h-6 w-6" />
-      case "whatsapp":
-        return <FaWhatsapp className="h-6 w-6" />
-      default:
-        return <FiTrendingUp className="h-6 w-6" />
-    }
-  }
+  const steps = [1, 2, 3, 4].map((n) => ({ title: t(`home_step${n}_title`), body: t(`home_step${n}_body`) }))
+  const faqs = [1, 2, 3, 4, 5, 6].map((n) => ({ q: t(`home_faq${n}_q`), a: t(`home_faq${n}_a`) }))
 
   return (
     <MarketingLayout
-      title="Zimbo Socials - Zimbabwe's #1 SMM Growth Platform"
-      description="Zimbabwe's trusted SMM platform for Instagram, TikTok, YouTube, Facebook, X, Telegram, and WhatsApp channel growth with transparent pricing and fast support."
+      title={t("home_seo_title")}
+      description={t("home_seo_description")}
       seoPath="/"
-      keywords={["Zimbabwe SMM", "social media growth", "Instagram followers", "TikTok views", "WhatsApp channel followers"]}
-      structuredData={homeStructuredData}
+      keywords={["advertise in Zimbabwe", "Facebook ads Zimbabwe", "Instagram ads Zimbabwe", "social media marketing Zimbabwe", "monetise Facebook page"]}
+      structuredData={[
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+        },
+      ]}
     >
+      {/* ── Hero: the offer on the left, what it looks like on the right ── */}
+      <section className="relative overflow-hidden bg-brand-ink text-white">
+        <HeroGlow />
+        <Container className="relative grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8 lg:pb-24 lg:pt-20">
+          <div>
+            <Eyebrow tone="dark">{t("mk_hero_eyebrow")}</Eyebrow>
+            <h1 className="mt-5 font-display text-[2.75rem] font-extrabold leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
+              {t("mk_hero_title_a")} <span className="text-brand-gold">{t("mk_hero_title_b")}</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75 sm:text-xl">{t("mk_hero_sub")}</p>
 
-      <section className="relative overflow-hidden border-b border-zinc-950 bg-gradient-to-br from-white via-amber-50 to-emerald-50">
-        <motion.div
-          animate={reduceMotion ? undefined : { y: [0, -10, 0], scale: [1, 1.04, 1] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-          className="pointer-events-none absolute -top-24 left-8 h-72 w-72 rounded-full bg-emerald-300/40 blur-3xl"
-        />
-        <motion.div
-          animate={reduceMotion ? undefined : { y: [0, 14, 0], x: [0, -12, 0] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-          className="pointer-events-none absolute right-0 top-10 h-72 w-72 rounded-full bg-red-300/30 blur-3xl"
-        />
-        <motion.div
-          animate={reduceMotion ? undefined : { y: [0, -8, 0], x: [0, 10, 0] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-          className="pointer-events-none absolute bottom-0 left-1/3 h-52 w-52 rounded-full bg-amber-300/40 blur-3xl"
-        />
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href={route("marketing.advertising")} className={mkt.primary}>
+                {fromPrice !== null ? t("home_cta_packages_from", { price: fromPrice.toFixed(0) }) : t("home_cta_packages")}
+                <FiArrowRight className="h-5 w-5" />
+              </Link>
+              {whatsapp && (
+                <a href={whatsappLink(whatsapp, t("wa_prefill_advertise"))} target="_blank" rel="noreferrer" className={mkt.outlineDark}>
+                  <FaWhatsapp className="h-5 w-5 text-[#25D366]" /> {t("chat_on_whatsapp")}
+                </a>
+              )}
+            </div>
 
-        <div className="relative mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="grid items-center gap-10 lg:grid-cols-[1.2fr_0.8fr]">
-            <motion.div
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -32 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={sectionViewport}
-              transition={{ duration: reduceMotion ? 0.2 : 0.7 }}
-            >
-              <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-zinc-950 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-950 shadow-sm">
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white">
-                  <FiZap className="h-3 w-3" />
-                </span>
-                Zimbabwe's Trusted SMM Platform
-              </p>
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[0.95rem] text-white/80">
+              {[t("mk_trust_budget"), t("home_point_report"), t("home_point_pay")].map((p) => (
+                <li key={p} className="flex items-center gap-2">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-gold text-brand-ink"><FiCheck className="h-3 w-3" strokeWidth={3} /></span>
+                  {p}
+                </li>
+              ))}
+            </ul>
 
-              <h1 className="text-4xl font-extrabold tracking-tight text-zinc-950 sm:text-5xl lg:text-6xl">
-                Grow louder with <span className="text-emerald-600">real momentum</span>,
-                <span className="text-red-600"> visible trust</span>, and
-                <span className="text-amber-500"> measurable reach</span>.
-              </h1>
-              <p className="mt-5 max-w-2xl text-base text-zinc-700 sm:text-lg">
-                Launch campaigns in minutes for Instagram, YouTube, TikTok, Facebook, X, and Telegram.
-                Transparent pricing, responsive support, and reliable order tracking.
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button render={<Link href={route("marketing.services")} />} nativeButton={false} className="h-10 gap-2 bg-zinc-950 px-5 text-white transition duration-300 hover:-translate-y-1 hover:bg-zinc-800 hover:shadow-xl">
-                  Explore Services
-                  <FiArrowRight className="h-4 w-4" />
-                </Button>
-                <Button render={<Link href={route("register")} />} nativeButton={false} variant="outline" className="h-10 border-red-600 px-5 text-red-600 transition duration-300 hover:-translate-y-1 hover:bg-red-600 hover:text-white">
-                  Create Account
-                </Button>
-              </div>
-
-              <div className="mt-6 flex flex-wrap gap-4 text-sm text-zinc-700">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 shadow-sm"><FiShield className="h-4 w-4 text-emerald-600" /> Secure checkout</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 shadow-sm"><FiZap className="h-4 w-4 text-amber-500" /> Fast delivery</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 shadow-sm"><FiClock className="h-4 w-4 text-red-600" /> 24/7 support</span>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 32, rotate: 1.5 }}
-              whileInView={{ opacity: 1, x: 0, rotate: 0 }}
-              viewport={sectionViewport}
-              transition={{ duration: reduceMotion ? 0.2 : 0.8 }}
-              whileHover={reduceMotion ? undefined : { y: -6 }}
-            >
-            <Card className="border-zinc-950 bg-zinc-950 text-white shadow-2xl backdrop-blur">
-              <CardHeader>
-                <CardTitle className="text-white">Quick Start</CardTitle>
-                <CardDescription className="text-zinc-300">Get your first order live in under 2 minutes.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="flex items-center gap-3">
-                  <div className="flex -space-x-3">
-                    {[1, 2, 3, 4].map((i) => (
-                      <div key={i} className={`flex h-10 w-10 items-center justify-center rounded-full border-2 border-zinc-950 bg-gradient-to-br text-sm font-bold text-white shadow-sm ${i === 1 ? 'from-emerald-400 to-emerald-600' : i === 2 ? 'from-amber-400 to-amber-600' : i === 3 ? 'from-red-400 to-red-600' : 'from-blue-400 to-blue-600'}`}>
-                        {['T', 'C', 'M', 'R'][i-1]}
-                      </div>
-                    ))}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1 text-amber-400">
-                      {[1, 2, 3, 4, 5].map((i) => (
-                        <FiStar key={i} className="h-4 w-4 fill-current" />
-                      ))}
-                    </div>
-                    <p className="mt-0.5 text-sm font-medium text-zinc-300">Trusted by 5,000+ creators</p>
-                  </div>
-                </div>
-                
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3 text-sm font-medium text-zinc-300">
-                    <FiCheckCircle className="h-5 w-5 text-emerald-500" /> Instant activation
-                  </div>
-                  <div className="flex items-center gap-3 text-sm font-medium text-zinc-300">
-                    <FiCheckCircle className="h-5 w-5 text-amber-500" /> Automated delivery
-                  </div>
-                  <div className="flex items-center gap-3 text-sm font-medium text-zinc-300">
-                    <FiCheckCircle className="h-5 w-5 text-red-500" /> Local payment methods
-                  </div>
-                </div>
-              </CardContent>
-              <CardFooter className="gap-2">
-                <Button render={<Link href={route("login")} />} nativeButton={false} variant="outline" className="flex-1 border-white text-white hover:bg-white hover:text-zinc-950">Login</Button>
-                <Button render={<Link href={route("register")} />} nativeButton={false} className="flex-1 bg-gradient-to-r from-emerald-600 via-amber-400 to-red-600 text-white transition duration-300 hover:scale-[1.02]">Start Now</Button>
-              </CardFooter>
-            </Card>
-            </motion.div>
+            <ProofStrip proof={proof} tone="dark" className="mt-10 border-t border-white/10 pt-8" />
           </div>
+
+          {/* Example advert in a phone, with what the customer gets around it. */}
+          <div className="relative mx-auto w-full max-w-[17rem] sm:max-w-[21rem]">
+            <ExampleTag className="absolute -top-3 left-1/2 z-20 -translate-x-1/2">{t("mk_example_label")}</ExampleTag>
+            <PhoneFrame className="rotate-[2deg]">
+              <SponsoredPost ad={EXAMPLE_ADS[0]} label={t("mk_example_label")} />
+            </PhoneFrame>
+
+            <div className="absolute -left-6 top-1/3 z-20 hidden w-56 -rotate-[4deg] rounded-2xl bg-white p-3 text-brand-ink shadow-2xl sm:-left-20 sm:block">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#128C7E]">
+                <FaWhatsapp className="h-3.5 w-3.5" /> {t("mk_chip_message_from")}
+              </p>
+              <p className="mt-1.5 rounded-xl rounded-tl-sm bg-[#DCF8C6] px-3 py-2 text-sm leading-snug">{t("mk_chip_message")}</p>
+            </div>
+
+            <div className="absolute -bottom-6 -right-4 z-20 w-52 rotate-[3deg] rounded-2xl bg-brand-orange p-4 text-white shadow-2xl sm:-right-12">
+              <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-white/80">
+                <FiBarChart2 className="h-3.5 w-3.5" /> {t("mk_chip_report_title")}
+              </p>
+              <p className="mt-1 font-display text-lg font-bold leading-tight">{t("mk_chip_report_body")}</p>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <TownsTicker label={t("mk_towns_label")} />
+
+      {/* ── Example adverts ── */}
+      <section className="py-20 sm:py-24">
+        <Container>
+          <SectionHeading eyebrow={t("mk_examples_eyebrow")} title={t("mk_examples_title")} subtitle={t("mk_examples_sub")} />
+        </Container>
+        {/* Swipe on phones, grid on desktop. */}
+        <div className="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-6 sm:px-6 lg:mx-auto lg:grid lg:max-w-7xl lg:grid-cols-4 lg:overflow-visible lg:px-8 [&::-webkit-scrollbar]:hidden">
+          {EXAMPLE_ADS.map((ad, i) => (
+            <div key={ad.key} className={`w-[16.5rem] shrink-0 snap-center lg:w-auto ${i % 2 ? "lg:mt-10" : ""}`}>
+              <PhoneFrame>
+                <SponsoredPost ad={ad} label={t("mk_example_label")} />
+              </PhoneFrame>
+            </div>
+          ))}
+        </div>
+        <Container>
+          <p className="mt-4 text-sm text-zinc-500">{t("mk_examples_note")}</p>
+        </Container>
+      </section>
+
+      {/* ── How it works ── */}
+      <section className="bg-white py-20 sm:py-24">
+        <Container>
+          <SectionHeading eyebrow={t("mk_steps_eyebrow")} title={t("home_steps_title")} />
+          <ol className="mt-12 grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4 lg:gap-6">
+            {steps.map((s, i) => (
+              <li key={s.title} className="relative">
+                <div className="flex items-center gap-4">
+                  <span className="font-display text-5xl font-extrabold leading-none text-brand-orange sm:text-6xl">{String(i + 1).padStart(2, "0")}</span>
+                  {i < steps.length - 1 && <span aria-hidden className="hidden h-px flex-1 bg-brand-ink/15 lg:block" />}
+                </div>
+                <h3 className="mt-4 font-display text-xl font-bold text-brand-ink sm:text-2xl">{s.title}</h3>
+                <p className="mt-2 text-[0.95rem] leading-relaxed text-zinc-600">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </section>
+
+      {/* ── Packages ── */}
+      <section className="py-20 sm:py-24">
+        <Container>
+          <SectionHeading
+            eyebrow={t("mk_packages_eyebrow")}
+            title={t("ads_packages_title")}
+            subtitle={t("ads_subtitle")}
+            action={
+              <Link href={route("marketing.advertising")} className="inline-flex items-center gap-2 font-semibold text-brand-ink hover:text-brand-orange">
+                {t("mk_packages_compare")} <FiArrowRight className="h-4 w-4" />
+              </Link>
+            }
+          />
+        </Container>
+        {/* Swipe row on phones (most popular first in view), grid from tablet up. */}
+        <div className="mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 pt-4 sm:mx-auto sm:grid sm:max-w-7xl sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-6 lg:grid-cols-4 lg:px-8 [&::-webkit-scrollbar]:hidden">
+          {packages.map((p) => (
+            <div key={p.key} className="w-[82%] shrink-0 snap-center sm:w-auto">
+              <PackageCard pkg={p} whatsapp={whatsapp} />
+            </div>
+          ))}
         </div>
       </section>
 
-      <motion.section
-        className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8"
-        variants={sv}
-        initial="hidden"
-        whileInView="visible"
-        viewport={sectionViewport}
-      >
-        <motion.div className="mb-8 grid gap-4 sm:grid-cols-3" variants={sv}>
-          {heroMetrics.map((metric) => (
-            <motion.div key={metric.label} variants={iv} whileHover={{ y: -8 }}>
-            <Card className="group overflow-hidden border-zinc-950 transition-transform duration-300 hover:shadow-xl">
-              <div className="h-1 bg-gradient-to-r from-emerald-600 via-amber-400 to-red-600" />
-              <CardHeader>
-                <CardDescription className="text-zinc-600">{metric.label}</CardDescription>
-                <CardTitle className="text-2xl font-bold text-zinc-950 group-hover:text-emerald-700">
-                  <AnimatedCounter value={metric.value} suffix={metric.suffix} />
-                </CardTitle>
-              </CardHeader>
-            </Card>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold text-zinc-950">Popular Platforms</h2>
-            <p className="text-sm text-zinc-700">Pick a channel and launch your growth strategy.</p>
-          </div>
-          <Link href={route("marketing.services")} className="text-sm font-semibold text-red-600 hover:text-zinc-950">
-            View all services
-          </Link>
-        </div>
-
-        <motion.div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" variants={sv}>
-          {displayCategories.map((category, index) => (
-            <motion.div key={category} variants={iv} whileHover={{ y: -6, scale: 1.01 }}>
-              <Link
-                href={`${route("marketing.services")}?category=${category}`}
-                className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-white p-6 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07)] transition-all duration-300 hover:shadow-2xl"
-              >
-                <div className={`absolute -inset-[1px] -z-10 rounded-3xl opacity-20 transition-opacity duration-300 group-hover:opacity-100 bg-gradient-to-br ${index % 3 === 0 ? "from-emerald-400 to-emerald-600" : index % 3 === 1 ? "from-amber-400 to-amber-600" : "from-red-400 to-red-600"}`} />
-                <div className="absolute inset-[1px] -z-10 rounded-[23px] bg-white transition-colors duration-300 group-hover:bg-zinc-50/50" />
-                <div className="flex items-center gap-4">
-                  <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl shadow-sm transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3 ${index % 3 === 0 ? "bg-emerald-50 text-emerald-600" : index % 3 === 1 ? "bg-amber-50 text-amber-600" : "bg-red-50 text-red-600"}`}>
-                    {categoryIcon(category)}
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-zinc-950 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-zinc-950 group-hover:to-zinc-600">{categoryLabel(category)}</h3>
-                    <p className="mt-0.5 text-sm font-medium text-zinc-500">Premium Growth</p>
-                  </div>
-                </div>
-                <div className="mt-8 flex flex-1 items-end justify-between">
-                  <div className="flex -space-x-2">
-                    <div className={`h-8 w-8 rounded-full border-2 border-white bg-gradient-to-br opacity-80 ${index % 3 === 0 ? "from-emerald-300 to-emerald-500" : index % 3 === 1 ? "from-amber-300 to-amber-500" : "from-red-300 to-red-500"}`} />
-                    <div className="h-8 w-8 rounded-full border-2 border-white bg-zinc-200" />
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-zinc-100 text-[10px] font-bold text-zinc-600">+</div>
-                  </div>
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-full bg-zinc-50 text-zinc-400 transition-colors duration-300 group-hover:text-white ${index % 3 === 0 ? "group-hover:bg-emerald-600" : index % 3 === 1 ? "group-hover:bg-amber-500" : "group-hover:bg-red-600"}`}>
-                    <FiArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-0.5" />
-                  </div>
-                </div>
+      {/* ── More ways to grow ── */}
+      <section className="pb-20 sm:pb-24">
+        <Container>
+          <SectionHeading eyebrow={t("mk_more_eyebrow")} title={t("mk_more_title")} />
+          <div className="mt-12 grid gap-5 lg:grid-cols-3">
+            {/* Courses: the biggest tile, listing real published courses. */}
+            <div className="relative flex flex-col overflow-hidden rounded-[1.75rem] bg-brand-ink p-7 text-white sm:p-9 lg:col-span-2">
+              <LuGraduationCap aria-hidden className="absolute -right-8 -top-8 h-48 w-48 text-white/5" />
+              <Eyebrow tone="dark">{t("home_offer_learn_title")}</Eyebrow>
+              <h3 className="mt-3 max-w-lg font-display text-3xl font-bold leading-tight sm:text-4xl">{t("home_courses_title")}</h3>
+              <p className="mt-3 max-w-lg text-white/70">{t("home_offer_learn_body")}</p>
+              {courses.length > 0 && (
+                <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
+                  {courses.map((c) => (
+                    <li key={c.slug}>
+                      <Link href={route("courses.show", c.slug)} className="group flex items-center gap-4 py-4">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/10">
+                          {c.cover_image ? <img src={c.cover_image} alt="" loading="lazy" className="h-full w-full object-cover" /> : <LuGraduationCap className="h-5 w-5 text-brand-gold" />}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold group-hover:text-brand-gold">{c.title}</span>
+                          <span className="block text-sm text-white/55">{t("courses_lessons_count", { count: c.lessons_count })}</span>
+                        </span>
+                        <span className="font-display text-lg font-bold">{c.price > 0 ? `$${c.price.toFixed(0)}` : t("courses_free")}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Link href={route("courses.index")} className={`${mkt.light} mt-8 self-start`}>
+                {t("home_offer_learn_cta")} <FiArrowRight className="h-4 w-4" />
               </Link>
-            </motion.div>
-          ))}
-        </motion.div>
-      </motion.section>
+            </div>
 
-      <motion.section
-        className="bg-zinc-950 py-14 text-white"
-        variants={sv}
-        initial="hidden"
-        whileInView="visible"
-        viewport={sectionViewport}
-      >
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 text-center">
-          <h2 className="text-3xl font-bold">Why Trust Zimbo Socials?</h2>
-          <p className="text-sm text-zinc-300">Built for Zimbabwe's creators, businesses, and growth professionals.</p>
-        </div>
-        <motion.div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" variants={sv}>
-          {[
-            {
-              title: "Fast Delivery",
-              desc: "Most services begin within minutes so your campaigns gain momentum quickly.",
-              icon: <FiZap className="h-5 w-5 text-emerald-400" />,
-            },
-            {
-              title: "Secure & Private",
-              desc: "We never ask for passwords and your account safety remains protected.",
-              icon: <FiLock className="h-5 w-5 text-red-400" />,
-            },
-            {
-              title: "Transparent Pricing",
-              desc: "Competitive rates with no hidden fees and clear quantity limits.",
-              icon: <FiDollarSign className="h-5 w-5 text-amber-300" />,
-            },
-            {
-              title: "Local Support",
-              desc: "Zimbabwe-focused support to help with deposits, orders, and account setup.",
-              icon: <FiUsers className="h-5 w-5 text-white" />,
-            },
-          ].map((item) => (
-            <motion.div key={item.title} variants={iv} whileHover={{ y: -8 }}>
-            <Card className="border-zinc-700 bg-zinc-900 text-white transition-transform duration-300 hover:border-amber-300 hover:shadow-2xl">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">{item.icon}{item.title}</CardTitle>
-                <CardDescription className="text-zinc-300">{item.desc}</CardDescription>
-              </CardHeader>
-            </Card>
-            </motion.div>
-          ))}
-        </motion.div>
-        </div>
-      </motion.section>
+            <div className="grid gap-5">
+            <Link href={signedIn ? route("dashboard") : route("register")} className="group flex flex-col rounded-[1.75rem] bg-white p-7 ring-1 ring-brand-ink/10 transition hover:ring-brand-ink/30">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-cream text-brand-ink"><FiTrendingUp className="h-5 w-5" /></span>
+              <h3 className="mt-5 font-display text-2xl font-bold text-brand-ink">{t("home_offer_grow_title")}</h3>
+              <p className="mt-2 flex-1 leading-relaxed text-zinc-600">{t("home_offer_grow_body")}</p>
+              <span className="mt-5 inline-flex items-center gap-2 font-semibold text-brand-orange group-hover:gap-3">{t("home_offer_grow_cta")} <FiArrowRight className="h-4 w-4" /></span>
+            </Link>
 
-      {/* We removed the Live Broadcasting section as the live ticker is now in the header */}
+            <Link href={route("marketing.referral-program")} className="group flex flex-col rounded-[1.75rem] bg-brand-gold p-7 text-brand-ink transition hover:brightness-95">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/60"><FiGift className="h-5 w-5" /></span>
+              <h3 className="mt-5 font-display text-2xl font-bold">{t("mk_referral_title")}</h3>
+              <p className="mt-2 flex-1 leading-relaxed text-brand-ink/75">{t("mk_referral_body")}</p>
+              <span className="mt-5 inline-flex items-center gap-2 font-semibold group-hover:gap-3">{t("mk_referral_cta")} <FiArrowRight className="h-4 w-4" /></span>
+            </Link>
+            </div>
+          </div>
+        </Container>
+      </section>
 
-      <motion.section
-        className="bg-gradient-to-r from-emerald-600 via-amber-400 to-red-600 py-14"
-        variants={sv}
-        initial="hidden"
-        whileInView="visible"
-        viewport={sectionViewport}
-      >
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 text-center">
-          <h2 className="text-3xl font-bold text-white">Getting Started</h2>
-          <p className="text-sm text-white/90">Three simple steps to begin growing your social presence.</p>
-        </div>
-        <motion.div className="grid gap-4 md:grid-cols-3" variants={sv}>
-          {[
-            {
-              n: "1",
-              title: "Register Your Account",
-              desc: "Create your free account in seconds with basic details.",
-              grad: "from-emerald-600 to-amber-500",
-            },
-            {
-              n: "2",
-              title: "Select Services",
-              desc: "Choose your platform, service, and quantity based on your goals.",
-              grad: "from-red-600 to-amber-500",
-            },
-            {
-              n: "3",
-              title: "Track & Grow",
-              desc: "Monitor progress in real time and scale campaigns confidently.",
-              grad: "from-emerald-600 to-red-600",
-            },
-          ].map((step) => (
-            <motion.div key={step.n} variants={iv} whileHover={{ y: -8, scale: 1.01 }}>
-            <Card className="border-white/20 bg-white/10 text-center backdrop-blur-md transition-all duration-300 hover:bg-white/20 hover:shadow-xl">
-              <CardHeader>
-                <div className={`mx-auto mb-1 inline-flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br ${step.grad} text-lg font-bold text-white shadow-lg`}>
-                  {step.n}
-                </div>
-                <CardTitle className="text-base text-white">{step.title}</CardTitle>
-                <CardDescription className="text-white/80">{step.desc}</CardDescription>
-              </CardHeader>
-            </Card>
-            </motion.div>
-          ))}
-        </motion.div>
-        </div>
-      </motion.section>
+      {/* ── FAQ ── */}
+      <section className="bg-white py-20 sm:py-24">
+        <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <SectionHeading eyebrow={t("mk_faq_eyebrow")} title={t("home_faq_title")} />
+            {whatsapp && (
+              <a href={whatsappLink(whatsapp, t("wa_prefill_advertise"))} target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-2 font-semibold text-brand-ink hover:text-brand-orange">
+                <FaWhatsapp className="h-5 w-5 text-[#25D366]" /> {t("mk_faq_more")}
+              </a>
+            )}
+          </div>
+          <FaqList items={faqs} />
+        </Container>
+      </section>
 
-      <motion.section
-        className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8"
-        variants={sv}
-        initial="hidden"
-        whileInView="visible"
-        viewport={sectionViewport}
-      >
-        <div className="mb-6 text-center">
-          <h2 className="text-2xl font-bold text-zinc-950">Earn as a Marketer</h2>
-          <p className="text-sm text-zinc-700">Monetize your audience with campaign opportunities and tracked payouts.</p>
-        </div>
-        <motion.div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" variants={sv}>
-          {[
-            {
-              title: "Discover Contracts",
-              desc: "Access campaigns that match your page audience and engagement profile.",
-              icon: <FiBriefcase className="h-5 w-5 text-emerald-600" />,
-            },
-            {
-              title: "Guaranteed Payments",
-              desc: "Transparent payout flow with clear approval stages for each campaign.",
-              icon: <FiCheckCircle className="h-5 w-5 text-red-600" />,
-            },
-            {
-              title: "Performance Tracking",
-              desc: "Measure campaign output and earnings directly from your dashboard.",
-              icon: <FiBarChart2 className="h-5 w-5 text-amber-500" />,
-            },
-            {
-              title: "Dedicated Support",
-              desc: "Work with a team that helps you execute campaigns smoothly.",
-              icon: <FiUsers className="h-5 w-5 text-zinc-900" />,
-            },
-          ].map((item) => (
-            <motion.div key={item.title} variants={iv} whileHover={{ y: -8 }}>
-            <Card className="border-zinc-950 transition-transform duration-300 hover:shadow-xl">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">{item.icon}{item.title}</CardTitle>
-                <CardDescription className="text-zinc-700">{item.desc}</CardDescription>
-              </CardHeader>
-            </Card>
-            </motion.div>
-          ))}
-        </motion.div>
-        <div className="mt-5 text-center">
-          <Button render={<Link href={route("register")} />} nativeButton={false} className="h-10 bg-zinc-950 px-5 text-white transition duration-300 hover:-translate-y-1 hover:bg-red-600">Become a Marketer</Button>
-        </div>
-      </motion.section>
-
-      <motion.section
-        className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8"
-        variants={sv}
-        initial="hidden"
-        whileInView="visible"
-        viewport={sectionViewport}
-      >
-        <motion.div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]" variants={sv}>
-          <motion.div variants={iv} whileHover={{ y: -8 }}>
-          <Card className="border-zinc-950 bg-zinc-950 text-white shadow-2xl">
-            <CardHeader>
-              <CardTitle className="text-2xl">Launch Campaigns on Premium Pages</CardTitle>
-              <CardDescription className="text-zinc-300">
-                Reach qualified audiences through high-engagement Zimbabwe creator networks with clear reporting.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm text-white">
-              <p className="inline-flex items-center gap-2"><FiCheckCircle className="h-4 w-4 text-emerald-400" /> Access verified high-traffic pages</p>
-              <p className="inline-flex items-center gap-2"><FiCheckCircle className="h-4 w-4 text-red-400" /> Partner with established content creators</p>
-              <p className="inline-flex items-center gap-2"><FiCheckCircle className="h-4 w-4 text-amber-300" /> Target campaigns by platform and audience</p>
-              <p className="inline-flex items-center gap-2"><FiCheckCircle className="h-4 w-4 text-white" /> Track delivery and ROI transparently</p>
-            </CardContent>
-            <CardFooter>
-              <Button render={<Link href={route("register")} />} nativeButton={false} className="gap-2 bg-gradient-to-r from-emerald-600 via-amber-400 to-red-600 text-white transition duration-300 hover:scale-[1.02]">Start B2B Campaign <FiArrowRight className="h-4 w-4" /></Button>
-            </CardFooter>
-          </Card>
-          </motion.div>
-
-          <motion.div variants={iv} whileHover={{ y: -8 }}>
-          <Card className="border-red-300 bg-gradient-to-br from-red-50 via-white to-amber-50">
-            <CardHeader>
-              <CardTitle className="text-base text-zinc-950">Creator Network Reach</CardTitle>
-              <CardDescription className="text-zinc-700">Premium page access across major platforms.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {[
-                { name: "Facebook Pages", value: "500K+ combined followers", icon: <FaFacebookF className="h-4 w-4 text-emerald-600" /> },
-                { name: "Instagram Accounts", value: "400K+ verified followers", icon: <FaInstagram className="h-4 w-4 text-red-600" /> },
-                { name: "TikTok Creators", value: "600K+ active followers", icon: <FaTiktok className="h-4 w-4 text-zinc-950" /> },
-                { name: "YouTube Channels", value: "300K+ subscriber network", icon: <FaYoutube className="h-4 w-4 text-amber-500" /> },
-              ].map((n) => (
-                <div key={n.name} className="rounded-md border border-zinc-200 bg-white px-3 py-2.5 transition duration-300 hover:-translate-y-1 hover:border-red-300 hover:shadow-md">
-                  <p className="inline-flex items-center gap-2 text-sm font-semibold text-zinc-950">{n.icon}{n.name}</p>
-                  <p className="text-xs text-zinc-600">{n.value}</p>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-          </motion.div>
-        </motion.div>
-      </motion.section>
-
-      <motion.section
-        className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8"
-        variants={sv}
-        initial="hidden"
-        whileInView="visible"
-        viewport={sectionViewport}
-      >
-        <motion.div className="grid gap-4 md:grid-cols-3" variants={sv}>
-          {[
-            {
-              icon: <FiUsers className="h-5 w-5 text-emerald-600" />,
-              title: "Built for teams",
-              desc: "Create consistent results across multiple client accounts with streamlined order flows.",
-            },
-            {
-              icon: <FiShield className="h-5 w-5 text-red-600" />,
-              title: "Safer account growth",
-              desc: "Balanced delivery pacing helps campaigns look natural and sustainable over time.",
-            },
-            {
-              icon: <FiZap className="h-5 w-5 text-amber-500" />,
-              title: "Execution speed",
-              desc: "Launch and track campaigns quickly with clear status updates and account-level reporting.",
-            },
-          ].map((item) => (
-            <motion.div key={item.title} variants={iv} whileHover={{ y: -8 }}>
-            <Card className="group border-zinc-950 bg-white transition duration-300 hover:bg-zinc-950 hover:text-white hover:shadow-xl">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  {item.icon}
-                  {item.title}
-                </CardTitle>
-                <CardDescription className="text-zinc-700 group-hover:text-zinc-200">{item.desc}</CardDescription>
-              </CardHeader>
-            </Card>
-            </motion.div>
-          ))}
-        </motion.div>
-      </motion.section>
-
-      <TestimonialsSection />
-      
-      <FaqSection />
-
-      <motion.section
-        className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-8"
-        variants={sv}
-        initial="hidden"
-        whileInView="visible"
-        viewport={sectionViewport}
-      >
-        <motion.div variants={iv} whileHover={{ y: -6 }}>
-        <Card className="border-zinc-950 bg-gradient-to-r from-zinc-950 via-red-600 to-emerald-600 text-white shadow-2xl">
-          <CardHeader>
-            <CardTitle className="text-2xl font-bold text-white">Ready to scale your socials?</CardTitle>
-            <CardDescription>
-              Join creators and brands already growing with Zimbo Socials.
-            </CardDescription>
-          </CardHeader>
-          <CardFooter className="flex flex-wrap gap-3">
-            <Button render={<Link href={route("register")} />} nativeButton={false} className="h-10 bg-white px-5 text-zinc-950 transition duration-300 hover:-translate-y-1 hover:bg-amber-100">Create Free Account</Button>
-            <Button render={<Link href={route("marketing.services")} />} nativeButton={false} variant="outline" className="h-10 border-white px-5 text-white hover:bg-white hover:text-zinc-950">Browse Services</Button>
-          </CardFooter>
-        </Card>
-        </motion.div>
-      </motion.section>
+      <div className="pt-20">
+        <CtaBand title={t("home_final_title")} body={t("home_final_body")}>
+          <Link href={route("marketing.advertising")} className={mkt.light}>
+            {t("home_cta_packages")} <FiArrowRight className="h-4 w-4" />
+          </Link>
+          {whatsapp && (
+            <a href={whatsappLink(whatsapp, t("wa_prefill_advertise"))} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-ink px-6 py-3.5 text-base font-semibold text-white transition hover:bg-black">
+              <FaWhatsapp className="h-5 w-5 text-[#25D366]" /> {t("chat_on_whatsapp")}
+            </a>
+          )}
+        </CtaBand>
+      </div>
     </MarketingLayout>
   )
 }

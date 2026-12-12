@@ -112,8 +112,8 @@ export default function OrderShow({ order, transactions, can_cancel, can_sync }:
                 <Link href={route('orders.index')} className="text-zinc-400 hover:text-zinc-900 transition-colors">
                     <FaArrowLeft />
                 </Link>
-                <h2 className="text-xl font-black text-zinc-900 tracking-tight">Order #{order.id}</h2>
-                <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest ${meta.pill}`}>
+                <h2 className="text-xl font-semibold text-zinc-900 tracking-tight">Order #{order.id}</h2>
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${meta.pill}`}>
                     {meta.label}
                 </span>
             </div>
@@ -122,13 +122,13 @@ export default function OrderShow({ order, transactions, can_cancel, can_sync }:
 
             <div className="mx-auto max-w-3xl space-y-6">
                 {/* Status card */}
-                <div className="rounded-[2rem] border border-zinc-200 bg-white p-7 shadow-sm space-y-6">
+                <div className="rounded-2xl border border-zinc-200 bg-white p-7 shadow-sm space-y-6">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="min-w-0">
-                            <h3 className="text-lg font-black text-zinc-900 tracking-tight truncate">
+                            <h3 className="text-lg font-semibold text-zinc-900 tracking-tight truncate">
                                 {order.service?.name ?? `Order #${order.id}`}
                             </h3>
-                            <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mt-1">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mt-1">
                                 {order.service?.category ?? '—'}
                             </p>
                             {meta.description && (
@@ -139,7 +139,7 @@ export default function OrderShow({ order, transactions, can_cancel, can_sync }:
                             <button
                                 onClick={() => refreshStatus(false)}
                                 disabled={syncing}
-                                className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-white hover:bg-zinc-700 transition-colors disabled:opacity-50"
+                                className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-white hover:bg-zinc-700 transition-colors disabled:opacity-50"
                             >
                                 <FaSyncAlt className={syncing ? 'animate-spin' : ''} />
                                 {syncing ? 'Checking…' : 'Refresh Status'}
@@ -150,7 +150,7 @@ export default function OrderShow({ order, transactions, can_cancel, can_sync }:
                     {/* Progress */}
                     {progress !== null && isActive && (
                         <div>
-                            <div className="mb-1.5 flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-zinc-400">
+                            <div className="mb-1.5 flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-zinc-400">
                                 <span>Delivery Progress</span>
                                 <span className="text-zinc-900">{progress}%</span>
                             </div>
@@ -180,9 +180,9 @@ export default function OrderShow({ order, transactions, can_cancel, can_sync }:
                                             : 'border-emerald-500 bg-emerald-500')
                                         : 'border-zinc-200 bg-white'
                                 }`}>
-                                    {step.done && <FaCheckCircle className="text-[8px] text-white" />}
+                                    {step.done && <FaCheckCircle className="text-[11px] text-white" />}
                                 </span>
-                                <p className={`text-xs font-black uppercase tracking-widest ${step.done ? 'text-zinc-900' : 'text-zinc-300'}`}>
+                                <p className={`text-xs font-semibold uppercase tracking-wide ${step.done ? 'text-zinc-900' : 'text-zinc-300'}`}>
                                     {step.label}
                                 </p>
                                 {step.at && (
@@ -193,14 +193,14 @@ export default function OrderShow({ order, transactions, can_cancel, can_sync }:
                     </ol>
 
                     <p className="text-[11px] font-medium text-zinc-400 flex items-center gap-1.5">
-                        <FaClock className="text-[10px]" /> Last updated {new Date(order.updated_at).toLocaleString()}
+                        <FaClock className="text-xs" /> Last updated {new Date(order.updated_at).toLocaleString()}
                         {isActive && ' — status refreshes automatically every few minutes'}
                     </p>
                 </div>
 
                 {/* Details card */}
-                <div className="rounded-[2rem] border border-zinc-200 bg-white p-7 shadow-sm">
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-5">Order Details</h4>
+                <div className="rounded-2xl border border-zinc-200 bg-white p-7 shadow-sm">
+                    <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-5">Order Details</h4>
                     <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm sm:grid-cols-3">
                         {([
                             ['Quantity', order.quantity.toLocaleString()],
@@ -214,13 +214,13 @@ export default function OrderShow({ order, transactions, can_cancel, can_sync }:
                             .filter((row): row is [string, string] => row !== null)
                             .map(([label, value]) => (
                                 <div key={label}>
-                                    <dt className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{label}</dt>
+                                    <dt className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{label}</dt>
                                     <dd className="mt-1 font-bold text-zinc-900">{value}</dd>
                                 </div>
                             ))}
                     </dl>
                     <div className="mt-5 border-t border-zinc-100 pt-4">
-                        <dt className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-1">Target Link</dt>
+                        <dt className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-1">Target Link</dt>
                         <a
                             href={order.link}
                             target="_blank"
@@ -234,8 +234,8 @@ export default function OrderShow({ order, transactions, can_cancel, can_sync }:
 
                 {/* Payments & refunds */}
                 {transactions.length > 0 && (
-                    <div className="rounded-[2rem] border border-zinc-200 bg-white p-7 shadow-sm">
-                        <h4 className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-5">Payments &amp; Refunds</h4>
+                    <div className="rounded-2xl border border-zinc-200 bg-white p-7 shadow-sm">
+                        <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-5">Payments &amp; Refunds</h4>
                         <ul className="space-y-3">
                             {transactions.map((tx) => {
                                 const amount = Number(tx.amount)
@@ -247,7 +247,7 @@ export default function OrderShow({ order, transactions, can_cancel, can_sync }:
                                                 {isRefund ? <FaUndoAlt /> : <FaMoneyBillWave />}
                                             </span>
                                             <div className="min-w-0">
-                                                <p className="text-xs font-black text-zinc-900 uppercase tracking-wide">
+                                                <p className="text-xs font-semibold text-zinc-900 uppercase tracking-wide">
                                                     {isRefund ? 'Refund to Wallet' : 'Order Charge'}
                                                 </p>
                                                 <p className="text-[11px] font-medium text-zinc-400 truncate">
@@ -255,7 +255,7 @@ export default function OrderShow({ order, transactions, can_cancel, can_sync }:
                                                 </p>
                                             </div>
                                         </div>
-                                        <span className={`shrink-0 text-sm font-black ${amount >= 0 ? 'text-emerald-600' : 'text-zinc-900'}`}>
+                                        <span className={`shrink-0 text-sm font-semibold ${amount >= 0 ? 'text-emerald-600' : 'text-zinc-900'}`}>
                                             {amount >= 0 ? '+' : ''}{`$${Math.abs(amount).toFixed(2)}`}
                                         </span>
                                     </li>
@@ -272,16 +272,16 @@ export default function OrderShow({ order, transactions, can_cancel, can_sync }:
 
                 {/* Actions */}
                 {can_cancel && (
-                    <div className="rounded-[2rem] border border-red-100 bg-red-50/50 p-6 flex flex-wrap items-center justify-between gap-4">
+                    <div className="rounded-2xl border border-red-100 bg-red-50/50 p-6 flex flex-wrap items-center justify-between gap-4">
                         <div>
-                            <p className="text-sm font-black text-zinc-900">Changed your mind?</p>
+                            <p className="text-sm font-semibold text-zinc-900">Changed your mind?</p>
                             <p className="text-xs font-medium text-zinc-500 mt-0.5">
                                 This order hasn't been submitted yet — cancel now for a full, instant refund.
                             </p>
                         </div>
                         <button
                             onClick={() => setShowCancelConfirm(true)}
-                            className="inline-flex items-center gap-2 rounded-xl border-2 border-red-200 bg-white px-5 py-2.5 text-[10px] font-black uppercase tracking-widest text-red-600 hover:bg-red-50 transition-colors"
+                            className="inline-flex items-center gap-2 rounded-xl border-2 border-red-200 bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-red-600 hover:bg-red-50 transition-colors"
                         >
                             <FaBan /> Cancel &amp; Refund
                         </button>
@@ -290,7 +290,7 @@ export default function OrderShow({ order, transactions, can_cancel, can_sync }:
 
                 {isActive && !can_cancel && (
                     <p className="text-center text-xs font-medium text-zinc-400 flex items-center justify-center gap-2">
-                        <FaRocket className="text-[10px]" />
+                        <FaRocket className="text-xs" />
                         This order is already with the delivery network and can no longer be cancelled.
                     </p>
                 )}

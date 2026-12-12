@@ -28,9 +28,17 @@ class AdminTransactionController extends Controller
         $query = Transaction::with('user:id,name,email');
 
         if ($search = $request->query('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('id', $search)
+            $search = trim((string) $search);
+            // The code customers see and quote is computed, not stored:
+            // ZSD-{Ymd}-{His}-{user_id}-{id}. Resolve it to the row it names.
+            $code = Transaction::parseReferenceCode($search);
+            $query->where(function ($q) use ($search, $code) {
+                if ($code !== null) {
+                    $q->where(fn ($cq) => $cq->where('id', $code['id'])->where('user_id', $code['user_id']));
+                }
+                $q->orWhere('id', $search)
                     ->orWhere('reference', 'like', "%{$search}%")
+                    ->orWhere('payout_reference', 'like', "%{$search}%")
                     ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
             });
         }
@@ -53,8 +61,19 @@ class AdminTransactionController extends Controller
             return Transaction::where('type', 'withdrawal')->where('status', 'pending')->count();
         });
 
+        // Work queue: what is waiting on a human, oldest first so nobody is
+        // left behind. Deposits with proof come first: they can be decided now.
+        $reviewQueue = Transaction::with('user:id,name,email,balance')
+            ->where('status', 'pending')
+            ->whereIn('type', ['deposit', 'withdrawal'])
+            ->orderByRaw("CASE WHEN type = 'deposit' AND proof_url IS NOT NULL THEN 0 WHEN type = 'withdrawal' THEN 1 ELSE 2 END")
+            ->oldest()
+            ->limit(50)
+            ->get();
+
         return Inertia::render('Admin/Transactions/Index', [
             'transactions' => $transactions,
+            'review_queue' => $reviewQueue,
             'filters' => $request->only(['search', 'type', 'status']),
             'pending_deposits' => $pendingDeposits,
             'pending_withdrawals' => $pendingWithdrawals,
@@ -108,8 +127,13 @@ class AdminTransactionController extends Controller
         return back()->with('success', "Deposit of \${$amount} approved for {$user->name}.");
     }
 
-    public function rejectDeposit(Transaction $transaction): RedirectResponse
+    public function rejectDeposit(Request $request, Transaction $transaction): RedirectResponse
     {
+        $data = $request->validate([
+            'reason' => ['nullable', 'string', 'max:300'],
+        ]);
+        $reason = isset($data['reason']) ? trim($data['reason']) : '';
+
         if ($transaction->type !== 'deposit' || $transaction->status !== 'pending') {
             return back()->with('error', 'Cannot reject this transaction.');
         }
@@ -118,7 +142,11 @@ class AdminTransactionController extends Controller
         // failure, admin manual reject) lands on the same 'rejected' status
         // and notifies the user — this used to write 'failed' here while
         // every other path wrote 'rejected', a silent data inconsistency.
-        $rejected = $this->depositService->reject($transaction, 'admin_rejection');
+        $rejected = $this->depositService->reject(
+            $transaction,
+            'admin_rejection',
+            customerReason: $reason !== '' ? $reason : null,
+        );
 
         if (! $rejected) {
             return back()->with('error', 'Transaction was already processed.');
@@ -127,7 +155,7 @@ class AdminTransactionController extends Controller
         $transaction->update([
             'processed_by' => Auth::id(),
             'processed_at' => now(),
-            'admin_notes' => 'Rejected by admin',
+            'admin_notes' => $reason !== '' ? "Rejected by admin: {$reason}" : 'Rejected by admin',
         ]);
 
         // Bust admin dashboard caches
@@ -136,34 +164,59 @@ class AdminTransactionController extends Controller
         return back()->with('success', 'Deposit rejected.');
     }
 
-    public function processWithdrawal(Transaction $transaction): RedirectResponse
+    /**
+     * Mark a manual withdrawal as paid. The admin must record the reference
+     * of the transfer they made (EcoCash/bank/InnBucks), so a disputed payout
+     * can be traced to a real payment instead of "I think I sent it".
+     */
+    public function processWithdrawal(Request $request, Transaction $transaction): RedirectResponse
     {
-        if ($transaction->type !== 'withdrawal' || $transaction->status !== 'pending') {
-            return back()->with('error', 'Cannot process this withdrawal.');
+        $data = $request->validate([
+            'payout_reference' => ['required', 'string', 'min:3', 'max:120'],
+        ], [
+            'payout_reference.required' => 'Enter the reference of the payment you sent.',
+        ]);
+        $payoutReference = trim($data['payout_reference']);
+
+        try {
+            DB::transaction(function () use ($transaction, $payoutReference): void {
+                $locked = Transaction::lockForUpdate()->findOrFail($transaction->id);
+
+                if ($locked->type !== 'withdrawal' || $locked->status !== 'pending') {
+                    throw new \RuntimeException('Cannot process this withdrawal.');
+                }
+
+                $locked->update([
+                    'status' => 'completed',
+                    'payout_reference' => $payoutReference,
+                    'processed_by' => Auth::id(),
+                    'processed_at' => now(),
+                ]);
+
+                AuditLog::dispatchLog(
+                    action: 'transaction.withdrawal_processed',
+                    userId: (int) Auth::id(),
+                    modelType: Transaction::class,
+                    modelId: (int) $locked->id,
+                    oldValues: ['status' => 'pending'],
+                    newValues: ['status' => 'completed', 'payout_reference' => $payoutReference],
+                );
+
+                NotificationService::notify(
+                    $locked->user_id,
+                    'withdrawal_processed',
+                    'Withdrawal Processed',
+                    'Your withdrawal of $'.number_format(abs((float) $locked->amount), 2)." has been sent. Payment reference: {$payoutReference}.",
+                    ['transaction_id' => $locked->id, 'payout_reference' => $payoutReference]
+                );
+            });
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
         }
 
-        $oldStatus = (string) $transaction->status;
-
-        $transaction->update([
-            'status' => 'completed', 'processed_by' => Auth::id(), 'processed_at' => now(),
-        ]);
-
-        AuditLog::dispatchLog(
-            action: 'transaction.withdrawal_processed',
-            userId: (int) Auth::id(),
-            modelType: Transaction::class,
-            modelId: (int) $transaction->id,
-            oldValues: ['status' => $oldStatus],
-            newValues: ['status' => 'completed'],
-        );
-
-        NotificationService::notify($transaction->user_id, 'withdrawal_processed', 'Withdrawal Processed',
-            'Your withdrawal of $'.abs((float) $transaction->amount).' has been processed.');
-
-        // Bust admin dashboard caches
         Cache::forget('admin:pending_withdrawals');
 
-        return back()->with('success', 'Withdrawal processed.');
+        return back()->with('success', 'Withdrawal marked as paid.');
     }
 
     /**
@@ -181,7 +234,8 @@ class AdminTransactionController extends Controller
             return back()->with('error', 'Cannot reject this withdrawal.');
         }
 
-        $notes = (string) $request->input('notes', 'Rejected by admin');
+        $data = $request->validate(['notes' => ['nullable', 'string', 'max:300']]);
+        $notes = trim((string) ($data['notes'] ?? '')) ?: 'Rejected by admin';
 
         try {
             DB::transaction(function () use ($transaction, $notes): void {

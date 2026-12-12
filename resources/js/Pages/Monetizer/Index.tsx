@@ -2,26 +2,16 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
-import { Lock, Unlock, TrendingUp, Wallet, ShoppingCart, CheckCircle, ExternalLink, User, Headphones, Link2 } from 'lucide-react';
-
-interface Service {
-    id: number;
-    name: string;
-    min_qty: number;
-    max_qty: number;
-    rate: number;
-}
+import { Lock, Unlock, TrendingUp, Wallet, ShoppingCart, CheckCircle, User, Headphones, Link2, GraduationCap, Megaphone, AlertTriangle } from 'lucide-react';
 
 interface Requirement {
     key: string;
     label: string;
     target: number | null;
     current: number;
-    order_quantity: number;
-    stat_quantity: number;
+    tracked: boolean;
     progress: number;
     gap: number | null;
-    services: Service[];
 }
 
 interface Platform {
@@ -126,11 +116,11 @@ export default function Index({
                 <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-6">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-bold uppercase tracking-widest text-gray-500">{t('monetizer_threshold_label')}</p>
+                            <p className="text-xs font-bold uppercase tracking-wide text-gray-500">{t('monetizer_threshold_label')}</p>
                             <p className="text-2xl font-bold text-gray-900">${threshold.toFixed(2)}</p>
                         </div>
                         <div className="text-right">
-                            <p className="text-xs font-bold uppercase tracking-widest text-gray-500">{t('monetizer_window_label')}</p>
+                            <p className="text-xs font-bold uppercase tracking-wide text-gray-500">{t('monetizer_window_label')}</p>
                             <p className="text-2xl font-bold text-gray-900">{lookbackDays} {t('monetizer_days')}</p>
                         </div>
                     </div>
@@ -152,14 +142,14 @@ export default function Index({
                         <div className="p-4 rounded-lg bg-gray-50 flex items-center gap-3">
                             <Wallet className="w-5 h-5 text-brand-green" />
                             <div>
-                                <p className="text-xs font-bold uppercase tracking-widest text-gray-500">{t('monetizer_deposits_label')}</p>
+                                <p className="text-xs font-bold uppercase tracking-wide text-gray-500">{t('monetizer_deposits_label')}</p>
                                 <p className="text-sm font-semibold text-gray-900">${activityTotal.toFixed(2)}</p>
                             </div>
                         </div>
                         <div className="p-4 rounded-lg bg-gray-50 flex items-center gap-3">
                             <ShoppingCart className="w-5 h-5 text-brand-green" />
                             <div>
-                                <p className="text-xs font-bold uppercase tracking-widest text-gray-500">{t('monetizer_remaining_label')}</p>
+                                <p className="text-xs font-bold uppercase tracking-wide text-gray-500">{t('monetizer_remaining_label')}</p>
                                 <p className="text-sm font-semibold text-gray-900">${remaining.toFixed(2)}</p>
                             </div>
                         </div>
@@ -193,7 +183,7 @@ export default function Index({
                         <div className="grid gap-4 md:grid-cols-2">
                             {managers.account && (
                                 <div className="p-4 rounded-lg bg-white border border-emerald-100">
-                                    <p className="text-xs font-bold uppercase tracking-widest text-emerald-600 mb-1">{t('monetizer_account_manager')}</p>
+                                    <p className="text-xs font-bold uppercase tracking-wide text-emerald-600 mb-1">{t('monetizer_account_manager')}</p>
                                     <p className="font-semibold text-gray-900">{managers.account.name}</p>
                                     <p className="text-sm text-gray-600">{managers.account.email}</p>
                                     {managers.account.phone && <p className="text-sm text-gray-600">{managers.account.phone}</p>}
@@ -201,7 +191,7 @@ export default function Index({
                             )}
                             {managers.support && (
                                 <div className="p-4 rounded-lg bg-white border border-emerald-100">
-                                    <p className="text-xs font-bold uppercase tracking-widest text-emerald-600 mb-1">{t('monetizer_support_manager')}</p>
+                                    <p className="text-xs font-bold uppercase tracking-wide text-emerald-600 mb-1">{t('monetizer_support_manager')}</p>
                                     <p className="font-semibold text-gray-900">{managers.support.name}</p>
                                     <p className="text-sm text-gray-600">{managers.support.email}</p>
                                     {managers.support.phone && <p className="text-sm text-gray-600">{managers.support.phone}</p>}
@@ -227,7 +217,7 @@ export default function Index({
                             { key: 'x_username', label: 'X / Twitter @username' },
                         ] as const).map(({ key, label }) => (
                             <div key={key}>
-                                <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">{label}</label>
+                                <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">{label}</label>
                                 <input
                                     type="text"
                                     value={profileForm.data[key]}
@@ -263,7 +253,7 @@ export default function Index({
                                 {!isUnlocked && (
                                     <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/70 backdrop-blur-[2px] p-4 text-center rounded-xl">
                                         <Lock className="w-8 h-8 text-gray-400 mb-2" />
-                                        <p className="text-xs font-bold uppercase tracking-widest text-gray-500">
+                                        <p className="text-xs font-bold uppercase tracking-wide text-gray-500">
                                             {t('monetizer_unlock_to_access')}
                                         </p>
                                     </div>
@@ -292,29 +282,10 @@ export default function Index({
                                                 </div>
                                             )}
 
-                                            <div className="flex items-center gap-3 text-xs text-gray-500">
-                                                <span>{t('monetizer_from_orders')}: {req.order_quantity.toLocaleString()}</span>
-                                                <span>{t('monetizer_from_stats')}: {req.stat_quantity.toLocaleString()}</span>
-                                            </div>
-
-                                            {req.gap !== null && req.gap > 0 && req.services.length > 0 && (
-                                                <div className="pt-1">
-                                                    <p className="text-xs text-gray-500 mb-2">
-                                                        {t('monetizer_need_more', { count: req.gap.toLocaleString() })}
-                                                    </p>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {req.services.slice(0, 2).map(service => (
-                                                            <Link
-                                                                key={service.id}
-                                                                href={route('orders.create', { service_id: service.id })}
-                                                                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-brand-green/10 text-brand-green hover:bg-brand-green/20 transition-colors"
-                                                            >
-                                                                {service.name}
-                                                                <ExternalLink className="w-3 h-3" />
-                                                            </Link>
-                                                        ))}
-                                                    </div>
-                                                </div>
+                                            {req.tracked && req.gap !== null && req.gap > 0 && (
+                                                <p className="text-xs text-gray-500">
+                                                    {t('monetizer_to_go', { count: req.gap.toLocaleString() })}
+                                                </p>
                                             )}
 
                                             {req.target !== null && req.current >= req.target && (
@@ -331,6 +302,32 @@ export default function Index({
                     </div>
                 </div>
 
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-6 shadow-sm">
+                    <h2 className="text-lg font-bold text-gray-900">{t('monetizer_next_steps_title')}</h2>
+                    <p className="mt-1 text-sm text-gray-600">{t('monetizer_next_steps_body')}</p>
+                    <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                        <Link href={route('courses.index')} className="rounded-lg border border-emerald-100 bg-white p-4 hover:border-emerald-300">
+                            <GraduationCap className="mb-2 h-5 w-5 text-brand-green" />
+                            <p className="font-semibold text-gray-900">{t('monetizer_step_course')}</p>
+                            <p className="mt-1 text-xs text-gray-500">{t('monetizer_step_course_body')}</p>
+                        </Link>
+                        <Link href={route('advertise.index')} className="rounded-lg border border-emerald-100 bg-white p-4 hover:border-emerald-300">
+                            <Megaphone className="mb-2 h-5 w-5 text-brand-green" />
+                            <p className="font-semibold text-gray-900">{t('monetizer_step_advert')}</p>
+                            <p className="mt-1 text-xs text-gray-500">{t('monetizer_step_advert_body')}</p>
+                        </Link>
+                        <Link href={route('account-help.index')} className="rounded-lg border border-emerald-100 bg-white p-4 hover:border-emerald-300">
+                            <Headphones className="mb-2 h-5 w-5 text-brand-green" />
+                            <p className="font-semibold text-gray-900">{t('monetizer_step_help')}</p>
+                            <p className="mt-1 text-xs text-gray-500">{t('monetizer_step_help_body')}</p>
+                        </Link>
+                    </div>
+                    <p className="mt-4 flex items-start gap-2 text-xs text-amber-800">
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                        {t('monetizer_no_bought_engagement')}
+                    </p>
+                </div>
+
                 <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm space-y-4">
                     <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                         <Headphones className="w-5 h-5 text-brand-green" />
@@ -340,7 +337,7 @@ export default function Index({
 
                     <form onSubmit={submitManual} className="flex flex-wrap items-end gap-3">
                         <div>
-                            <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">{t('monetizer_platform')}</label>
+                            <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">{t('monetizer_platform')}</label>
                             <select
                                 value={manualForm.data.platform}
                                 onChange={e => manualForm.setData('platform', e.target.value)}
@@ -353,7 +350,7 @@ export default function Index({
                             </select>
                         </div>
                         <div>
-                            <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">{t('monetizer_metric')}</label>
+                            <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">{t('monetizer_metric')}</label>
                             <input
                                 type="text"
                                 value={manualForm.data.metric_key}
@@ -363,7 +360,7 @@ export default function Index({
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-1.5">{t('monetizer_value')}</label>
+                            <label className="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-1.5">{t('monetizer_value')}</label>
                             <input
                                 type="number"
                                 min={0}

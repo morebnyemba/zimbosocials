@@ -28,7 +28,7 @@ class AdvertiseWebBookingTest extends TestCase
             ->get(route('advertise.index'))
             ->assertInertia(fn (AssertableInertia $p) => $p
                 ->component('Advertise/Index')
-                ->has('packages', 5)
+                ->has('packages', 4)
                 ->where('packages.2.key', 'week1')
                 ->where('packages.2.price', fn ($v) => (float) $v === 25.0)
             );
@@ -52,6 +52,37 @@ class AdvertiseWebBookingTest extends TestCase
         ]);
         $this->assertSame(75.0, (float) $user->fresh()->balance);
         $this->assertDatabaseHas('transactions', ['user_id' => $user->id, 'type' => 'order_charge', 'amount' => -25.0]);
+    }
+
+    public function test_the_optional_brief_is_saved_with_the_booking(): void
+    {
+        $user = User::factory()->create(['balance' => 100]);
+
+        $this->actingAs($user)->post(route('advertise.store'), [
+            'package' => 'day3',
+            'promoting' => 'Chiedza Hair Studio',
+            'target_link' => 'https://facebook.com/chiedzahair',
+            'target_audience' => 'Women 20-40 in Harare',
+        ])->assertRedirect(route('advertise.index'));
+
+        $this->assertDatabaseHas('advert_bookings', [
+            'user_id' => $user->id,
+            'promoting' => 'Chiedza Hair Studio',
+            'target_link' => 'https://facebook.com/chiedzahair',
+            'target_audience' => 'Women 20-40 in Harare',
+        ]);
+    }
+
+    public function test_a_non_http_link_is_rejected_and_nothing_is_charged(): void
+    {
+        $user = User::factory()->create(['balance' => 100]);
+
+        $this->actingAs($user)
+            ->post(route('advertise.store'), ['package' => 'day3', 'target_link' => 'javascript:alert(1)'])
+            ->assertSessionHasErrors('target_link');
+
+        $this->assertSame(100.0, (float) $user->fresh()->balance);
+        $this->assertDatabaseCount('advert_bookings', 0);
     }
 
     public function test_insufficient_balance_blocks_the_booking(): void
@@ -85,11 +116,12 @@ class AdvertiseWebBookingTest extends TestCase
         $user->forceFill(['created_at' => now()->subDays(3)])->save();
 
         $this->actingAs($user)
-            ->post(route('advertise.store'), ['package' => 'week1'])
+            ->post(route('advertise.store'), ['package' => 'month1'])
             ->assertSessionHas('success');
 
-        // Grandfathered to the previous $20 price, not the current $25.
-        $this->assertDatabaseHas('advert_bookings', ['user_id' => $user->id, 'total' => 20.00]);
-        $this->assertSame(80.0, (float) $user->fresh()->balance);
+        // month1 is the tier that moved in the last repricing: grandfathered
+        // to the previous $65, not the current $80.
+        $this->assertDatabaseHas('advert_bookings', ['user_id' => $user->id, 'total' => 65.00]);
+        $this->assertSame(35.0, (float) $user->fresh()->balance);
     }
 }

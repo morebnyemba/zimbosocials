@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Service;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\PlatformMetrics\PlatformMetricsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -221,6 +222,8 @@ class MonetizerTest extends TestCase
             'is_active' => true,
         ]);
 
+        // Bought followers no longer count towards a platform threshold:
+        // platforms reject bought engagement at monetisation review.
         Order::create([
             'user_id' => $marketer->id,
             'service_id' => $service->id,
@@ -230,6 +233,16 @@ class MonetizerTest extends TestCase
             'rate_at_order' => 25.00,
             'status' => 'completed',
         ]);
+
+        $this->actingAs($marketer)
+            ->get(route('monetizer.index'))
+            ->assertInertia(fn ($page) => $page
+                ->where('hasReachedPlatformThreshold', false)
+                ->where('platforms.x.requirements.followers.current', 0)
+                ->missing('platforms.x.requirements.followers.services'));
+
+        // Real stats do.
+        app(PlatformMetricsService::class)->setManual($marketer, 'x', 'followers', 500);
 
         $this->actingAs($marketer)
             ->get(route('monetizer.index'))

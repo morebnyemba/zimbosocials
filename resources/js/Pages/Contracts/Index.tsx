@@ -166,9 +166,9 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
                             <div className="h-12 w-12 rounded-2xl bg-zinc-900 flex items-center justify-center shadow-lg">
                                 <FaBriefcase className="text-emerald-400 text-xl" />
                             </div>
-                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">{t('contracts_opportunities_terminal')}</span>
+                            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('contracts_opportunities_terminal')}</span>
                         </div>
-                        <h1 className="text-5xl font-black text-zinc-900 tracking-tighter">
+                        <h1 className="text-5xl font-semibold text-zinc-900 tracking-tight">
                             {t('contracts_marketplace_title')}
                         </h1>
                         <p className="text-zinc-500 font-medium max-w-xl leading-relaxed">
@@ -181,7 +181,7 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
                     {isBusinessAccount && (
                         <button 
                             onClick={openCreateModal} 
-                            className="group relative px-8 py-4 rounded-2xl bg-zinc-950 text-white font-black uppercase tracking-widest text-xs shadow-2xl hover:scale-105 transition-all flex items-center gap-3 overflow-hidden"
+                            className="group relative px-8 py-4 rounded-2xl bg-zinc-950 text-white font-semibold uppercase tracking-wide text-xs shadow-lg transition-all flex items-center gap-3 overflow-hidden"
                         >
                             <div className="absolute inset-0 bg-gradient-to-r from-emerald-600 via-amber-400 to-red-600 opacity-90 group-hover:opacity-100 transition-opacity" />
                             <FaPlus className="relative z-10" />
@@ -194,19 +194,19 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
                 <div className="flex items-center gap-4 mb-10 p-1.5 rounded-2xl bg-zinc-100 w-fit">
                     <button 
                         onClick={() => setTab('available')} 
-                        className={`px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${tab === 'available' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-400 hover:text-zinc-600'}`}
+                        className={`px-6 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wide transition-all ${tab === 'available' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-400 hover:text-zinc-600'}`}
                     >
                         {t('marketplace')}
                     </button>
                     <button 
                         onClick={() => setTab('my')} 
-                        className={`px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${tab === 'my' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-400 hover:text-zinc-600'}`}
+                        className={`px-6 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wide transition-all ${tab === 'my' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-400 hover:text-zinc-600'}`}
                     >
                         {isBusinessAccount ? t('my_postings') : t('my_applications')}
                     </button>
                     <button
                         onClick={() => setTab('rankings')}
-                        className={`px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2 ${tab === 'rankings' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-400 hover:text-zinc-600'}`}
+                        className={`px-6 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wide transition-all flex items-center gap-2 ${tab === 'rankings' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-400 hover:text-zinc-600'}`}
                     >
                         <FaMedal className="text-amber-400" /> Rankings
                     </button>
@@ -275,8 +275,8 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
                 <form onSubmit={submitApply} className="p-8 space-y-6">
                     <div className="flex items-center justify-between">
                         <div>
-                            <h3 className="text-2xl font-black text-zinc-900 tracking-tight">{t('contract_application')}</h3>
-                            <p className="text-zinc-500 text-[10px] font-black uppercase tracking-widest mt-1">{t('submit_your_pitch')}</p>
+                            <h3 className="text-2xl font-semibold text-zinc-900 tracking-tight">{t('contract_application')}</h3>
+                            <p className="text-zinc-500 text-xs font-semibold uppercase tracking-wide mt-1">{t('submit_your_pitch')}</p>
                         </div>
                         <button type="button" onClick={() => setApplyingContract(null)} className="h-10 w-10 rounded-xl bg-zinc-100 flex items-center justify-center hover:bg-zinc-200">
                             <FaTimes />
@@ -289,7 +289,7 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{t('your_pitch_proposal')}</label>
+                        <label className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('your_pitch_proposal')}</label>
                         <textarea 
                             value={applyData.pitch}
                             onChange={e => setApplyData('pitch', e.target.value)}
@@ -302,7 +302,7 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
 
                     <button 
                         disabled={applying}
-                        className="w-full py-4 rounded-2xl bg-zinc-900 text-white font-black uppercase tracking-widest text-xs shadow-xl hover:bg-zinc-800 disabled:opacity-50 flex items-center justify-center gap-3"
+                        className="w-full py-4 rounded-2xl bg-zinc-900 text-white font-semibold uppercase tracking-wide text-xs shadow-xl hover:bg-zinc-800 disabled:opacity-50 flex items-center justify-center gap-3"
                     >
                         {applying ? t('submitting') : <><FaRocket /> {t('submit_application')}</>}
                     </button>
@@ -314,10 +314,10 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
                 <form onSubmit={submitContract} className="p-8 space-y-6">
                     <div className="flex items-center justify-between">
                         <div>
-                            <h3 className="text-2xl font-black text-zinc-900 tracking-tight">
+                            <h3 className="text-2xl font-semibold text-zinc-900 tracking-tight">
                                 {editingContract ? 'Edit Contract' : t('post_opportunity')}
                             </h3>
-                            <p className="text-zinc-500 text-[10px] font-black uppercase tracking-widest mt-1">
+                            <p className="text-zinc-500 text-xs font-semibold uppercase tracking-wide mt-1">
                                 {editingContract ? 'Update campaign funding and requirements' : t('define_campaign_requirements')}
                             </p>
                         </div>
@@ -328,7 +328,7 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
 
                     <div className="grid gap-6 sm:grid-cols-2">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{t('contract_title_label')}</label>
+                            <label className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('contract_title_label')}</label>
                             <input 
                                 value={data.title}
                                 onChange={e => setData('title', e.target.value)}
@@ -336,10 +336,10 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
                                 className="w-full rounded-2xl border-zinc-200 focus:border-emerald-500 focus:ring-emerald-500"
                                 required
                             />
-                            {errors.title && <p className="text-[10px] text-red-500 font-bold uppercase">{errors.title}</p>}
+                            {errors.title && <p className="text-xs text-red-500 font-bold uppercase">{errors.title}</p>}
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{t('target_platform')}</label>
+                            <label className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('target_platform')}</label>
                             <input 
                                 value={data.platform}
                                 onChange={e => setData('platform', e.target.value)}
@@ -350,7 +350,7 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{t('detailed_description')}</label>
+                        <label className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('detailed_description')}</label>
                         <textarea 
                             value={data.description}
                             onChange={e => setData('description', e.target.value)}
@@ -363,7 +363,7 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
 
                     <div className="grid gap-6 sm:grid-cols-3">
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{t('budget_per_slot')}</label>
+                            <label className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('budget_per_slot')}</label>
                             <div className="relative">
                                 <FaDollarSign className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
                                 <input 
@@ -378,7 +378,7 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{t('total_slots')}</label>
+                            <label className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('total_slots')}</label>
                             <input 
                                 type="number"
                                 value={data.slots}
@@ -389,7 +389,7 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
                             />
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{t('submission_deadline')}</label>
+                            <label className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('submission_deadline')}</label>
                             <input 
                                 type="date"
                                 value={data.deadline_at}
@@ -400,28 +400,28 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
                     </div>
 
                     {formBudget > 0 && formSlots > 0 && (
-                        <div className="p-6 rounded-[2rem] bg-zinc-900 text-white shadow-xl space-y-4">
+                        <div className="p-6 rounded-2xl bg-zinc-900 text-white shadow-xl space-y-4">
                             <div className="grid gap-4 sm:grid-cols-4">
                                 <div className="space-y-1">
-                                    <p className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Budget Total</p>
-                                    <p className="text-lg font-black tracking-tighter">${fundingSubtotal.toFixed(2)}</p>
+                                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Budget Total</p>
+                                    <p className="text-lg font-semibold tracking-tight">${fundingSubtotal.toFixed(2)}</p>
                                 </div>
                                 <div className="space-y-1">
-                                    <p className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Platform Fee</p>
-                                    <p className="text-lg font-black tracking-tighter">${fundingFee.toFixed(2)}</p>
+                                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Platform Fee</p>
+                                    <p className="text-lg font-semibold tracking-tight">${fundingFee.toFixed(2)}</p>
                                 </div>
                                 <div className="space-y-1">
-                                    <p className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Escrow Total</p>
-                                    <p className="text-xl font-black tracking-tighter">${fundingTotal.toFixed(2)}</p>
+                                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Escrow Total</p>
+                                    <p className="text-xl font-semibold tracking-tight">${fundingTotal.toFixed(2)}</p>
                                 </div>
                                 <div className="space-y-1 text-right">
-                                    <p className="text-[9px] font-black uppercase tracking-widest text-zinc-500">{t('your_wallet')}</p>
-                                    <p className={`text-xs font-black ${Number(user.balance) < fundingTotal ? 'text-red-400' : 'text-emerald-400'}`}>
+                                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{t('your_wallet')}</p>
+                                    <p className={`text-xs font-semibold ${Number(user.balance) < fundingTotal ? 'text-red-400' : 'text-emerald-400'}`}>
                                         ${Number(user.balance).toFixed(2)}
                                     </p>
                                 </div>
                             </div>
-                            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">
+                            <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-400">
                                 Funding includes the 10% platform fee held with escrow.
                             </p>
                         </div>
@@ -429,7 +429,7 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
 
                     <button 
                         disabled={processing}
-                        className="w-full py-4 rounded-2xl bg-zinc-900 text-white font-black uppercase tracking-widest text-xs shadow-xl hover:bg-zinc-800 disabled:opacity-50 flex items-center justify-center gap-3"
+                        className="w-full py-4 rounded-2xl bg-zinc-900 text-white font-semibold uppercase tracking-wide text-xs shadow-xl hover:bg-zinc-800 disabled:opacity-50 flex items-center justify-center gap-3"
                     >
                         {processing
                             ? (editingContract ? 'Saving…' : t('launching'))
@@ -445,7 +445,7 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
             <Modal show={closingContractId !== null} onClose={() => setClosingContractId(null)}>
                 <div className="p-8 space-y-6">
                     <div className="space-y-2">
-                        <h3 className="text-2xl font-black tracking-tight text-zinc-900">{t('confirm')}</h3>
+                        <h3 className="text-2xl font-semibold tracking-tight text-zinc-900">{t('confirm')}</h3>
                         <p className="text-sm font-medium text-zinc-500">{t('confirm_close_contract')}</p>
                     </div>
 
@@ -453,14 +453,14 @@ export default function ContractsIndex({ my_contracts, available_contracts, top_
                         <button
                             type="button"
                             onClick={() => setClosingContractId(null)}
-                            className="h-11 rounded-2xl border border-zinc-200 px-5 text-[10px] font-black uppercase tracking-widest text-zinc-500 transition-colors hover:bg-zinc-50"
+                            className="h-11 rounded-2xl border border-zinc-200 px-5 text-xs font-semibold uppercase tracking-wide text-zinc-500 transition-colors hover:bg-zinc-50"
                         >
                             {t('cancel')}
                         </button>
                         <button
                             type="button"
                             onClick={confirmCloseContract}
-                            className="h-11 rounded-2xl bg-zinc-900 px-6 text-[10px] font-black uppercase tracking-widest text-white transition-colors hover:bg-zinc-700"
+                            className="h-11 rounded-2xl bg-zinc-900 px-6 text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:bg-zinc-700"
                         >
                             {t('confirm')}
                         </button>
@@ -476,31 +476,31 @@ function AvailableContractCard({ contract, onApply }: { contract: Contract; onAp
     return (
         <motion.div 
             whileHover={{ y: -5 }}
-            className="group bg-white rounded-[2.5rem] p-8 border border-zinc-200 shadow-xl shadow-zinc-200/40 flex flex-col h-full"
+            className="group bg-white rounded-2xl p-8 border border-zinc-200 flex flex-col h-full"
         >
             <div className="flex items-center justify-between mb-6">
                 <div className="h-10 w-10 rounded-xl bg-zinc-50 flex items-center justify-center border border-zinc-100">
                     <FaGlobe className="text-zinc-400 text-sm" />
                 </div>
                 <div className="flex items-center gap-3">
-                    <div className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-black uppercase tracking-widest border border-emerald-500/20 flex items-center gap-2">
-                        <FaCheckCircle className="text-[8px]" /> {t('funds_verified')}
+                    <div className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 text-xs font-semibold uppercase tracking-wide border border-emerald-500/20 flex items-center gap-2">
+                        <FaCheckCircle className="text-[11px]" /> {t('funds_verified')}
                     </div>
                     <div className="h-1 w-1 rounded-full bg-zinc-200" />
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">{contract.business?.company_name || contract.business?.name}</span>
+                    <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{contract.business?.company_name || contract.business?.name}</span>
                 </div>
                 <div className="text-right">
-                    <p className="text-[9px] font-black uppercase tracking-widest text-zinc-400">{t('fixed_budget')}</p>
-                    <p className="text-lg font-black text-emerald-500 tracking-tighter">${Number(contract.budget || 0).toFixed(2)}</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('fixed_budget')}</p>
+                    <p className="text-lg font-semibold text-emerald-500 tracking-tight">${Number(contract.budget || 0).toFixed(2)}</p>
                 </div>
             </div>
 
             <div className="space-y-4 mb-8 flex-1">
                 <div>
-                    <h3 className="text-xl font-black text-zinc-900 tracking-tight leading-snug group-hover:text-emerald-600 transition-colors">
+                    <h3 className="text-xl font-semibold text-zinc-900 tracking-tight leading-snug group-hover:text-emerald-600 transition-colors">
                         {contract.title}
                     </h3>
-                    <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mt-1">
+                    <p className="text-xs font-bold text-zinc-400 uppercase tracking-wide mt-1">
                         {contract.business?.company_name || contract.business?.name} {contract.platform && `· ${contract.platform}`}
                     </p>
                 </div>
@@ -510,13 +510,13 @@ function AvailableContractCard({ contract, onApply }: { contract: Contract; onAp
             </div>
 
             <div className="pt-6 border-t border-zinc-100 mt-auto flex items-center justify-between">
-                <div className="flex items-center gap-2 text-zinc-400 text-[10px] font-bold uppercase tracking-widest">
+                <div className="flex items-center gap-2 text-zinc-400 text-xs font-bold uppercase tracking-wide">
                     <FaClock className="text-emerald-500/50" />
                     {contract.deadline_at ? t('due_on', { date: new Date(contract.deadline_at).toLocaleDateString() }) : t('no_deadline')}
                 </div>
                 <button 
                     onClick={onApply}
-                    className="h-10 px-6 rounded-xl bg-zinc-900 text-white text-[10px] font-black uppercase tracking-[0.2em] shadow-lg hover:bg-emerald-500 transition-colors"
+                    className="h-10 px-6 rounded-xl bg-zinc-900 text-white text-xs font-semibold uppercase tracking-wide shadow-lg hover:bg-emerald-500 transition-colors"
                 >
                     {t('apply')}
                 </button>
@@ -536,26 +536,26 @@ function MyContractCard({ contract, onEdit, onClose }: { contract: Contract; onE
             : t('contract_status_closed');
 
     return (
-        <div className="bg-zinc-50 rounded-[2.5rem] p-8 border border-zinc-200">
+        <div className="bg-zinc-50 rounded-2xl p-8 border border-zinc-200">
             <div className="flex items-center justify-between mb-6">
-                <div className={`px-4 py-1.5 rounded-full ${style.bg} ${style.text} flex items-center gap-2 text-[9px] font-black uppercase tracking-widest`}>
+                <div className={`px-4 py-1.5 rounded-full ${style.bg} ${style.text} flex items-center gap-2 text-xs font-semibold uppercase tracking-wide`}>
                     <StatusIcon /> {statusLabel}
                 </div>
-                <p className="text-lg font-black text-zinc-900 tracking-tighter">${Number(contract.budget || 0).toFixed(2)}</p>
+                <p className="text-lg font-semibold text-zinc-900 tracking-tight">${Number(contract.budget || 0).toFixed(2)}</p>
             </div>
 
             <div className="space-y-4 mb-8">
-                <h3 className="text-xl font-black text-zinc-900 tracking-tight leading-snug">
+                <h3 className="text-xl font-semibold text-zinc-900 tracking-tight leading-snug">
                     {contract.title}
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
                     <div className="p-4 rounded-2xl bg-white border border-zinc-100">
-                        <p className="text-[9px] font-black uppercase tracking-widest text-zinc-400 mb-1">{t('applications')}</p>
-                        <p className="text-xl font-black text-zinc-900">{contract.applications_count || 0}</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-1">{t('applications')}</p>
+                        <p className="text-xl font-semibold text-zinc-900">{contract.applications_count || 0}</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-white border border-zinc-100">
-                        <p className="text-[9px] font-black uppercase tracking-widest text-emerald-400 mb-1">{t('pending')}</p>
-                        <p className="text-xl font-black text-emerald-500">{contract.pending_applications_count || 0}</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-400 mb-1">{t('pending')}</p>
+                        <p className="text-xl font-semibold text-emerald-500">{contract.pending_applications_count || 0}</p>
                     </div>
                 </div>
             </div>
@@ -563,7 +563,7 @@ function MyContractCard({ contract, onEdit, onClose }: { contract: Contract; onE
             <div className="pt-6 border-t border-zinc-200 mt-auto flex items-center gap-3">
                 <Link 
                     href={route('contracts.show', contract.id)}
-                    className="flex-1 h-12 rounded-2xl bg-white border border-zinc-200 text-zinc-600 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-zinc-100 transition-colors"
+                    className="flex-1 h-12 rounded-2xl bg-white border border-zinc-200 text-zinc-600 text-xs font-semibold uppercase tracking-wide flex items-center justify-center gap-2 hover:bg-zinc-100 transition-colors"
                 >
                     {t('manage_applications')}
                 </Link>
@@ -571,7 +571,7 @@ function MyContractCard({ contract, onEdit, onClose }: { contract: Contract; onE
                     <>
                         <button
                             onClick={() => onEdit(contract)}
-                            className="h-12 px-4 rounded-2xl bg-white border border-zinc-200 text-zinc-600 text-[10px] font-black uppercase tracking-widest flex items-center justify-center hover:bg-zinc-100 transition-all"
+                            className="h-12 px-4 rounded-2xl bg-white border border-zinc-200 text-zinc-600 text-xs font-semibold uppercase tracking-wide flex items-center justify-center hover:bg-zinc-100 transition-all"
                         >
                             Edit
                         </button>
@@ -596,7 +596,7 @@ function EmptyState({ message }: { message: string }) {
                 <FaRegHandshake className="text-4xl text-zinc-200" />
             </div>
             <div className="space-y-2">
-                <h4 className="text-xl font-black text-zinc-900">{t('quiet_for_now')}</h4>
+                <h4 className="text-xl font-semibold text-zinc-900">{t('quiet_for_now')}</h4>
                 <p className="text-sm text-zinc-400 max-w-xs mx-auto font-medium">{message}</p>
             </div>
         </div>
@@ -619,15 +619,15 @@ function MarketerRankCard({ marketer, rank }: { marketer: TopMarketer; rank: num
                 {rank <= 3 ? (
                     <FaMedal className={`text-2xl mx-auto ${medalColor}`} />
                 ) : (
-                    <span className="text-lg font-black text-zinc-300">#{rank}</span>
+                    <span className="text-lg font-semibold text-zinc-300">#{rank}</span>
                 )}
             </div>
 
             {/* Info */}
             <div className="flex-1 min-w-0">
-                <p className="font-black text-zinc-900 tracking-tight truncate">{marketer.name}</p>
+                <p className="font-semibold text-zinc-900 tracking-tight truncate">{marketer.name}</p>
                 {marketer.company_name && (
-                    <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest truncate">{marketer.company_name}</p>
+                    <p className="text-xs font-bold text-zinc-400 uppercase tracking-wide truncate">{marketer.company_name}</p>
                 )}
             </div>
 
@@ -637,9 +637,9 @@ function MarketerRankCard({ marketer, rank }: { marketer: TopMarketer; rank: num
                     {[1,2,3,4,5].map(s => (
                         <FaStar key={s} className={`text-xs ${s <= Math.round(avg) ? 'text-amber-400' : 'text-zinc-200'}`} />
                     ))}
-                    <span className="ml-1.5 text-xs font-black text-zinc-600">{avg > 0 ? avg.toFixed(1) : '—'}</span>
+                    <span className="ml-1.5 text-xs font-semibold text-zinc-600">{avg > 0 ? avg.toFixed(1) : '—'}</span>
                 </div>
-                <div className="flex items-center gap-3 text-[9px] font-black text-zinc-400 uppercase tracking-widest">
+                <div className="flex items-center gap-3 text-xs font-semibold text-zinc-400 uppercase tracking-wide">
                     <span>{marketer.review_count} review{marketer.review_count !== 1 ? 's' : ''}</span>
                     <span>{marketer.completed_contracts} completed</span>
                 </div>
@@ -666,7 +666,7 @@ function Modal({ show, onClose, children }: { show: boolean; onClose: () => void
                         initial={{ opacity: 0, scale: 0.9, y: 20 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                        className="relative w-full max-w-2xl bg-white rounded-[3rem] shadow-2xl overflow-hidden"
+                        className="relative w-full max-w-2xl bg-white rounded-2xl shadow-lg overflow-hidden"
                     >
                         {children}
                     </motion.div>

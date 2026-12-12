@@ -41,18 +41,18 @@ function ReviewCard({ s, t }: { s: Suggestion; t: (k: string, r?: any) => string
         <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-[11px] text-zinc-400">{s.key}</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-600">
+                <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-zinc-600">
                     <FaLanguage /> {t(localeName[s.locale] ?? s.locale)}
                 </span>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl bg-zinc-50 p-3">
-                    <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-zinc-400">{t('current_value')}</p>
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('current_value')}</p>
                     <p className="text-sm text-zinc-600">{s.original_value ?? '—'}</p>
                 </div>
                 <div className="rounded-xl bg-emerald-50 p-3">
-                    <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-emerald-600">{t('proposed')}</p>
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-emerald-600">{t('proposed')}</p>
                     <p className="text-sm font-medium text-zinc-900">{s.value}</p>
                 </div>
             </div>
@@ -66,13 +66,13 @@ function ReviewCard({ s, t }: { s: Suggestion; t: (k: string, r?: any) => string
                         onClick={() => setRejecting((v) => !v)}
                         className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3 py-2 text-xs font-bold text-zinc-600 transition-colors hover:bg-zinc-50"
                     >
-                        <FaTimes className="text-[10px]" /> {t('reject')}
+                        <FaTimes className="text-xs" /> {t('reject')}
                     </button>
                     <button
                         onClick={approve}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-brand-green px-4 py-2 text-xs font-bold text-white transition-all hover:bg-brand-green/90 active:scale-[0.98]"
                     >
-                        <FaCheck className="text-[10px]" /> {t('approve')}
+                        <FaCheck className="text-xs" /> {t('approve')}
                     </button>
                 </div>
             </div>
@@ -102,20 +102,20 @@ export default function AdminTranslationsIndex({ pending, pendingCount, override
         <AdminLayout>
             <Head title={t('translation_review')} />
 
-            <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-4xl space-y-6">
                 <div>
-                    <h1 className="text-2xl font-black text-zinc-900">{t('translation_review')}</h1>
+                    <h1 className="text-2xl font-semibold text-zinc-900">{t('translation_review')}</h1>
                     <p className="mt-1 text-sm text-zinc-500">{t('translation_review_subtitle')}</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                     <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{t('pending_suggestions')}</p>
-                        <p className="mt-1 text-3xl font-black text-amber-600">{pendingCount}</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('pending_suggestions')}</p>
+                        <p className="mt-1 text-3xl font-semibold text-amber-600">{pendingCount}</p>
                     </div>
                     <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{t('active_overrides')}</p>
-                        <p className="mt-1 text-3xl font-black text-emerald-600">{overridesCount}</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('active_overrides')}</p>
+                        <p className="mt-1 text-3xl font-semibold text-emerald-600">{overridesCount}</p>
                     </div>
                 </div>
 

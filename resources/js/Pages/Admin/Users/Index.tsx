@@ -55,7 +55,7 @@ export default function UsersIndex({ users, filters, role_counts }: Props) {
                     </div>
                     <Link 
                         href={route('admin.users.create')}
-                        className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-brand-green text-white text-sm font-black uppercase tracking-widest shadow-lg shadow-brand-green/20 hover:bg-emerald-600 transition-all active:scale-95"
+                        className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-brand-green text-white text-sm font-semibold uppercase tracking-wide shadow-lg shadow-brand-green/20 hover:bg-emerald-600 transition-all active:scale-95"
                     >
                         + Create Account
                     </Link>

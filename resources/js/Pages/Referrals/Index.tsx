@@ -170,9 +170,9 @@ export default function ReferralsIndex({ summary, referralCode, referralLink, re
     };
 
     const getTierInfo = (total: number) => {
-        if (total >= 20) return { name: 'Gold Ambassador', icon: FaCrown, color: 'text-yellow-400', bg: 'bg-yellow-400/20', border: 'border-yellow-400/30', next: null, progress: 100 };
-        if (total >= 5) return { name: 'Silver Influencer', icon: FaStar, color: 'text-slate-300', bg: 'bg-slate-300/20', border: 'border-slate-300/30', next: 20, progress: (total / 20) * 100 };
-        return { name: 'Bronze Promoter', icon: FaMedal, color: 'text-orange-400', bg: 'bg-orange-400/20', border: 'border-orange-400/30', next: 5, progress: (total / 5) * 100 };
+        if (total >= 20) return { name: 'Gold Ambassador', icon: FaCrown, color: 'text-amber-800', bg: 'bg-amber-50', border: 'border-amber-200', next: null, progress: 100 };
+        if (total >= 5) return { name: 'Silver Influencer', icon: FaStar, color: 'text-zinc-700', bg: 'bg-zinc-100', border: 'border-zinc-300', next: 20, progress: (total / 20) * 100 };
+        return { name: 'Bronze Promoter', icon: FaMedal, color: 'text-orange-800', bg: 'bg-orange-50', border: 'border-orange-200', next: 5, progress: (total / 5) * 100 };
     };
     
     const tier = getTierInfo(summary.total_referrals);
@@ -183,7 +183,7 @@ export default function ReferralsIndex({ summary, referralCode, referralLink, re
 
             {/* Marquee Ticker */}
             {globalRecentRewards?.length > 0 && (
-                <div className="relative flex overflow-x-hidden bg-emerald-950 text-emerald-100 py-2 border-b border-emerald-900/50">
+                <div className="relative mb-6 flex overflow-x-hidden rounded-xl bg-emerald-950 py-2 text-emerald-100">
                     <div className="animate-marquee whitespace-nowrap flex gap-8 px-4 items-center text-sm font-medium">
                         {globalRecentRewards.map((reward, i) => (
                             <span key={`${reward.id}-${i}`} className="inline-flex items-center gap-2">
@@ -204,16 +204,23 @@ export default function ReferralsIndex({ summary, referralCode, referralLink, re
                 </div>
             )}
 
-            <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-                <section className="overflow-hidden rounded-[28px] border border-slate-200 bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.2),_transparent_30%),linear-gradient(135deg,#052e16_0%,#0f172a_45%,#14532d_100%)] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8">
-                    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+            <div className="space-y-6">
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                    <SummaryCard icon={FaUsers} label={t('referrals_total')} value={summary.total_referrals} />
+                    <SummaryCard icon={FaGift} label={t('referrals_first_deposits')} value={summary.successful_first_deposits} />
+                    <SummaryCard icon={FaMoneyBillWave} label={t('referrals_total_rewards')} value={`$${Number(summary.total_rewards_earned).toFixed(2)}`} />
+                    <SummaryCard icon={FaLink} label={t('referrals_order_commissions')} value={`$${Number(summary.order_commissions_earned).toFixed(2)}`} />
+                </div>
+
+                <section className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6">
+                    <div className="grid gap-6">
                         <div className="min-w-0 space-y-4">
                             <div className="flex flex-wrap gap-2">
-                                <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-emerald-100">
+                                <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
                                     {t('referrals_program_badge')}
                                 </span>
                                 {myRank && (
-                                    <Link href={route('leaderboard.index')} className="inline-flex items-center gap-1.5 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.1em] text-yellow-400 hover:bg-yellow-400/20 transition-colors">
+                                    <Link href={route('leaderboard.index')} className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.1em] text-amber-700 hover:bg-amber-100 transition-colors">
                                         <FaTrophy className="h-3 w-3" />
                                         Leaderboard Rank: #{myRank.rank}
                                     </Link>
@@ -227,11 +234,11 @@ export default function ReferralsIndex({ summary, referralCode, referralLink, re
                             {/* Progress to Next Tier */}
                             {tier.next !== null && (
                                 <div className="mt-4 mb-2 max-w-sm">
-                                    <div className="flex justify-between text-xs font-medium text-slate-300 mb-1.5">
+                                    <div className="flex justify-between text-xs font-medium text-zinc-500 mb-1.5">
                                         <span>Progress to next tier</span>
                                         <span>{summary.total_referrals} / {tier.next} referrals</span>
                                     </div>
-                                    <div className="h-2 w-full bg-slate-950/40 rounded-full overflow-hidden border border-white/5">
+                                    <div className="h-2 w-full bg-zinc-100 rounded-full overflow-hidden">
                                         <div 
                                             className="h-full bg-gradient-to-r from-emerald-500 to-emerald-300 rounded-full transition-all duration-1000 ease-out"
                                             style={{ width: `${tier.progress}%` }}
@@ -241,23 +248,23 @@ export default function ReferralsIndex({ summary, referralCode, referralLink, re
                             )}
 
                             <div>
-                                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('referrals_hero_title')}</h1>
-                                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-200 sm:text-base">
+                                <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">{t('referrals_hero_title')}</h1>
+                                <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-600 sm:text-base">
                                     {t('referrals_hero_subtitle')}
                                 </p>
                             </div>
-                            <div className="rounded-[24px] border border-white/10 bg-white/10 p-5 backdrop-blur">
-                                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-300">{t('referrals_code_label')}</p>
-                                <p className="mt-2 break-all text-3xl font-semibold tracking-tight">{referralCode}</p>
+                            <div className="rounded-xl border border-zinc-200 p-4">
+                                <p className="text-sm font-medium text-zinc-500">{t('referrals_code_label')}</p>
+                                <p className="mt-1 break-all font-mono text-2xl font-semibold tracking-tight text-zinc-900">{referralCode}</p>
                                 <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                                    <div className="min-w-0 flex-1 rounded-2xl border border-white/10 bg-slate-950/20 px-4 py-3 text-sm text-slate-200">
-                                        <span className="block text-xs uppercase tracking-[0.2em] text-slate-400">{t('referrals_link_label')}</span>
+                                    <div className="min-w-0 flex-1 rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-600">
+                                        <span className="block text-xs uppercase tracking-wide text-zinc-500">{t('referrals_link_label')}</span>
                                         <span className="mt-1 block break-all font-medium">{referralLink}</span>
                                     </div>
                                     <button
                                         type="button"
                                         onClick={copyReferralLink}
-                                        className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 transition hover:bg-emerald-50"
+                                        className="inline-flex items-center justify-center gap-2 rounded-2xl bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-800"
                                     >
                                         {copied ? <FaCheckCircle className="text-emerald-600" /> : <FaCopy />}
                                         {copied ? t('copied') : t('copy_link')}
@@ -265,11 +272,11 @@ export default function ReferralsIndex({ summary, referralCode, referralLink, re
                                 </div>
                             </div>
 
-                            <div className="rounded-[24px] border border-white/10 bg-white/10 p-5 backdrop-blur">
+                            <div className="rounded-xl border border-zinc-200 p-4">
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                     <div>
-                                        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-300">{t('share_referral')}</p>
-                                        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-200">{t('share_referral_hint')}</p>
+                                        <p className="text-sm font-medium text-zinc-500">{t('share_referral')}</p>
+                                        <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-600">{t('share_referral_hint')}</p>
                                     </div>
                                 </div>
 
@@ -303,18 +310,18 @@ export default function ReferralsIndex({ summary, referralCode, referralLink, re
                                     <button
                                         type="button"
                                         onClick={copyShareMessage}
-                                        className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
+                                        className="inline-flex items-center gap-2 rounded-2xl border border-zinc-300 bg-white px-4 py-3 text-sm font-semibold text-zinc-800 transition hover:border-zinc-400"
                                     >
                                         <FaCopy />
                                         {t('share_copy_message')}
                                     </button>
                                 </div>
 
-                                <p className="mt-4 text-xs leading-5 text-slate-300">{t('share_instagram_hint')}</p>
-                                {shareStatus && <p className="mt-2 text-xs font-medium text-emerald-200">{shareStatus}</p>}
+                                <p className="mt-4 text-xs leading-5 text-zinc-500">{t('share_instagram_hint')}</p>
+                                {shareStatus && <p className="mt-2 text-xs font-medium text-emerald-700">{shareStatus}</p>}
 
-                                <div className="mt-4 rounded-2xl border border-white/10 bg-slate-950/20 p-4 text-sm text-slate-200">
-                                    <span className="block text-xs uppercase tracking-[0.2em] text-slate-400">{t('share_preview_label')}</span>
+                                <div className="mt-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-600">
+                                    <span className="block text-xs uppercase tracking-wide text-zinc-500">{t('share_preview_label')}</span>
                                     <p className="mt-2 whitespace-pre-wrap break-words">{shareText}</p>
                                 </div>
 
@@ -322,15 +329,15 @@ export default function ReferralsIndex({ summary, referralCode, referralLink, re
                                 <button
                                     type="button"
                                     onClick={() => setShowAiShare((v) => !v)}
-                                    className="mt-4 flex w-full items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.2em] text-slate-300 transition hover:bg-white/10"
+                                    className="mt-4 flex w-full items-center justify-between rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-left text-sm font-medium text-zinc-700 transition hover:border-zinc-300"
                                 >
                                     {t('share_ai_title')}
-                                    <span className="text-slate-400">{showAiShare ? '−' : '+'}</span>
+                                    <span className="text-zinc-500">{showAiShare ? '−' : '+'}</span>
                                 </button>
 
                                 {showAiShare && (
                                 <div className="mt-2 rounded-2xl border border-white/10 bg-white/5 p-4">
-                                    <p className="text-xs leading-5 text-slate-300">{t('share_ai_hint')}</p>
+                                    <p className="text-xs leading-5 text-zinc-500">{t('share_ai_hint')}</p>
 
                                     <div className="mt-3 grid grid-cols-2 gap-3">
                                         <select
@@ -360,17 +367,17 @@ export default function ReferralsIndex({ summary, referralCode, referralLink, re
                                         type="button"
                                         onClick={generateAiShare}
                                         disabled={aiLoading}
-                                        className="mt-3 w-full rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="mt-3 w-full rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         {aiLoading ? t('share_ai_generating') : t('share_ai_generate')}
                                     </button>
 
-                                    {aiError && <p className="mt-2 text-xs font-medium text-red-300">{aiError}</p>}
+                                    {aiError && <p className="mt-2 text-xs font-medium text-red-600">{aiError}</p>}
 
                                     {aiText && (
-                                        <div className="mt-3 rounded-2xl border border-white/10 bg-slate-950/20 p-4 text-sm text-slate-200">
+                                        <div className="mt-3 rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-600">
                                             {aiUsed !== null && (
-                                                <p className={`mb-2 text-[10px] font-bold uppercase tracking-widest ${aiUsed ? 'text-emerald-300' : 'text-amber-300'}`}>
+                                                <p className={`mb-2 text-xs font-bold uppercase tracking-wide ${aiUsed ? 'text-emerald-700' : 'text-amber-700'}`}>
                                                     {aiUsed ? t('share_ai_enhanced_badge') : t('share_ai_unavailable')}
                                                 </p>
                                             )}
@@ -378,7 +385,7 @@ export default function ReferralsIndex({ summary, referralCode, referralLink, re
                                             <button
                                                 type="button"
                                                 onClick={copyAiShare}
-                                                className="mt-3 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-slate-900 transition hover:bg-emerald-50"
+                                                className="mt-3 inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800"
                                             >
                                                 <FaCopy /> {t('share_copy_message')}
                                             </button>
@@ -389,17 +396,12 @@ export default function ReferralsIndex({ summary, referralCode, referralLink, re
                             </div>
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-                            <SummaryCard icon={FaUsers} label={t('referrals_total')} value={summary.total_referrals} />
-                            <SummaryCard icon={FaGift} label={t('referrals_first_deposits')} value={summary.successful_first_deposits} />
-                            <SummaryCard icon={FaMoneyBillWave} label={t('referrals_total_rewards')} value={`$${Number(summary.total_rewards_earned).toFixed(2)}`} />
-                            <SummaryCard icon={FaLink} label={t('referrals_order_commissions')} value={`$${Number(summary.order_commissions_earned).toFixed(2)}`} />
-                        </div>
+
                     </div>
                 </section>
 
                 {/* How referrals work */}
-                <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/70 sm:p-7">
+                <section className="rounded-2xl border border-slate-200 bg-white p-6  sm:p-7">
                     <h2 className="text-lg font-bold text-slate-900">{t('how_referrals_work')}</h2>
                     <div className="mt-5 grid gap-4 sm:grid-cols-2">
                         <div className="flex gap-4 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
@@ -461,7 +463,7 @@ export default function ReferralsIndex({ summary, referralCode, referralLink, re
                 </section>
 
                 <section className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-                    <div className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/70">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 ">
                         <div className="flex items-center justify-between gap-3">
                             <div>
                                 <h2 className="text-lg font-semibold text-slate-900">{t('referred_users')}</h2>
@@ -503,7 +505,7 @@ export default function ReferralsIndex({ summary, referralCode, referralLink, re
                         </div>
                     </div>
 
-                    <div className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/70">
+                    <div className="rounded-2xl border border-slate-200 bg-white p-6 ">
                         <div>
                             <h2 className="text-lg font-semibold text-slate-900">{t('reward_history')}</h2>
                             <p className="mt-1 text-sm text-slate-500">{t('reward_history_subtitle')}</p>
@@ -540,13 +542,13 @@ export default function ReferralsIndex({ summary, referralCode, referralLink, re
 
 function SummaryCard({ icon: Icon, label, value }: { icon: any; label: string; value: string | number }) {
     return (
-        <div className="rounded-[24px] border border-white/10 bg-white/10 p-5 backdrop-blur">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-4">
             <div className="flex items-start justify-between gap-4">
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-300">{label}</p>
-                    <p className="mt-3 text-3xl font-semibold tracking-tight text-white">{value}</p>
+                    <p className="text-sm text-zinc-500">{label}</p>
+                    <p className="mt-1 text-2xl font-bold tracking-tight text-zinc-900">{value}</p>
                 </div>
-                <div className="rounded-2xl bg-white/10 p-3 text-emerald-200">
+                <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-700">
                     <Icon className="h-5 w-5" />
                 </div>
             </div>

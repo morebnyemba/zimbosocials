@@ -22,7 +22,13 @@ class TranslationService
     public function messages(string $locale): array
     {
         return Cache::remember("translations:merged:{$locale}", self::CACHE_TTL, function () use ($locale) {
-            return array_merge($this->baseMessages($locale), $this->overrides($locale));
+            // English underneath: a key that has no Shona/Ndebele string yet
+            // shows in English instead of as its raw key (e.g. "ai_summary"
+            // on the admin dashboard). Translators fill the gaps through the
+            // review screen; until then the page still reads.
+            $fallback = $locale === 'en' ? [] : $this->baseMessages('en');
+
+            return array_merge($fallback, $this->baseMessages($locale), $this->overrides($locale));
         });
     }
 

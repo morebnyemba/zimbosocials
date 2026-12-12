@@ -172,7 +172,7 @@ export default function ContractShow({ contract }: Props) {
                     className="flex items-center gap-2 text-zinc-400 hover:text-zinc-900 transition-colors mb-8 group w-fit"
                 >
                     <FaArrowLeft className="group-hover:-translate-x-1 transition-transform" />
-                    <span className="text-[10px] font-black uppercase tracking-widest">{t('marketplace_archive')}</span>
+                    <span className="text-xs font-semibold uppercase tracking-wide">{t('marketplace_archive')}</span>
                 </Link>
 
                 <div className="grid lg:grid-cols-[1.5fr,1fr] gap-12 items-start">
@@ -180,16 +180,16 @@ export default function ContractShow({ contract }: Props) {
                     <div className="space-y-12">
                         <header className="space-y-6">
                             <div className="flex items-center gap-3">
-                                <div className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${
+                                <div className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide border ${
                                     contract.status === 'open' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : 
                                     contract.status === 'filled' ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' :
                                     'bg-zinc-500/10 text-zinc-500 border-zinc-500/20'
                                 }`}>
                                     {contract.status === 'open' ? t('contract_status_open') : contract.status === 'filled' ? t('contract_status_filled') : t('contract_status_closed')}
                                 </div>
-                                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400">{t('mission_parameters')}</span>
+                                <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('mission_parameters')}</span>
                             </div>
-                            <h1 className="text-4xl font-black text-zinc-900 tracking-tighter leading-tight">
+                            <h1 className="text-4xl font-semibold text-zinc-900 tracking-tight leading-tight">
                                 {contract.title}
                             </h1>
                             <div className="flex flex-wrap gap-6 items-center">
@@ -199,8 +199,8 @@ export default function ContractShow({ contract }: Props) {
                             </div>
                         </header>
 
-                        <section className="bg-white rounded-[3rem] p-10 border border-zinc-200 shadow-xl shadow-zinc-200/40">
-                            <h3 className="text-xl font-black text-zinc-900 tracking-tight mb-6">{t('briefing_overview')}</h3>
+                        <section className="bg-white rounded-2xl p-6 border border-zinc-200">
+                            <h3 className="text-xl font-semibold text-zinc-900 tracking-tight mb-6">{t('briefing_overview')}</h3>
                             <div className="prose prose-zinc max-w-none">
                                 <p className="text-zinc-500 font-medium leading-relaxed whitespace-pre-wrap">
                                     {contract.description}
@@ -210,15 +210,15 @@ export default function ContractShow({ contract }: Props) {
 
                         <section className="space-y-10">
                             <div className="flex items-center justify-between">
-                                <h3 className="text-2xl font-black text-zinc-900 tracking-tight">{t('deployment_roster')}</h3>
-                                <div className="px-4 py-1.5 rounded-full bg-zinc-100 text-zinc-500 text-[10px] font-black uppercase tracking-widest">
+                                <h3 className="text-2xl font-semibold text-zinc-900 tracking-tight">{t('deployment_roster')}</h3>
+                                <div className="px-4 py-1.5 rounded-full bg-zinc-100 text-zinc-500 text-xs font-semibold uppercase tracking-wide">
                                     {t('total_signals', { count: contract.applications.length })}
                                 </div>
                             </div>
 
                             {/* Pending Applications */}
                             <div className="space-y-6">
-                                <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-4 flex items-center gap-2">
+                                <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-4 flex items-center gap-2">
                                     <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                     {t('awaiting_review', { count: pendingApplications.length })}
                                 </h4>
@@ -231,7 +231,7 @@ export default function ContractShow({ contract }: Props) {
                                     />
                                 ))}
                                 {pendingApplications.length === 0 && (
-                                    <div className="p-12 text-center bg-zinc-50 rounded-[2.5rem] border border-dashed border-zinc-200">
+                                    <div className="p-6 text-center bg-zinc-50 rounded-2xl border border-dashed border-zinc-200">
                                         <p className="text-zinc-400 font-bold text-sm">{t('all_incoming_processed')}</p>
                                     </div>
                                 )}
@@ -240,7 +240,7 @@ export default function ContractShow({ contract }: Props) {
                             {/* Active Deployments (In Progress) */}
                             {activeApplications.length > 0 && (
                                 <div className="space-y-6 pt-10 border-t border-zinc-100">
-                                    <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-500 mb-4 flex items-center gap-2">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wide text-blue-500 mb-4 flex items-center gap-2">
                                         <FaRocket className="animate-bounce" />
                                         {t('in_progress_review', { count: activeApplications.length })}
                                     </h4>
@@ -260,7 +260,7 @@ export default function ContractShow({ contract }: Props) {
                             {/* Completed */}
                             {completedApplications.length > 0 && (
                                 <div className="space-y-6 pt-10 border-t border-zinc-100">
-                                    <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-500 mb-4">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wide text-emerald-500 mb-4">
                                         {t('mission_accomplished', { count: completedApplications.length })}
                                     </h4>
                                     {completedApplications.map(app => (
@@ -278,25 +278,25 @@ export default function ContractShow({ contract }: Props) {
 
                     {/* Right Column: Sidebar Stats & Actions */}
                     <aside className="sticky top-12 space-y-8">
-                        <div className="bg-zinc-900 rounded-[3rem] p-10 text-white shadow-2xl overflow-hidden relative group">
+                        <div className="bg-zinc-900 rounded-2xl p-6 text-white shadow-lg overflow-hidden relative group">
                             <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/20 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-emerald-500/30 transition-colors" />
                             <div className="relative z-10 space-y-8">
                                 <div>
-                                    <h4 className="text-[10px] font-black uppercase tracking-widest text-emerald-400 mb-2">{t('escrow_budget_per_slot')}</h4>
-                                    <p className="text-4xl font-black tracking-tighter">${Number(contract.budget || 0).toFixed(2)}</p>
+                                    <h4 className="text-xs font-semibold uppercase tracking-wide text-emerald-400 mb-2">{t('escrow_budget_per_slot')}</h4>
+                                    <p className="text-4xl font-semibold tracking-tight">${Number(contract.budget || 0).toFixed(2)}</p>
                                 </div>
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
-                                        <p className="text-[9px] font-black uppercase tracking-widest text-zinc-500 mb-1">{t('total_slots')}</p>
-                                        <p className="text-xl font-black">{contract.slots || 1}</p>
+                                        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-1">{t('total_slots')}</p>
+                                        <p className="text-xl font-semibold">{contract.slots || 1}</p>
                                     </div>
                                     <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
-                                        <p className="text-[9px] font-black uppercase tracking-widest text-zinc-500 mb-1">{t('hired')}</p>
-                                        <p className="text-xl font-black">{activeApplications.length + completedApplications.length}</p>
+                                        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-1">{t('hired')}</p>
+                                        <p className="text-xl font-semibold">{activeApplications.length + completedApplications.length}</p>
                                     </div>
                                 </div>
                                 <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
-                                    <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest mb-2 flex items-center gap-2">
+                                    <p className="text-xs font-semibold text-emerald-400 uppercase tracking-wide mb-2 flex items-center gap-2">
                                         <FaCheckCircle /> {t('secure_escrow_active')}
                                     </p>
                                     <p className="text-xs text-zinc-400 font-medium">{t('escrow_hint')}</p>
@@ -304,8 +304,8 @@ export default function ContractShow({ contract }: Props) {
                             </div>
                         </div>
 
-                        <div className="bg-white rounded-[3rem] p-10 border border-zinc-200 shadow-xl shadow-zinc-200/40 space-y-6">
-                            <h4 className="text-lg font-black text-zinc-900 tracking-tight">{t('market_analytics')}</h4>
+                        <div className="bg-white rounded-2xl p-6 border border-zinc-200 space-y-6">
+                            <h4 className="text-lg font-semibold text-zinc-900 tracking-tight">{t('market_analytics')}</h4>
                             <div className="space-y-4">
                                 <HealthRow label={t('conversion_rate')} value={`${Math.round(((activeApplications.length + completedApplications.length) / (contract.applications.length || 1)) * 100)}%`} color="text-zinc-900" />
                                 <HealthRow label={t('applicant_quality')} value={t('high_tier')} color="text-emerald-500" />
@@ -330,22 +330,22 @@ export default function ContractShow({ contract }: Props) {
                             initial={{ opacity: 0, scale: 0.95, y: 12 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 12 }}
-                            className="relative w-full max-w-lg rounded-3xl bg-white p-8 shadow-2xl"
+                            className="relative w-full max-w-lg rounded-3xl bg-white p-8 shadow-lg"
                         >
-                            <h3 className="text-xl font-black tracking-tight text-zinc-900">{t('confirm')}</h3>
+                            <h3 className="text-xl font-semibold tracking-tight text-zinc-900">{t('confirm')}</h3>
                             <p className="mt-3 text-sm font-medium text-zinc-500">{confirmationMessage}</p>
                             <div className="mt-8 flex items-center justify-end gap-3">
                                 <button
                                     type="button"
                                     onClick={() => setPendingAction(null)}
-                                    className="h-11 rounded-2xl border border-zinc-200 px-5 text-[10px] font-black uppercase tracking-widest text-zinc-500 transition-colors hover:bg-zinc-50"
+                                    className="h-11 rounded-2xl border border-zinc-200 px-5 text-xs font-semibold uppercase tracking-wide text-zinc-500 transition-colors hover:bg-zinc-50"
                                 >
                                     {t('cancel')}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={confirmPendingAction}
-                                    className="h-11 rounded-2xl bg-zinc-900 px-6 text-[10px] font-black uppercase tracking-widest text-white transition-colors hover:bg-zinc-700"
+                                    className="h-11 rounded-2xl bg-zinc-900 px-6 text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:bg-zinc-700"
                                 >
                                     {t('confirm')}
                                 </button>
@@ -367,9 +367,9 @@ export default function ContractShow({ contract }: Props) {
                             initial={{ opacity: 0, scale: 0.95, y: 12 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 12 }}
-                            className="relative w-full max-w-lg rounded-3xl bg-white p-8 shadow-2xl"
+                            className="relative w-full max-w-lg rounded-3xl bg-white p-8 shadow-lg"
                         >
-                            <h3 className="text-xl font-black tracking-tight text-zinc-900">Rate {reviewingApp.marketer.name}</h3>
+                            <h3 className="text-xl font-semibold tracking-tight text-zinc-900">Rate {reviewingApp.marketer.name}</h3>
                             <p className="mt-1 text-xs font-medium text-zinc-400">Share your experience working with this marketer.</p>
 
                             {/* Star picker */}
@@ -384,7 +384,7 @@ export default function ContractShow({ contract }: Props) {
                                         <FaStar className={`text-3xl ${star <= reviewRating ? 'text-amber-400' : 'text-zinc-200'}`} />
                                     </button>
                                 ))}
-                                <span className="ml-3 text-sm font-black text-zinc-500">{reviewRating}/5</span>
+                                <span className="ml-3 text-sm font-semibold text-zinc-500">{reviewRating}/5</span>
                             </div>
 
                             {/* Comment */}
@@ -401,7 +401,7 @@ export default function ContractShow({ contract }: Props) {
                                 <button
                                     type="button"
                                     onClick={() => setReviewingApp(null)}
-                                    className="h-11 rounded-2xl border border-zinc-200 px-5 text-[10px] font-black uppercase tracking-widest text-zinc-500 hover:bg-zinc-50 transition-colors"
+                                    className="h-11 rounded-2xl border border-zinc-200 px-5 text-xs font-semibold uppercase tracking-wide text-zinc-500 hover:bg-zinc-50 transition-colors"
                                 >
                                     Cancel
                                 </button>
@@ -409,7 +409,7 @@ export default function ContractShow({ contract }: Props) {
                                     type="button"
                                     onClick={submitReview}
                                     disabled={reviewSubmitting}
-                                    className="h-11 rounded-2xl bg-zinc-900 px-6 text-[10px] font-black uppercase tracking-widest text-white hover:bg-zinc-700 transition-colors disabled:opacity-50"
+                                    className="h-11 rounded-2xl bg-zinc-900 px-6 text-xs font-semibold uppercase tracking-wide text-white hover:bg-zinc-700 transition-colors disabled:opacity-50"
                                 >
                                     {reviewSubmitting ? 'Submitting…' : 'Submit Review'}
                                 </button>
@@ -434,7 +434,7 @@ function StarDisplay({ rating, size = 'md' }: { rating: number; size?: 'sm' | 'm
 }
 
 function DetailBadge({ icon: Icon, label, highlight }: { icon: any; label: string; highlight?: boolean }) {    return (
-        <div className={`flex items-center gap-2 text-[10px] font-black uppercase tracking-widest ${highlight ? 'text-emerald-500' : 'text-zinc-400'}`}>
+        <div className={`flex items-center gap-2 text-xs font-semibold uppercase tracking-wide ${highlight ? 'text-emerald-500' : 'text-zinc-400'}`}>
             <Icon className={highlight ? 'text-emerald-500' : 'text-zinc-200'} />
             {label}
         </div>
@@ -444,8 +444,8 @@ function DetailBadge({ icon: Icon, label, highlight }: { icon: any; label: strin
 function HealthRow({ label, value, color }: { label: string; value: string; color: string }) {
     return (
         <div className="flex items-center justify-between py-3 border-b border-zinc-50 last:border-0">
-            <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{label}</span>
-            <span className={`text-xs font-black ${color}`}>{value}</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{label}</span>
+            <span className={`text-xs font-semibold ${color}`}>{value}</span>
         </div>
     );
 }
@@ -488,8 +488,8 @@ function ApplicationCard({
         <motion.div 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            className={`bg-white rounded-[2.5rem] p-8 border transition-all ${
-                isPending ? 'border-zinc-200 shadow-xl shadow-zinc-200/20' : 
+            className={`bg-white rounded-2xl p-8 border transition-all ${
+                isPending ? 'border-zinc-200' : 
                 isActive ? 'border-blue-200 bg-blue-50/10' : 
                 'border-zinc-100 opacity-80'
             }`}
@@ -502,12 +502,12 @@ function ApplicationCard({
                             <FaUserCircle className="text-3xl text-zinc-600" />
                         </div>
                         <div>
-                            <p className="font-black text-zinc-900 tracking-tight">{application.marketer.name}</p>
-                            <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">{application.marketer.email}</p>
+                            <p className="font-semibold text-zinc-900 tracking-tight">{application.marketer.name}</p>
+                            <p className="text-xs font-bold text-zinc-400 uppercase tracking-wide">{application.marketer.email}</p>
                             {(application.marketer.avg_rating ?? 0) > 0 && (
                                 <div className="mt-1 flex items-center gap-1">
                                     <StarDisplay rating={application.marketer.avg_rating ?? 0} size="sm" />
-                                    <span className="text-[9px] font-black text-zinc-400">({application.marketer.review_count})</span>
+                                    <span className="text-xs font-semibold text-zinc-400">({application.marketer.review_count})</span>
                                 </div>
                             )}
                         </div>
@@ -520,9 +520,9 @@ function ApplicationCard({
                                 href={link.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="px-3 py-1 rounded-lg bg-white border border-zinc-200 text-[10px] font-black uppercase tracking-widest text-zinc-400 hover:text-emerald-500 hover:border-emerald-500/30 transition-all flex items-center gap-2"
+                                className="px-3 py-1 rounded-lg bg-white border border-zinc-200 text-xs font-semibold uppercase tracking-wide text-zinc-400 hover:text-emerald-500 hover:border-emerald-500/30 transition-all flex items-center gap-2"
                             >
-                                <FaGlobe className="text-[8px]" /> {link.platform}
+                                <FaGlobe className="text-[11px]" /> {link.platform}
                             </a>
                         ))}
                     </div>
@@ -532,8 +532,8 @@ function ApplicationCard({
                 <div className="flex-1 space-y-6">
                     <div>
                         <div className="flex items-center justify-between mb-2">
-                            <span className="text-[9px] font-black uppercase tracking-widest text-zinc-400">{t('mission_pitch')}</span>
-                            <span className="text-[9px] font-bold text-zinc-300">{new Date(application.created_at).toLocaleDateString()}</span>
+                            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('mission_pitch')}</span>
+                            <span className="text-xs font-bold text-zinc-300">{new Date(application.created_at).toLocaleDateString()}</span>
                         </div>
                         <p className="text-sm text-zinc-600 font-medium leading-relaxed italic">
                             "{application.pitch || t('no_pitch_provided')}"
@@ -543,18 +543,18 @@ function ApplicationCard({
                     {/* Proof Section */}
                     {application.proofs.length > 0 && (
                         <div className="pt-6 border-t border-zinc-100 space-y-4">
-                            <span className="text-[9px] font-black uppercase tracking-widest text-emerald-500 flex items-center gap-2">
+                            <span className="text-xs font-semibold uppercase tracking-wide text-emerald-500 flex items-center gap-2">
                                 <FaCheckCircle /> {t('proof_of_work_submission')}
                             </span>
                             {application.proofs.map(proof => (
                                 <div key={proof.id} className="p-4 rounded-2xl bg-zinc-50 border border-zinc-100 flex items-start justify-between gap-4">
                                     <div className="space-y-2 min-w-0">
                                         <a href={proof.proof_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-zinc-900 font-bold text-xs hover:text-emerald-600 transition-colors truncate">
-                                            <FaExternalLinkAlt className="text-[10px]" /> {t('view_deliverable')}
+                                            <FaExternalLinkAlt className="text-xs" /> {t('view_deliverable')}
                                         </a>
-                                        {proof.notes && <p className="text-[10px] text-zinc-500 font-medium italic">{proof.notes}</p>}
+                                        {proof.notes && <p className="text-xs text-zinc-500 font-medium italic">{proof.notes}</p>}
                                     </div>
-                                    <div className={`px-3 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest ${
+                                    <div className={`px-3 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-wide ${
                                         proof.status === 'approved' ? 'bg-emerald-100 text-emerald-600' : 
                                         proof.status === 'rejected' ? 'bg-red-100 text-red-600' : 
                                         'bg-zinc-200 text-zinc-500'
@@ -592,13 +592,13 @@ function ApplicationCard({
                         <div className="flex md:flex-col gap-2">
                             <button
                                 onClick={() => onProofDecision(pendingProof.id, 'approved')}
-                                className="px-6 py-3 rounded-2xl bg-emerald-500 text-white text-[9px] font-black uppercase tracking-widest shadow-lg shadow-emerald-500/20 hover:scale-105 transition-all flex items-center gap-2"
+                                className="px-6 py-3 rounded-2xl bg-emerald-500 text-white text-xs font-semibold uppercase tracking-wide shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2"
                             >
                                 <FaCheckCircle /> {t('approve_proof')}
                             </button>
                             <button
                                 onClick={() => onProofDecision(pendingProof.id, 'rejected')}
-                                className="px-6 py-3 rounded-2xl bg-zinc-100 text-zinc-500 text-[9px] font-black uppercase tracking-widest hover:bg-red-50 hover:text-red-500 transition-all"
+                                className="px-6 py-3 rounded-2xl bg-zinc-100 text-zinc-500 text-xs font-semibold uppercase tracking-wide hover:bg-red-50 hover:text-red-500 transition-all"
                             >
                                 <FaTimesCircle /> {t('reject')}
                             </button>
@@ -608,7 +608,7 @@ function ApplicationCard({
                     {isActive && onRevoke && (
                         <button
                             onClick={() => onRevoke(application.id)}
-                            className="px-6 py-3 rounded-2xl bg-zinc-100 text-zinc-500 text-[9px] font-black uppercase tracking-widest hover:bg-red-50 hover:text-red-500 transition-all"
+                            className="px-6 py-3 rounded-2xl bg-zinc-100 text-zinc-500 text-xs font-semibold uppercase tracking-wide hover:bg-red-50 hover:text-red-500 transition-all"
                             title="Free this slot — no payout is made"
                         >
                             <FaTimesCircle className="inline mr-1" /> Revoke Slot
@@ -617,7 +617,7 @@ function ApplicationCard({
 
                     {!isPending && !pendingProof && (
                         <div className="flex flex-col items-center gap-2">
-                            <div className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest ${
+                            <div className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wide ${
                                 application.status === 'completed' ? 'bg-emerald-50 text-emerald-500' : 
                                 application.status === 'approved' ? 'bg-blue-50 text-blue-500' :
                                 'bg-zinc-100 text-zinc-400'
@@ -628,15 +628,15 @@ function ApplicationCard({
                                 application.review ? (
                                     <div className="flex flex-col items-center gap-1 mt-1">
                                         <StarDisplay rating={application.review.rating} size="sm" />
-                                        <span className="text-[8px] font-black text-zinc-400 uppercase tracking-widest">Reviewed</span>
+                                        <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wide">Reviewed</span>
                                     </div>
                                 ) : (
                                     <button
                                         type="button"
                                         onClick={onReview}
-                                        className="mt-1 px-4 py-2 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 text-[9px] font-black uppercase tracking-widest hover:bg-amber-100 transition-colors flex items-center gap-1"
+                                        className="mt-1 px-4 py-2 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 text-xs font-semibold uppercase tracking-wide hover:bg-amber-100 transition-colors flex items-center gap-1"
                                     >
-                                        <FaStar className="text-[8px]" /> Leave Review
+                                        <FaStar className="text-[11px]" /> Leave Review
                                     </button>
                                 )
                             )}

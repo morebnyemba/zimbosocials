@@ -70,7 +70,7 @@ export default function TicketShow({ ticket }: Props) {
                         <div key={r.id} className={`p-5 rounded-xl border shadow-sm ${r.is_admin ? 'border-brand-green/20 bg-brand-green/5 ml-8' : 'border-gray-200 bg-white mr-8'}`}>
                             <div className="flex items-center gap-2 mb-3">
                                 <span className="text-sm font-bold text-gray-900">{r.user?.name}</span>
-                                {r.is_admin && <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-brand-green/10 text-brand-green border border-brand-green/20">Admin</span>}
+                                {r.is_admin && <span className="px-2 py-0.5 text-xs font-bold uppercase tracking-wider rounded-md bg-brand-green/10 text-brand-green border border-brand-green/20">Admin</span>}
                                 <span className="text-xs font-medium text-gray-500 ml-auto">{new Date(r.created_at).toLocaleString()}</span>
                             </div>
                             <p className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">{r.message}</p>

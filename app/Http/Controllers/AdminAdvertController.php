@@ -31,7 +31,7 @@ class AdminAdvertController extends Controller
 
     public function index(Request $request): Response
     {
-        $query = AdvertBooking::query()->with('user:id,name,email');
+        $query = AdvertBooking::query()->with(['user:id,name,email', 'latestResult']);
 
         if ($status = $request->query('status')) {
             $query->where('status', $status);
@@ -46,17 +46,25 @@ class AdminAdvertController extends Controller
             });
         }
 
+        // The setup queue is worked oldest-first, so the next one to breach
+        // the 2-day promise is always at the top.
+        $status === 'pending_setup' ? $query->oldest() : $query->latest();
+
         $counts = AdvertBooking::selectRaw('status, COUNT(*) as c')->groupBy('status')->pluck('c', 'status');
 
         return Inertia::render('Admin/Adverts/Index', [
-            'bookings' => $query->latest()->paginate(20)->withQueryString(),
+            'bookings' => $query->paginate(20)->withQueryString(),
             'filters' => $request->only(['status', 'search']),
             'statuses' => self::STATUSES,
+            'slaHours' => AdvertBooking::SETUP_SLA_HOURS,
+            'warnHours' => AdvertBooking::SETUP_WARN_HOURS,
             'stats' => [
                 'pending_setup' => (int) ($counts['pending_setup'] ?? 0),
                 'active' => (int) ($counts['active'] ?? 0),
                 'completed' => (int) ($counts['completed'] ?? 0),
                 'cancelled' => (int) ($counts['cancelled'] ?? 0),
+                'setup_overdue' => AdvertBooking::where('status', 'pending_setup')
+                    ->where('created_at', '<=', now()->subHours(AdvertBooking::SETUP_SLA_HOURS))->count(),
                 'revenue' => (float) AdvertBooking::whereIn('status', ['pending_setup', 'active', 'completed'])->sum('total'),
             ],
         ]);
@@ -70,7 +78,14 @@ class AdminAdvertController extends Controller
         ]);
 
         $old = $advert->status;
-        $advert->update(['status' => $data['status'], 'notes' => $data['notes'] ?? $advert->notes]);
+        $changes = ['status' => $data['status'], 'notes' => $data['notes'] ?? $advert->notes];
+        // The campaign clock starts the first time it goes live, so the
+        // customer's page can show "ends on …" and reports line up with it.
+        if ($data['status'] === 'active' && $advert->started_at === null) {
+            $changes['started_at'] = now();
+            $changes['ends_at'] = now()->addDays(max(1, (int) $advert->days));
+        }
+        $advert->update($changes);
 
         AuditLog::log('advert.status_changed', Auth::id(), AdvertBooking::class, $advert->id,
             ['status' => $old], ['status' => $advert->status]);
@@ -128,6 +143,60 @@ class AdminAdvertController extends Controller
             .'*'.number_format($amount, 2).'* to your wallet. Sorry about that — reply here if you\'d like to try something else. 🙏');
 
         return back()->with('success', "Advert #{$advert->id} cancelled and refunded.");
+    }
+
+    /**
+     * Record a results snapshot (mid-campaign update or final report), and
+     * optionally send the customer the numbers on WhatsApp and in-app.
+     */
+    public function recordResults(Request $request, AdvertBooking $advert): RedirectResponse
+    {
+        if ($advert->status === 'cancelled') {
+            return back()->with('error', 'That booking was cancelled.');
+        }
+
+        $data = $request->validate([
+            'reach' => ['nullable', 'integer', 'min:0', 'max:100000000'],
+            'impressions' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
+            'clicks' => ['nullable', 'integer', 'min:0', 'max:100000000'],
+            'messages' => ['nullable', 'integer', 'min:0', 'max:10000000'],
+            'spend' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'notify' => ['boolean'],
+        ]);
+
+        $metrics = array_intersect_key($data, array_flip(['reach', 'impressions', 'clicks', 'messages']));
+        if (! array_filter($metrics, fn ($v) => $v !== null)) {
+            return back()->withErrors(['reach' => 'Enter at least one number (reach, impressions, clicks or messages).']);
+        }
+
+        $result = $advert->results()->create($metrics + [
+            'spend' => $data['spend'] ?? null,
+            'notes' => $data['notes'] ?? null,
+            'source' => 'manual',
+            'recorded_by' => Auth::id(),
+            'captured_at' => now(),
+        ]);
+
+        AuditLog::log('advert.results_recorded', Auth::id(), AdvertBooking::class, $advert->id, null, $metrics + ['spend' => $result->spend]);
+
+        if ($request->boolean('notify')) {
+            $headline = $advert->status === 'completed' ? 'Your advert results' : 'Your advert so far';
+            $body = "📊 *{$headline}* ({$advert->packageLabel()})\n{$result->summaryLine()}"
+                .($result->notes ? "\n\n{$result->notes}" : '')
+                ."\n\nSee the full report in your dashboard under *Advertise*.";
+
+            $this->messageCustomer($advert, $body);
+            NotificationService::notify(
+                (int) $advert->user_id,
+                'advert_results',
+                $headline,
+                $result->summaryLine(),
+                ['advert_booking_id' => $advert->id],
+            );
+        }
+
+        return back()->with('success', "Results saved for advert #{$advert->id}.");
     }
 
     /** Send the customer a WhatsApp note about their booking. */

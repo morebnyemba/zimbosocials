@@ -51,6 +51,12 @@ class MessageRouter
         private readonly \App\WhatsApp\FollowUp\FollowUpRequestParser $followUp,
     ) {}
 
+    /**
+     * Record and process one inbound message in the current process. The
+     * webhook does NOT use this — it records the message, then hands it to
+     * ProcessInboundWhatsApp so Meta gets its 200 immediately. Kept for
+     * callers that genuinely want synchronous handling (tests, tinker).
+     */
     public function handle(array $msg, ?string $displayName = null): void
     {
         $inboundId = $this->messages->recordInbound($msg);
@@ -58,6 +64,18 @@ class MessageRouter
             return; // duplicate delivery
         }
 
+        $this->process($msg, $inboundId, $displayName);
+    }
+
+    /**
+     * Process an inbound message that has already been recorded.
+     *
+     * @param  bool  $sessionLockHeld  True when the caller (the queued job)
+     *                                 already holds wa:sess-lock:{phone}, so
+     *                                 this must not try to take it again.
+     */
+    public function process(array $msg, int $inboundId, ?string $displayName = null, bool $sessionLockHeld = false): void
+    {
         $phone = $msg['from'] ?? '';
         if ($phone === '') {
             return;
@@ -133,15 +151,18 @@ class MessageRouter
 
         // Serialize processing per phone: session persistence is last-write-wins,
         // and a slow AI call widens the load→save race window when the user
-        // double-sends. If the lock can't be acquired in time (previous message
-        // stuck on a slow upstream), proceed unlocked — losing a session write
-        // beats silently dropping the user's message.
-        $lock = Cache::lock('wa:sess-lock:'.$phone, 20);
+        // double-sends. The queued path (ProcessInboundWhatsApp) takes this
+        // lock itself and re-queues on contention, so nothing runs unlocked
+        // there. Only the synchronous handle() path still falls back to
+        // processing unlocked when the lock is busy.
+        $lock = Cache::lock(self::sessionLockKey($phone), 20);
         $locked = false;
-        try {
-            $locked = $lock->block(8);
-        } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
-            Log::warning('WhatsApp session lock timeout — processing unlocked', ['phone' => $phone]);
+        if (! $sessionLockHeld) {
+            try {
+                $locked = $lock->block(8);
+            } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
+                Log::warning('WhatsApp session lock timeout — processing unlocked', ['phone' => $phone]);
+            }
         }
 
         try {
@@ -186,6 +207,11 @@ class MessageRouter
                 $lock->release();
             }
         }
+    }
+
+    public static function sessionLockKey(string $phone): string
+    {
+        return 'wa:sess-lock:'.$phone;
     }
 
     private function dispatch(SessionContext $ctx, WhatsAppAccount $account, string $text, ?string $selection, ?array $ad = null): array

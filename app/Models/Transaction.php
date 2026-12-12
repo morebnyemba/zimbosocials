@@ -16,7 +16,7 @@ class Transaction extends Model
         'user_id', 'order_id', 'type', 'amount',
         'balance_before', 'balance_after',
         'method', 'reference', 'status', 'notes', 'gateway_meta',
-        'proof_url', 'processed_by', 'processed_at', 'admin_notes',
+        'proof_url', 'processed_by', 'processed_at', 'admin_notes', 'payout_reference',
     ];
 
     /** Always include the computed display reference code in serialized output. */
@@ -64,6 +64,21 @@ class Transaction extends Model
         $timestamp = ($this->created_at ?? now())->format('Ymd-His');
 
         return "ZSD-{$timestamp}-{$this->user_id}-{$this->id}";
+    }
+
+    /**
+     * Read a customer-quoted reference code back into its ids. Accepts the
+     * full code or its tail ("12-345"), with or without the ZSD- prefix.
+     *
+     * @return array{user_id:int,id:int}|null
+     */
+    public static function parseReferenceCode(string $code): ?array
+    {
+        if (! preg_match('/^(?:ZSD-)?(?:\d{8}-\d{6}-)?(\d+)-(\d+)$/i', trim($code), $m)) {
+            return null;
+        }
+
+        return ['user_id' => (int) $m[1], 'id' => (int) $m[2]];
     }
 
     public function getTypeLabelSn(): string

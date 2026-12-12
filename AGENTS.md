@@ -133,7 +133,7 @@ Standard Laravel structure with these notable additions:
   - `WhatsAppService` supports Meta Cloud API and Twilio.
   - `UpstreamProviderClient` talks to generic SMM-provider endpoints (`add`, `status`, `services`, `balance`).
 - **Models** use typed Eloquent relations, casts, and helper scopes. `User` has role helpers (`isAdmin`, `hasMarketerAccess`, `canManageFinances`, etc.) and balance helpers (`deductBalance`, `creditBalance`).
-- **Jobs** live in `app/Jobs/` and are pushed to the `notifications` queue (or `default` queue for `DispatchOrderUpstream`).
+- **Jobs** live in `app/Jobs/` and are pushed to the `notifications` queue (or `default` queue for `DispatchOrderUpstream`). Inbound WhatsApp messages go to the `whatsapp` queue via `ProcessInboundWhatsApp`; the webhook itself only verifies, records (idempotent on `wa_message_id`) and queues. Never move AI or media work back onto the webhook request.
 - **Middleware**:
   - `SetLocale` picks locale from session → user preference → `sn` (Shona) default.
   - `HandleInertiaRequests` shares `auth.user`, `flash`, `notifications_count`, `locale`, and `translations`.
@@ -282,10 +282,11 @@ The installer:
   * * * * * cd /home/<user>/my-app && php artisan schedule:run >> /dev/null 2>&1
   ```
 
-- Run a queue worker for the `default` and `notifications` queues (or use a supervisor process):
+- Run queue workers for the `whatsapp`, `notifications` and `default` queues (the Docker stack in `docker-compose.yml` does this with the `queue` and `queue-whatsapp` services; see `docker/README-deploy.md`):
 
   ```bash
-  php artisan queue:work --queue=default,notifications --tries=3
+  php artisan queue:work --queue=whatsapp --timeout=80
+  php artisan queue:work --queue=notifications,default --tries=3
   ```
 
 - Ensure `public/.htaccess` is present (it handles Authorization and X-XSRF-Token headers).
