@@ -192,14 +192,17 @@ function PlanDetails({ pkg, extraBudget, whatsapp, onClose }: { pkg: AdvertPacka
         )}
 
         <div className="mt-7 grid gap-2">
+          <Link
+            href={route("advertise.index", extra > 0 ? { package: pkg.key, extra } : { package: pkg.key })}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-ink px-4 py-3 font-semibold text-white transition hover:bg-black"
+          >
+            {t("ads_book_now")}
+          </Link>
           {whatsapp && (
-            <a href={whatsappLink(whatsapp, prefill)} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3 font-semibold text-white transition hover:brightness-95">
-              <FaWhatsapp className="h-5 w-5" /> {t("ads_book_whatsapp")}
+            <a href={whatsappLink(whatsapp, prefill)} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full border border-zinc-300 px-4 py-2.5 text-sm font-semibold text-brand-ink transition hover:border-zinc-400">
+              <FaWhatsapp className="h-4 w-4 text-[#25D366]" /> {t("ads_book_whatsapp_alt")}
             </a>
           )}
-          <Link href={route("advertise.index")} className="inline-flex items-center justify-center rounded-full px-4 py-2.5 text-sm font-semibold text-brand-ink/80 hover:text-brand-ink">
-            {t("ads_book_online")}
-          </Link>
         </div>
       </div>
     </div>

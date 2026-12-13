@@ -811,6 +811,8 @@ return [
     'ads_most_popular' => 'Inodiwa zvikuru',
     'ads_book_whatsapp' => 'Bhuka paWhatsApp',
     'ads_book_online' => 'Bhuka pano',
+    'ads_book_now' => 'Bhuka zvino',
+    'ads_book_whatsapp_alt' => 'Unoda WhatsApp? Taura nesu',
     'ads_view_plan' => 'Ona ruzivo rwepakeji',
     'ads_included_title' => 'Zviri mupakeji imwe neimwe',
     'ads_inc_targeting_title' => 'Vateereri vemunharaunda',

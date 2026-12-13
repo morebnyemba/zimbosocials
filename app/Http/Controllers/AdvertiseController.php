@@ -68,8 +68,18 @@ class AdvertiseController extends Controller
         $resume = $resume > 0 && ($request->session()->has('advert_checkout.'.$resume)
             || ($user && AdvertBooking::where('id', $resume)->where('user_id', $user->id)->exists())) ? $resume : null;
 
+        // "Book now" on a public plan card lands here with that plan (and any
+        // extra daily budget) already picked. Unknown values are ignored.
+        $wanted = (string) $request->query('package', '');
+        $extra = (float) $request->query('extra', 0);
+        $preselect = AdvertBooking::package($wanted) ? [
+            'package' => $wanted,
+            'extra' => $extra > 0 && AdvertBooking::isValidExtraBudget($extra) ? $extra : 0,
+        ] : null;
+
         return Inertia::render('Advertise/Index', [
             'packages' => $packages,
+            'preselect' => $preselect,
             'checkout' => [
                 'methods' => app(AdvertCheckoutService::class)->methods(),
                 'resume' => $resume ? ['booking_id' => $resume, 'status_url' => route('advertise.checkout.status', $resume)] : null,

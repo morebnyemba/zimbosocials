@@ -92,26 +92,32 @@ export function PackageCard({ pkg, whatsapp, highlight = false }: { pkg: AdvertP
         </p>
       )}
 
+      {/* Web checkout first: it carries the plan, brief and payment proof in
+          one go. WhatsApp stays a clear second choice for people who'd
+          rather chat. */}
       <div className="mt-6 grid gap-2">
+        <Link
+          href={route("advertise.index", { package: pkg.key })}
+          className={cn(
+            "inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 font-semibold transition",
+            dark ? "bg-white text-brand-ink hover:bg-brand-cream" : "bg-brand-ink text-white hover:bg-black",
+          )}
+        >
+          {t("ads_book_now")} <FiArrowRight className="h-4 w-4" />
+        </Link>
         {whatsapp && (
           <a
             href={whatsappLink(whatsapp, t("wa_prefill_package", { label: pkg.label, price: pkg.price.toFixed(0) }))}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3 font-semibold text-white transition hover:brightness-95"
+            className={cn(
+              "inline-flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition",
+              dark ? "border-white/25 text-white hover:border-white/50" : "border-zinc-300 text-brand-ink hover:border-zinc-400",
+            )}
           >
-            <FaWhatsapp className="h-5 w-5" /> {t("ads_book_whatsapp")}
+            <FaWhatsapp className="h-4 w-4 text-[#25D366]" /> {t("ads_book_whatsapp_alt")}
           </a>
         )}
-        <Link
-          href={route("advertise.index")}
-          className={cn(
-            "inline-flex items-center justify-center gap-1 rounded-full px-4 py-2.5 text-sm font-semibold transition",
-            dark ? "text-white/85 hover:text-white" : "text-brand-ink/80 hover:text-brand-ink",
-          )}
-        >
-          {t("ads_book_online")} <FiArrowRight className="h-4 w-4" />
-        </Link>
       </div>
     </div>
   )

@@ -44,6 +44,8 @@ interface Props extends PageProps {
     campaigns: Campaign[];
     extraBudget: { options: number[]; fee_rate: number };
     checkout: { methods: CheckoutMethod[]; resume: { booking_id: number; status_url: string } | null };
+    /** Plan (and extra daily budget) picked on a public plan card. */
+    preselect?: { package: string; extra: number } | null;
 }
 
 const CAMPAIGN_STATUS: Record<string, { key: string; tone: 'amber' | 'green' | 'gray' | 'red' }> = {
@@ -106,16 +108,16 @@ function Shell({ guest, children }: { guest: boolean; children: ReactNode }) {
     );
 }
 
-export default function AdvertiseIndex({ auth, packages, recommended, campaigns = [], extraBudget, checkout }: Props) {
+export default function AdvertiseIndex({ auth, packages, recommended, campaigns = [], extraBudget, checkout, preselect }: Props) {
     const guest = !auth.user;
     const { t } = useTranslation();
     const { formatUSD } = useCurrency();
     const { data, setData, post, processing, errors } = useForm({
-        package: recommended ?? packages[0]?.key ?? '',
+        package: preselect?.package ?? recommended ?? packages[0]?.key ?? '',
         promoting: '',
         target_link: '',
         target_audience: '',
-        extra_budget_per_day: 0,
+        extra_budget_per_day: preselect?.extra ?? 0,
     });
 
     const chosen = packages.find((p) => p.key === data.package);

@@ -817,6 +817,8 @@ return [
     'ads_most_popular' => 'Most popular',
     'ads_book_whatsapp' => 'Book on WhatsApp',
     'ads_book_online' => 'Book online',
+    'ads_book_now' => 'Book now',
+    'ads_book_whatsapp_alt' => 'Prefer WhatsApp? Chat with us',
     'ads_view_plan' => 'View plan details',
     'ads_included_title' => 'What every package includes',
     'ads_inc_targeting_title' => 'Local targeting',
