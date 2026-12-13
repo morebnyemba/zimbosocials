@@ -91,7 +91,7 @@ export default function MarketingLayout({
   children,
   title = "Zimbo Socials",
   description = "Zimbo Socials helps creators, businesses, and marketers in Zimbabwe grow social media reach with transparent pricing, fast delivery, and responsive support.",
-  keywords = ["Zimbabwe SMM", "social media marketing Zimbabwe", "Instagram followers Zimbabwe", "TikTok growth", "YouTube subscribers", "WhatsApp channel followers"],
+  keywords = ["Facebook adverts Zimbabwe", "Instagram adverts Zimbabwe", "sponsored ads Zimbabwe", "digital marketing Zimbabwe", "social media marketing courses"],
   seoPath,
   noindex = false,
   seoImage,
@@ -134,8 +134,8 @@ export default function MarketingLayout({
       "@context": "https://schema.org",
       "@type": "Organization",
       name: "Zimbo Socials",
-      url: "https://zimsocials.co.zw",
-      logo: "https://zimsocials.co.zw/images/zimbosocials.png",
+      url: "https://zimbosocials.co.zw",
+      logo: "https://zimbosocials.co.zw/images/zimbosocials.png",
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",
@@ -147,7 +147,7 @@ export default function MarketingLayout({
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: "Zimbo Socials",
-      url: "https://zimsocials.co.zw",
+      url: "https://zimbosocials.co.zw",
       inLanguage: ["en-ZW", "sn-ZW", "nd-ZW"],
     },
   ]

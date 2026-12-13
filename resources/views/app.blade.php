@@ -30,26 +30,34 @@
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
         <meta name="apple-mobile-web-app-title" content="Zimbo Socials">
 
-        <title inertia>{{ config('app.name', 'Zimbo Socials') }}</title>
+        @php
+            $seo = \App\Support\Seo::forRequest(request(), $page ?? []);
+        @endphp
+        {{-- Server-rendered meta for link previews and crawlers (they don't run JS).
+             The `inertia` attribute lets SeoHead replace these once the app boots. --}}
+        <title inertia>{{ $seo['title'] }}</title>
+        <meta inertia="description" name="description" content="{{ $seo['description'] }}">
+        <meta inertia="robots" name="robots" content="{{ $seo['robots'] }}">
+        <link inertia="canonical" rel="canonical" href="{{ $seo['url'] }}">
 
         <!-- Open Graph / Facebook / WhatsApp -->
-        <meta property="og:type" content="website">
-        <meta property="og:url" content="{{ url()->current() }}">
-        <meta property="og:title" content="Zimbo Socials - Grow Your Digital Presence">
-        <meta property="og:description" content="Grow your social media presence, get monetization, and access digital marketing services in one place. Join today and start earning!">
-        <meta property="og:image" content="{{ secure_asset('images/zimbosocials_og.jpg') }}">
-        <meta property="og:image:secure_url" content="{{ secure_asset('images/zimbosocials_og.jpg') }}">
-        <meta property="og:image:type" content="image/jpeg">
-        <meta property="og:image:width" content="1200">
-        <meta property="og:image:height" content="630">
-        <meta property="og:image:alt" content="Zimbo Socials - Invite Friends, Earn Rewards">
+        <meta inertia="og:site_name" property="og:site_name" content="Zimbo Socials">
+        <meta inertia="og:type" property="og:type" content="{{ $seo['type'] }}">
+        <meta inertia="og:url" property="og:url" content="{{ $seo['url'] }}">
+        <meta inertia="og:title" property="og:title" content="{{ $seo['og_title'] }}">
+        <meta inertia="og:description" property="og:description" content="{{ $seo['description'] }}">
+        <meta inertia="og:image" property="og:image" content="{{ $seo['image'] }}">
+        <meta inertia="og:image:secure_url" property="og:image:secure_url" content="{{ $seo['image'] }}">
+        <meta inertia="og:image:type" property="og:image:type" content="image/jpeg">
+        <meta inertia="og:image:width" property="og:image:width" content="1200">
+        <meta inertia="og:image:height" property="og:image:height" content="630">
+        <meta inertia="og:image:alt" property="og:image:alt" content="{{ $seo['image_alt'] }}">
 
-        <!-- Twitter -->
-        <meta property="twitter:card" content="summary_large_image">
-        <meta property="twitter:url" content="{{ url()->current() }}">
-        <meta property="twitter:title" content="Zimbo Socials - Grow Your Digital Presence">
-        <meta property="twitter:description" content="Grow your social media presence, get monetization, and access digital marketing services in one place. Join today and start earning!">
-        <meta property="twitter:image" content="{{ secure_asset('images/zimbosocials_og.jpg') }}">
+        <!-- Twitter / X -->
+        <meta inertia="twitter:card" name="twitter:card" content="summary_large_image">
+        <meta inertia="twitter:title" name="twitter:title" content="{{ $seo['og_title'] }}">
+        <meta inertia="twitter:description" name="twitter:description" content="{{ $seo['description'] }}">
+        <meta inertia="twitter:image" name="twitter:image" content="{{ $seo['image'] }}">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

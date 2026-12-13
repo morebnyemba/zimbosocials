@@ -24,7 +24,7 @@ export default function ContactPage() {
       description={t("contact_seo_description")}
       seoPath="/contact"
       keywords={["contact Zimbo Socials", "advertise Zimbabwe WhatsApp", "Zimbo Socials support"]}
-      structuredData={{ "@context": "https://schema.org", "@type": "ContactPage", name: t("contact_seo_title"), url: "https://zimsocials.co.zw/contact", description: t("contact_seo_description") }}
+      structuredData={{ "@context": "https://schema.org", "@type": "ContactPage", name: t("contact_seo_title"), url: "https://zimbosocials.co.zw/contact", description: t("contact_seo_description") }}
     >
       <PageHero
         eyebrow={t("contact")}
