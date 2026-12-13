@@ -250,6 +250,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/adverts/{advert}/results', [\App\Http\Controllers\AdminAdvertController::class, 'recordResults'])->name('adverts.results');
         // Deliver the finished advert video (or a picture) straight into the chat.
         Route::post('/adverts/{advert}/media', [\App\Http\Controllers\AdminAdvertController::class, 'media'])->name('adverts.media');
+        // AI video studio: Gemini draft → admin approval → Claude (Studio connector) → admin review.
+        Route::post('/adverts/{advert}/studio/draft', [\App\Http\Controllers\AdminAdvertStudioController::class, 'draft'])
+            ->middleware('throttle:ai-drafts')->name('adverts.studio.draft');
+        Route::post('/adverts/studio/{creative}/approve', [\App\Http\Controllers\AdminAdvertStudioController::class, 'approve'])->name('adverts.studio.approve');
+        Route::post('/adverts/studio/{creative}/review', [\App\Http\Controllers\AdminAdvertStudioController::class, 'review'])->name('adverts.studio.review');
+        Route::post('/adverts/studio/{creative}/upload', [\App\Http\Controllers\AdminAdvertStudioController::class, 'upload'])->name('adverts.studio.upload');
+        Route::get('/adverts/studio/{creative}/video', [\App\Http\Controllers\AdminAdvertStudioController::class, 'video'])->name('adverts.studio.video');
 
         // Account/advertising support bookings (one-off, human-fulfilled)
         Route::get('/extra-services', [\App\Http\Controllers\AdminExtraServiceController::class, 'index'])->name('extra-services.index');

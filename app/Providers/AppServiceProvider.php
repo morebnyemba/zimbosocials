@@ -29,6 +29,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // OAuth for MCP connectors (routes/ai.php): the consent screen comes
+        // from laravel/mcp, and tokens are kept short-lived because they can
+        // spend nothing on their own but can read briefs and file videos.
+        // Keys live on the persistent storage_app volume; storage/ itself is
+        // rebuilt with the image, which would sign every connector out.
+        \Laravel\Passport\Passport::loadKeysFrom(storage_path('app/oauth'));
+        \Laravel\Passport\Passport::authorizationView(fn (array $parameters) => view('mcp::authorize', $parameters));
+        \Laravel\Passport\Passport::tokensExpireIn(now()->addDays(7));
+        \Laravel\Passport\Passport::refreshTokensExpireIn(now()->addDays(30));
+
         Schema::defaultStringLength(191);
         Vite::prefetch(concurrency: 3);
         $this->registerRateLimiters();

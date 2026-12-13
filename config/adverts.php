@@ -70,6 +70,9 @@ return [
             'price' => 100.00,
             'ad_budget' => 60.00,
             'includes_video' => true,
+            // The blurb promises a pick of 2 concepts; the AI studio drafts and
+            // produces that many (AdvertCreative::conceptsFor()).
+            'video_concepts' => 2,
             'blurb' => 'Maximum reach — custom video advert (pick from 2 concepts), priority setup, a progress update partway through, and a wrap-up performance summary. Best for launches and busy seasons.',
             'image' => 'images/adverts/cards/month1.jpg',
         ],
@@ -169,6 +172,30 @@ return [
     */
     'checkout' => [
         'gateway' => (bool) env('ADVERT_CHECKOUT_GATEWAY', false),
+    ],
+
+    /*
+    | AI video studio. Paid video bookings get a Gemini-drafted script and
+    | shot list; once an admin approves it, Claude picks it up through the
+    | ZimboSocials Studio connector (routes/ai.php), produces and edits the
+    | video with ElevenLabs, and submits it back for admin review.
+    |
+    | 'auto_draft'           draft as soon as a video booking is paid.
+    | 'claim_ttl_hours'      a claimed job nobody submitted is reopened after this.
+    | 'video_hosts'          the ONLY hosts our server will download a submitted
+    |                        video from (exact host or a subdomain of it), so the
+    |                        connector can't be used to make us fetch arbitrary URLs.
+    | 'max_video_mb'         hard cap on a downloaded or uploaded video.
+    */
+    'studio' => [
+        'auto_draft' => (bool) env('ADVERT_STUDIO_AUTO_DRAFT', true),
+        'claim_ttl_hours' => (int) env('ADVERT_STUDIO_CLAIM_TTL_HOURS', 6),
+        'video_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env(
+            'ADVERT_STUDIO_VIDEO_HOSTS',
+            'elevenlabs.io,storage.googleapis.com'
+        ))))),
+        'max_video_mb' => (int) env('ADVERT_STUDIO_MAX_VIDEO_MB', 200),
+        'disk' => env('ADVERT_STUDIO_DISK', 'local'),
     ],
 
     'extra_budget' => [

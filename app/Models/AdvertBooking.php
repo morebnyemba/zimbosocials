@@ -75,6 +75,28 @@ class AdvertBooking extends Model
         return $this->hasOne(AdvertResult::class)->latestOfMany('captured_at');
     }
 
+    /** Every concept/version of the AI video (AdvertStudio). */
+    public function creatives(): HasMany
+    {
+        return $this->hasMany(AdvertCreative::class)->orderBy('concept')->orderByDesc('version');
+    }
+
+    /**
+     * A paid video booking gets its Gemini draft straight away, whichever
+     * path paid for it (web checkout, wallet, WhatsApp, account help).
+     */
+    protected static function booted(): void
+    {
+        static::saved(function (AdvertBooking $booking): void {
+            if ($booking->status !== 'pending_setup'
+                || ! ($booking->wasRecentlyCreated || $booking->wasChanged('status'))) {
+                return;
+            }
+
+            app(\App\Services\AdvertStudio::class)->autoDraft($booking);
+        });
+    }
+
     /** All configured packages, keyed by slug. */
     public static function packages(): array
     {

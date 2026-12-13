@@ -14,10 +14,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
+use Laravel\Passport\Contracts\OAuthenticatable;
+use Laravel\Passport\HasApiTokens;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
 {
-    use HasFactory, Notifiable;
+    // HasApiTokens (Passport) only serves the OAuth flow of MCP connectors
+    // (routes/ai.php). The customer reseller API keys ('api_key' below) are
+    // a separate, older mechanism.
+    use HasApiTokens, HasFactory, Notifiable;
 
     protected $fillable = [
         'name',

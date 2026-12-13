@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Search, Loader2, Send, RotateCcw, CheckCircle2, PlayCircle, Paperclip, BarChart3 } from 'lucide-react';
 import { Badge, btn, Empty, inputClass, Modal, PageHeader, StatusBadge } from '@/Components/app/ui';
 import { cn } from '@/lib/utils';
+import AdvertStudioPanel, { type Creative } from '@/Components/AdvertStudioPanel';
 
 interface Booking {
     id: number;
@@ -26,6 +27,8 @@ interface Booking {
     started_at: string | null;
     ends_at: string | null;
     latest_result: { reach: number | null; clicks: number | null; messages: number | null; spend: string | null; captured_at: string } | null;
+    includes_video: boolean;
+    creatives: Creative[];
 }
 
 interface Props {
@@ -35,6 +38,7 @@ interface Props {
     stats: { pending_setup: number; active: number; completed: number; cancelled: number; revenue: number; setup_overdue: number };
     slaHours: number;
     warnHours: number;
+    studioReady: boolean;
 }
 
 const label = (s: string) => s.replace(/_/g, ' ');
@@ -80,7 +84,7 @@ function ResultsForm({ booking, onDone }: { booking: Booking; onDone: () => void
     );
 }
 
-export default function AdvertsIndex({ bookings, filters, statuses, stats, slaHours, warnHours }: Props) {
+export default function AdvertsIndex({ bookings, filters, statuses, stats, slaHours, warnHours, studioReady }: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
     const [busy, setBusy] = useState<number | null>(null);
     const [messaging, setMessaging] = useState<number | null>(null);
@@ -296,6 +300,10 @@ export default function AdvertsIndex({ bookings, filters, statuses, stats, slaHo
                                     <p className="text-xs text-gray-500">Live until {new Date(b.ends_at).toLocaleDateString()}</p>
                                 )}
                                 {recording === b.id && <ResultsForm booking={b} onDone={() => setRecording(null)} />}
+
+                                {b.includes_video && b.status !== 'cancelled' && (
+                                    <AdvertStudioPanel bookingId={b.id} creatives={b.creatives} studioReady={studioReady} />
+                                )}
 
                                 {b.notes && <p className="text-xs text-gray-500 italic">Note: {b.notes}</p>}
                             </div>

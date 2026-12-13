@@ -32,7 +32,12 @@ class AdminAdvertController extends Controller
 
     public function index(Request $request): Response
     {
-        $query = AdvertBooking::query()->with(['user:id,name,email', 'latestResult']);
+        $query = AdvertBooking::query()->with([
+            'user:id,name,email',
+            'latestResult',
+            // Current video concepts only; superseded drafts are history.
+            'creatives' => fn ($q) => $q->where('status', '!=', 'superseded'),
+        ]);
 
         if ($status = $request->query('status')) {
             $query->where('status', $status);
@@ -57,7 +62,9 @@ class AdminAdvertController extends Controller
         $counts = AdvertBooking::selectRaw('status, COUNT(*) as c')->groupBy('status')->pluck('c', 'status');
 
         return Inertia::render('Admin/Adverts/Index', [
-            'bookings' => $query->paginate(20)->withQueryString(),
+            'bookings' => $query->paginate(20)->withQueryString()
+                ->through(fn (AdvertBooking $b) => $b->setAttribute('includes_video', $b->includesVideo())),
+            'studioReady' => app(\App\Services\AI\GeminiClient::class)->isConfigured(),
             'filters' => $request->only(['status', 'search']),
             'statuses' => self::STATUSES,
             'slaHours' => AdvertBooking::SETUP_SLA_HOURS,

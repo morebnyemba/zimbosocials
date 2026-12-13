@@ -44,6 +44,11 @@ docker compose build
 say "Migrating"
 docker compose run --rm --no-deps app php artisan migrate --force
 
+# OAuth signing keys for the MCP connector (routes/ai.php). Made once and kept
+# on the storage_app volume; regenerating them would sign every connector out.
+docker compose run --rm --no-deps app sh -c \
+    'mkdir -p storage/app/oauth && { [ -f storage/app/oauth/oauth-private.key ] || php artisan passport:keys --no-interaction; }'
+
 # ── 4. Gate on AI prompt accuracy ─────────────────────────────────────────────
 # Only worth real, billed Gemini calls when something that could change the
 # model's behaviour actually moved — the prompt, the resolver, or the golden
