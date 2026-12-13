@@ -810,6 +810,8 @@ return [
     'ads_most_popular' => 'Ethandwa kakhulu',
     'ads_book_whatsapp' => 'Bhuka ku-WhatsApp',
     'ads_book_online' => 'Bhuka lapha',
+    'ads_book_now' => 'Bhuka khathesi',
+    'ads_book_whatsapp_alt' => 'Ukhetha i-WhatsApp? Khuluma lathi',
     'ads_view_plan' => 'Bona imininingwane yephakheji',
     'ads_included_title' => 'Okusephakhejini ngayinye',
     'ads_inc_targeting_title' => 'Abalaleli bendawo',
