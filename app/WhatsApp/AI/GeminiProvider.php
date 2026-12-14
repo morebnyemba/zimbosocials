@@ -3,6 +3,7 @@
 namespace App\WhatsApp\AI;
 
 use App\Models\AdvertBooking;
+use App\Models\Course;
 use App\Models\ManualPaymentDetail;
 use App\Models\Order;
 use App\Models\PromoBundle;
@@ -697,13 +698,19 @@ class GeminiProvider
             .'or quote an advert package in a conversation, add one short line saying the price is split openly: ad budget paid '
             .'straight to Meta, charges at cost and our fee shown separately, because few agencies show this and it is why people trust us. Say it once, not in every reply. Use the extras as the reason to step up: '
             ."'the 1-month gives you 2 video concepts to pick from, priority setup and a wrap-up summary'.\n"
+            .'   • THE AI VIDEO: after payment our team writes the script and produces the video, checks it, and runs it as their '
+            .'advert. Never promise to send them the video file, a download link or a set number of revision rounds, and never '
+            ."give a delivery time for it beyond 'our team sets it up after payment'.\n"
+            .'   • BOOKING ON THE WEBSITE: in chat, the \'advertise\' flow is the way to book. If they say they prefer the website, '
+            .'or want to pay by card there, give the link from WEBSITE LINKS in your context (it opens the booking form with that '
+            ."package already chosen). Never send both a flow and the link in one reply.\n"
             ."   • THE BOOKING FLOW SENDS ITS OWN GRAPHICS AUTOMATICALLY — never describe a package yourself once you're there. "
             ."Setting flow 'advertise' with no package sends the 'why_zimbosocials' plans overview graphic before the picker; "
             ."the moment they pick (or you set flow 'advertise' WITH a package), the flow sends that specific package's own "
             ."branded plans-card image alongside the confirmation.\n"
             .'   • YOU CAN ALSO SEND ONE OF THESE IMAGES YOURSELF, ANY TIME, WITH NO FLOW AT ALL — set flow_data.send_image to '
             ."one of these exact names (never trigger 'advertise' just to show a picture):\n"
-            ."     - why_zimbosocials: the plans overview — all 4 prices, each one's ad budget and daily budget, and the "
+            ."     - why_zimbosocials: the plans overview — both prices, each one's ad budget and daily budget, and the "
             .'add-budget offer. Your best opener when FIRST raising adverts, greeting someone about growing their business, or '
             ."making the case for advertising at all — including on first contact.\n"
             .'     - plans_detail: both packages side by side with what each includes, plus a table of the total and daily '
@@ -986,6 +993,35 @@ class GeminiProvider
             $lines[] = '===';
         }
 
+        // Website links: the booking form opens with the package preselected
+        // (AdvertiseController reads ?package=). Built from the app URL so the
+        // bot never hand-types (or misspells) the domain.
+        if ($packages !== []) {
+            $lines[] = '=== WEBSITE LINKS ===';
+            foreach (array_keys(AdvertBooking::packages()) as $key) {
+                $lines[] = "Book {$key} on the website: ".$this->siteUrl('/advertise?package='.$key);
+            }
+            $lines[] = 'Courses: '.$this->siteUrl('/courses');
+            $lines[] = '===';
+        }
+
+        // Published courses only: unpublished ones are still being reviewed and
+        // must never be offered. Prices come from the DB, never from the model.
+        $courses = Course::published()->orderBy('sort_order')->orderBy('id')->get(['slug', 'title', 'summary', 'price']);
+        $lines[] = '=== COURSES (the ONLY courses that exist) ===';
+        if ($courses->isEmpty()) {
+            $lines[] = 'No courses are on sale yet. If asked, say they are coming soon on the website; never name or price one.';
+        } else {
+            foreach ($courses as $course) {
+                $price = (float) $course->price > 0 ? '$'.rtrim(rtrim(number_format((float) $course->price, 2), '0'), '.') : 'free';
+                $summary = $course->summary ? ' — '.trim((string) $course->summary) : '';
+                $lines[] = "{$course->title} ({$price}){$summary} — ".$this->siteUrl('/courses/'.$course->slug);
+            }
+            $lines[] = 'Courses are bought and taken on the website (wallet balance). Quote these titles and prices EXACTLY; '
+                .'recommend one when someone wants to learn to grow or make videos themselves, or wants to get monetised.';
+        }
+        $lines[] = '===';
+
         // One-off account/advertising support (helping someone run their OWN
         // ads, or recovering a broken/banned account) — distinct from both the
         // growth catalogue and the managed-campaign packages above, so it needs
@@ -1034,6 +1070,11 @@ class GeminiProvider
         }
 
         return implode("\n", $lines);
+    }
+
+    private function siteUrl(string $path): string
+    {
+        return rtrim((string) config('app.url'), '/').$path;
     }
 
     /** A worked upsell example computed from the live config, so it can't go stale. */
