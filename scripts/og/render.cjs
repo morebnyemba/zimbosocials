@@ -5,6 +5,10 @@
  *
  *   node scripts/og/render.cjs
  *
+ * Background photos: scripts/og/art/{name}.jpg (text-free, made with
+ * ElevenLabs image generation). Missing art falls back to the illustrated
+ * mock. All copy and the price are rendered here, never in the photo.
+ *
  * Writes public/images/og/{default,advertising,courses}.jpg. The "from"
  * price is read from config/adverts.php, so re-run after a price change
  * (alongside scripts/advert-cards/render.cjs).
@@ -39,6 +43,7 @@ h1 { margin-top: 12px; font-size: 64px; font-weight: 900; line-height: 1.02; }
 .pill b { color: #F5B800; }
 .foot { display: flex; justify-content: space-between; align-items: center; background: #072A06; color: rgba(255,255,255,.9); padding: 18px 64px; font-size: 20px; font-weight: 600; margin-top: 36px; }
 .foot span:last-child { color: #F5B800; font-weight: 800; }
+.photo h1 { font-size: 58px; }
 .card { background: #fff; border-radius: 28px; box-shadow: 0 30px 60px -30px rgba(7,42,6,.45); overflow: hidden; }
 `;
 const page = (body) => `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>
@@ -75,6 +80,36 @@ const lessons = `
   </ul>
 </div>`;
 
+// AI artwork (ElevenLabs, text-free) lives in scripts/og/art/{name}.jpg.
+// When present it replaces the illustrated mock on the right; all copy and
+// prices stay rendered here so they never drift from config.
+const artFile = (name) => path.join(__dirname, 'art', `${name}.jpg`);
+const art = (name) => fs.existsSync(artFile(name))
+  ? 'data:image/jpeg;base64,' + fs.readFileSync(artFile(name)).toString('base64') : null;
+const photoPage = (img, copy) => page(`<div style="flex:1;position:relative;overflow:hidden">
+  <img src="${img}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center">
+  <div style="position:absolute;inset:0;background:linear-gradient(90deg,#FBF6EC 0%,#FBF6EC 38%,rgba(251,246,236,.85) 52%,rgba(251,246,236,0) 72%)"></div>
+  <div class="photo" style="position:relative;padding:38px 64px 0;max-width:720px">${copy}</div>
+</div>`).replace('<div class="foot">', '<div class="foot" style="margin-top:0">');
+
+const copy = {
+  default: `<img class="logo" src="${logo}">
+    <p class="kick">Sponsored adverts in Zimbabwe</p>
+    <h1 class="d">Put your business in front of real customers.</h1>
+    <p class="sub">Facebook &amp; Instagram adverts with an AI video, run for you. Ad budget included.</p>
+    <span class="pill">Plans from <b>${price}</b></span>`,
+  advertising: `<img class="logo" src="${logo}">
+    <p class="kick">Advert packages</p>
+    <h1 class="d">Facebook &amp; Instagram adverts, done for you.</h1>
+    <p class="sub">Targeting, setup, an AI video and a results report. See where every dollar goes.</p>
+    <span class="pill">From <b>${price}</b> · ad budget included</span>`,
+  courses: `<img class="logo" src="${logo}">
+    <p class="kick">Zimbo Socials courses</p>
+    <h1 class="d">Learn to grow on your own.</h1>
+    <p class="sub">Practical, step-by-step lessons on growing a real audience and getting paid for your content.</p>
+    <span class="pill">Learn at your own pace</span>`,
+};
+
 const images = {
   default: page(`<div class="main"><div>
     <img class="logo" src="${logo}">
@@ -87,7 +122,7 @@ const images = {
     <img class="logo" src="${logo}">
     <p class="kick">Advert packages</p>
     <h1 class="d">Facebook &amp; Instagram adverts, done for you.</h1>
-    <p class="sub">Targeting, setup, an AI video advert and a results report. You see exactly where every dollar goes.</p>
+    <p class="sub">Targeting, setup, an AI video and a results report. See where every dollar goes.</p>
     <span class="pill">From <b>${price}</b> · ad budget included</span>
   </div>${adMock('Order today, delivered tomorrow', 'Shop now')}</div>`),
   courses: page(`<div class="main"><div>
@@ -98,6 +133,11 @@ const images = {
     <span class="pill">Learn at your own pace</span>
   </div>${lessons}</div>`),
 };
+
+for (const name of Object.keys(images)) {
+  const img = art(name);
+  if (img) images[name] = photoPage(img, copy[name]);
+}
 
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
