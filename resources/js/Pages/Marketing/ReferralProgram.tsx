@@ -45,7 +45,7 @@ export default function ReferralProgramPage({ rates }: { rates: Rates }) {
       description={t("ref_seo_description", r)}
       seoPath="/referral-program"
       keywords={["Zimbo Socials referral program", "refer and earn Zimbabwe", "affiliate rewards Zimbabwe"]}
-      structuredData={{ "@context": "https://schema.org", "@type": "WebPage", name: t("ref_seo_title"), url: "https://zimsocials.co.zw/referral-program", description: t("ref_seo_description", r) }}
+      structuredData={{ "@context": "https://schema.org", "@type": "WebPage", name: t("ref_seo_title"), url: "https://zimbosocials.co.zw/referral-program", description: t("ref_seo_description", r) }}
     >
       <PageHero
         eyebrow={t("ref_eyebrow")}

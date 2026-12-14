@@ -30,7 +30,7 @@ export default function AboutPage() {
       description={t("about_seo_description")}
       seoPath="/about"
       keywords={["about Zimbo Socials", "advertising agency Zimbabwe", "Facebook ads Zimbabwe"]}
-      structuredData={{ "@context": "https://schema.org", "@type": "AboutPage", name: t("about_seo_title"), url: "https://zimsocials.co.zw/about", description: t("about_seo_description") }}
+      structuredData={{ "@context": "https://schema.org", "@type": "AboutPage", name: t("about_seo_title"), url: "https://zimbosocials.co.zw/about", description: t("about_seo_description") }}
     >
       <PageHero eyebrow={t("about_eyebrow")} title={t("about_title")} subtitle={t("about_subtitle")} />
 

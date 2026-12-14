@@ -13,8 +13,8 @@ type SeoHeadProps = {
   structuredData?: JsonLd | JsonLd[]
 }
 
-const DEFAULT_IMAGE = "/images/zimbosocials_og.jpg"
-const DEFAULT_ORIGIN = "https://zimsocials.co.zw"
+const DEFAULT_IMAGE = "/images/og/default.jpg"
+const DEFAULT_ORIGIN = "https://zimbosocials.co.zw"
 
 function resolveOrigin() {
   if (typeof window === "undefined") return DEFAULT_ORIGIN

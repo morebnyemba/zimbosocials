@@ -15,7 +15,7 @@ export default function CourseShell({ title, description, children }: PropsWithC
     }
 
     return (
-        <MarketingLayout title={`${title} | Zimbo Socials`} description={description}>
+        <MarketingLayout title={title} description={description} seoImage="/images/og/courses.jpg">
             {children}
         </MarketingLayout>
     );

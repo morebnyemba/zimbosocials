@@ -33,7 +33,7 @@ export default function Advertising({ packages, extraBudget, proof }: Props) {
       title={t("ads_seo_title")}
       description={t("ads_seo_description", { price: fromPrice.toFixed(0) })}
       seoPath="/advertising"
-      seoImage={packages.find((p) => p.recommended)?.image ?? undefined}
+      seoImage="/images/og/advertising.jpg"
       keywords={["Facebook ads Zimbabwe", "Instagram ads Zimbabwe", "advertise my business Zimbabwe", "WhatsApp ads Zimbabwe"]}
       structuredData={[
         {

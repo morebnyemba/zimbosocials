@@ -65,6 +65,7 @@ Route::post('/locale', function (Request $req) {
     return back();
 })->name('locale.switch');
 
+Route::get('/sitemap.xml', \App\Http\Controllers\SitemapController::class)->name('sitemap');
 Route::get('/', [MarketingController::class, 'home'])->name('marketing.home');
 Route::get('/contact', [MarketingController::class, 'contact'])->name('marketing.contact');
 // Not in the public-cache group below: the page carries the visitor's auth

@@ -1,2 +1,11 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /mcp/
+Disallow: /oauth/
+Disallow: /advertise/checkout/
+Disallow: /wa-login/
+Disallow: /login
+Disallow: /register
+
+Sitemap: https://zimbosocials.co.zw/sitemap.xml

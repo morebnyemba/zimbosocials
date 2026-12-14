@@ -102,7 +102,7 @@ function Shell({ guest, children }: { guest: boolean; children: ReactNode }) {
     const { t } = useTranslation();
     if (!guest) return <AuthenticatedLayout>{children}</AuthenticatedLayout>;
     return (
-        <MarketingLayout title={t('advertise_title')} description={t('advertise_subtitle')} seoPath="/advertise">
+        <MarketingLayout title={t('advertise_title')} description={t('advertise_subtitle')} seoPath="/advertise" seoImage="/images/og/advertising.jpg">
             <Container className="py-10 sm:py-14">{children}</Container>
         </MarketingLayout>
     );
