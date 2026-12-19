@@ -7,7 +7,7 @@ import { PageProps } from '@/types';
 import { useTranslation } from '@/lib/i18n';
 import { useCurrency } from '@/lib/currency';
 import { cn } from '@/lib/utils';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ReactNode, useState } from 'react';
 import { FiAlertCircle, FiFilm, FiStar, FiTrendingUp } from 'react-icons/fi';
 import { BudgetBreakdown, ExtraBudgetPicker } from '@/Components/AdvertBudget';
@@ -36,6 +36,51 @@ interface Campaign {
     started_at: string | null;
     ends_at: string | null;
     results: { reach: number | null; impressions: number | null; clicks: number | null; messages: number | null; notes: string | null; captured_at: string | null } | null;
+    video_pick: VideoPick | null;
+}
+
+interface VideoConcept { concept: number; title: string | null; hook: string | null; narration: string | null; call_to_action: string | null }
+type VideoPick = { open: true; options: VideoConcept[] } | { open: false; chosen: VideoConcept };
+
+/** 1-month plans: choose which of the two approved video scripts we produce. */
+function VideoPickPanel({ bookingId, pick }: { bookingId: number; pick: VideoPick }) {
+    const { t } = useTranslation();
+    const [busy, setBusy] = useState<number | null>(null);
+    if (!pick.open) {
+        return (
+            <p className="mt-4 flex items-start gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
+                <FiFilm className="mt-0.5 shrink-0" />
+                {t('advertise_video_chosen', { title: pick.chosen.title ?? t('advertise_video_concept', { n: pick.chosen.concept }) })}
+            </p>
+        );
+    }
+    const choose = (concept: number) => {
+        setBusy(concept);
+        router.post(route('advertise.video-pick', bookingId), { concept }, { preserveScroll: true, onFinish: () => setBusy(null) });
+    };
+    return (
+        <div className="mt-4 space-y-3 rounded-xl border border-violet-200 bg-violet-50/50 p-4">
+            <div>
+                <p className="flex items-center gap-2 font-semibold text-zinc-900"><FiFilm /> {t('advertise_video_pick_title')}</p>
+                <p className="mt-1 text-sm text-zinc-600">{t('advertise_video_pick_body')}</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+                {pick.options.map((o) => (
+                    <div key={o.concept} className="flex flex-col rounded-xl border border-zinc-200 bg-white p-3">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-violet-700">{t('advertise_video_concept', { n: o.concept })}</p>
+                        {o.title && <p className="mt-1 font-semibold text-zinc-900">{o.title}</p>}
+                        {o.hook && <p className="mt-1 text-sm italic text-zinc-600">“{o.hook}”</p>}
+                        {o.narration && <p className="mt-2 whitespace-pre-line text-sm text-zinc-700">{o.narration}</p>}
+                        {o.call_to_action && <p className="mt-2 text-sm font-medium text-zinc-800">{o.call_to_action}</p>}
+                        <button type="button" disabled={busy !== null} onClick={() => choose(o.concept)}
+                            className={cn(btn.primary, 'mt-3 w-full justify-center py-2 text-sm')}>
+                            {busy === o.concept ? '…' : t('advertise_video_choose')}
+                        </button>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
 }
 
 interface Props extends PageProps {
@@ -73,6 +118,7 @@ function CampaignCard({ c }: { c: Campaign }) {
             <p className="mt-1 text-xs text-zinc-500">
                 {c.started_at ? t('advertise_runs', { start: fmtDate(c.started_at), end: fmtDate(c.ends_at) }) : t('advertise_booked_on', { date: fmtDate(c.booked_at) })}
             </p>
+            {c.video_pick && c.status !== 'cancelled' && <VideoPickPanel bookingId={c.id} pick={c.video_pick} />}
             {r ? (
                 <div className="mt-4">
                     <dl className="grid grid-cols-3 gap-2 text-center">

@@ -729,6 +729,11 @@ return [
     'advertise_results_updated' => 'Updated :date',
     'advertise_results_setup' => 'Our team is setting up your advert. We will message you on WhatsApp for your details.',
     'advertise_results_pending' => 'Your first results will appear here once the advert has been running for a day or two.',
+    'advertise_video_pick_title' => 'Choose your advert video',
+    'advertise_video_pick_body' => 'Our team wrote two video ideas for your advert. Pick the one you like and we will produce it.',
+    'advertise_video_concept' => 'Concept :n',
+    'advertise_video_choose' => 'Choose this one',
+    'advertise_video_chosen' => 'Video chosen: :title. Our team is producing it for your advert.',
 
     // Monetizer: legitimate next steps
     'monetizer_to_go' => ':count to go',

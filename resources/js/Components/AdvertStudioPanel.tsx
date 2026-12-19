@@ -27,7 +27,16 @@ const statusText: Record<string, [string, Tone]> = {
     changes_requested: ['Sent back to Claude', 'orange'],
     accepted: ['Accepted', 'green'],
     blocked: ['Claude got stuck', 'red'],
+    awaiting_pick: ["Approved: customer's choice", 'amber'],
+    not_chosen: ['Not chosen', 'gray'],
 };
+
+/** Where the customer's choice between concepts stands (1-month plans). */
+export interface VideoPickState {
+    requested_at: string | null; sent_at: string | null; picked_at: string | null; picked_via: string | null;
+}
+
+const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : '');
 
 const field = cn(inputClass, 'py-2 text-xs');
 
@@ -139,11 +148,18 @@ function UploadButton({ creative }: { creative: Creative }) {
  * The AI video pipeline for one booking. The video stays private: nothing
  * here sends it to the customer.
  */
-export default function AdvertStudioPanel({ bookingId, creatives, studioReady }: { bookingId: number; creatives: Creative[]; studioReady: boolean }) {
+export default function AdvertStudioPanel({ bookingId, creatives, studioReady, pick }: { bookingId: number; creatives: Creative[]; studioReady: boolean; pick?: VideoPickState }) {
     const [guidance, setGuidance] = useState('');
     const [busy, setBusy] = useState(false);
     const [open, setOpen] = useState<number | null>(null);
     const locked = creatives.some((c) => ['in_production', 'in_review', 'accepted'].includes(c.status));
+    const awaiting = creatives.some((c) => c.status === 'awaiting_pick');
+
+    const pickFor = (c: Creative) => {
+        if (!confirm(`Choose concept ${c.concept} for the customer? The other concept will not be made.`)) return;
+        setBusy(true);
+        router.post(route('admin.adverts.studio.pick', c.id), {}, { preserveScroll: true, onFinish: () => setBusy(false) });
+    };
 
     const redraft = () => {
         setBusy(true);
@@ -158,6 +174,18 @@ export default function AdvertStudioPanel({ bookingId, creatives, studioReady }:
                 <Clapperboard size={14} /> AI video
                 {creatives.length === 0 && <span className="font-normal text-gray-500">no draft yet</span>}
             </div>
+
+            {pick?.picked_at ? (
+                <p className="text-xs text-gray-600">Concept chosen by {pick.picked_via === 'team' ? 'the team' : `the customer (${pick.picked_via})`} on {when(pick.picked_at)}.</p>
+            ) : awaiting && (
+                <p className="text-xs text-amber-700">
+                    {!pick?.requested_at
+                        ? 'Approve every concept, then the customer chooses one.'
+                        : pick.sent_at
+                            ? `Sent to the customer on WhatsApp ${when(pick.sent_at)}; they can also choose on the website. Waiting for their pick.`
+                            : "Waiting for the customer's pick on the website. The WhatsApp message goes out when they next message us (their 24h window is closed)."}
+                </p>
+            )}
 
             {creatives.map((c) => {
                 const [text, tone] = statusText[c.status] ?? [c.status, 'gray' as Tone];
@@ -198,6 +226,11 @@ export default function AdvertStudioPanel({ bookingId, creatives, studioReady }:
                             <video controls preload="none" className="max-h-72 rounded-lg bg-black" src={route('admin.adverts.studio.video', c.id)} />
                         )}
                         {['approved', 'changes_requested', 'in_production', 'blocked'].includes(c.status) && <UploadButton creative={c} />}
+                        {c.status === 'awaiting_pick' && (
+                            <button type="button" onClick={() => pickFor(c)} disabled={busy} className={cn(btn.secondary, 'px-3 py-1.5 text-xs')}>
+                                <Check size={13} /> Pick for customer
+                            </button>
+                        )}
                     </div>
                 );
             })}

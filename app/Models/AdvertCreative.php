@@ -12,12 +12,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *   → in_review → accepted, or → changes_requested → in_production again.
  * 'blocked' is Claude reporting it can't make it; 'superseded' is an older
  * version replaced by a regenerated draft.
+ *
+ * Plans with several concepts (1 month) add a customer choice: an approved
+ * draft waits as 'awaiting_pick' until the customer (or the team) picks one.
+ * The pick becomes 'approved' and goes to production; the rest become
+ * 'not_chosen', so only one video is ever produced.
  */
 class AdvertCreative extends Model
 {
     public const STATUSES = [
         'drafting', 'draft_ready', 'draft_failed', 'approved', 'in_production',
         'in_review', 'changes_requested', 'accepted', 'blocked', 'superseded',
+        'awaiting_pick', 'not_chosen',
     ];
 
     /** Waiting for Claude to pick up (or pick up again). */
@@ -72,6 +78,12 @@ class AdvertCreative extends Model
         return $this->status === 'in_production'
             && $this->claimed_at !== null
             && $this->claimed_at->lte(now()->subHours(max(1, (int) config('adverts.studio.claim_ttl_hours', 6))));
+    }
+
+    /** This booking's customer chooses between concepts before production. */
+    public static function needsPick(AdvertBooking $booking): bool
+    {
+        return self::conceptsFor($booking) > 1;
     }
 
     public function hasVideo(): bool

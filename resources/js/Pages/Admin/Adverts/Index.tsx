@@ -29,6 +29,10 @@ interface Booking {
     latest_result: { reach: number | null; clicks: number | null; messages: number | null; spend: string | null; captured_at: string } | null;
     includes_video: boolean;
     creatives: Creative[];
+    video_pick_requested_at: string | null;
+    video_pick_sent_at: string | null;
+    video_picked_at: string | null;
+    video_picked_via: string | null;
 }
 
 interface Props {
@@ -302,7 +306,8 @@ export default function AdvertsIndex({ bookings, filters, statuses, stats, slaHo
                                 {recording === b.id && <ResultsForm booking={b} onDone={() => setRecording(null)} />}
 
                                 {b.includes_video && b.status !== 'cancelled' && (
-                                    <AdvertStudioPanel bookingId={b.id} creatives={b.creatives} studioReady={studioReady} />
+                                    <AdvertStudioPanel bookingId={b.id} creatives={b.creatives} studioReady={studioReady}
+                                        pick={{ requested_at: b.video_pick_requested_at, sent_at: b.video_pick_sent_at, picked_at: b.video_picked_at, picked_via: b.video_picked_via }} />
                                 )}
 
                                 {b.notes && <p className="text-xs text-gray-500 italic">Note: {b.notes}</p>}

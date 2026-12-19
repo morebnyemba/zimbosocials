@@ -209,6 +209,45 @@ class MessageRouter
         }
     }
 
+    private function handleVideoPick(SessionContext $ctx, string $text, ?string $selection): ?array
+    {
+        $picks = app(\App\Services\AdvertConceptPick::class);
+        $phone = $ctx->phone;
+
+        $bookingId = null;
+        $concept = null;
+        if ($selection !== null && preg_match('/^vpick:(\d+):(\d+)$/', $selection, $m)) {
+            [$bookingId, $concept] = [(int) $m[1], (int) $m[2]];
+        } elseif ($selection === null && preg_match('/^\s*concept\s*([1-3])\s*[.!]?\s*$/i', $text, $m)) {
+            $open = $picks->openFor($phone);
+            if ($open->count() === 1) {
+                [$bookingId, $concept] = [(int) $open->first()->id, (int) $m[1]];
+            }
+        }
+
+        if ($bookingId === null) {
+            $picks->deliverHeld($phone);
+
+            return null;
+        }
+
+        // Only the number the advert was booked from can choose for it.
+        $booking = \App\Models\AdvertBooking::find($bookingId);
+        if (! $booking || \App\Models\WhatsAppAccount::phoneKey((string) $booking->wa_phone) !== \App\Models\WhatsAppAccount::phoneKey($phone)) {
+            $this->responder->send($phone, "I couldn't find that video choice on your account. Message us if you need a hand.", ['handled_by' => 'system', 'intent' => 'video_pick_invalid']);
+
+            return ['handled_by' => 'system', 'intent' => 'video_pick_invalid'];
+        }
+
+        $res = $picks->pick($booking, $concept, 'whatsapp');
+        $reply = $res['ok']
+            ? "✅ Great choice! We'll make *{$res['title']}* for your advert. Our team produces it and runs it in your campaign. We'll keep you posted."
+            : $res['message'];
+        $this->responder->send($phone, $reply, ['handled_by' => 'system', 'intent' => $res['ok'] ? 'video_picked' : 'video_pick_refused']);
+
+        return ['handled_by' => 'system', 'intent' => $res['ok'] ? 'video_picked' : 'video_pick_refused'];
+    }
+
     public static function sessionLockKey(string $phone): string
     {
         return 'wa:sess-lock:'.$phone;
@@ -261,6 +300,14 @@ class MessageRouter
 
                 return ['handled_by' => 'system', 'intent' => 'first_contact_intro'];
             }
+        }
+
+        // 0b. Video concept choice (1-month adverts). A tap on Concept 1/2, or
+        //     the same typed, records the pick. Any other message from someone
+        //     whose choice was held back (24h window closed when it was ready)
+        //     gets it now, then carries on as normal.
+        if ($tag = $this->handleVideoPick($ctx, $text, $selection)) {
+            return $tag;
         }
 
         // 1. Resume / restart buttons. Nothing offers these any more (see step

@@ -27,6 +27,7 @@ class AdvertBooking extends Model
         'started_at', 'ends_at', 'meta_campaign_id',
         'ad_budget', 'extra_budget_per_day', 'fee', 'payment_charges',
         'payment_transaction_id',
+        'video_pick_requested_at', 'video_pick_sent_at', 'video_picked_at', 'video_picked_via',
     ];
 
     /**
@@ -37,6 +38,9 @@ class AdvertBooking extends Model
     public const UNPAID_STATUSES = ['awaiting_payment', 'payment_failed'];
 
     protected $casts = [
+        'video_pick_requested_at' => 'datetime',
+        'video_pick_sent_at' => 'datetime',
+        'video_picked_at' => 'datetime',
         'days' => 'integer',
         'weeks' => 'integer',
         'weekly_price' => 'decimal:2',
