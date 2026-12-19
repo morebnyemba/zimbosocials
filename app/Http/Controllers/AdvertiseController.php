@@ -43,6 +43,7 @@ class AdvertiseController extends Controller
 
         // The customer's own campaigns with their latest results. Spend is
         // deliberately left out (see AdvertResult::forCustomer()).
+        $picks = app(\App\Services\AdvertConceptPick::class);
         $campaigns = $user === null ? collect() : AdvertBooking::where('user_id', $user->id)
             ->paid()
             ->with('latestResult')
@@ -60,6 +61,7 @@ class AdvertiseController extends Controller
                 'started_at' => $b->started_at?->toIso8601String(),
                 'ends_at' => $b->ends_at?->toIso8601String(),
                 'results' => $b->latestResult?->forCustomer(),
+                'video_pick' => $picks->forCustomer($b),
             ]);
 
         // Back from Paynow's page with the payment still clearing: the page
@@ -91,6 +93,19 @@ class AdvertiseController extends Controller
                 'fee_rate' => (float) config('adverts.extra_budget.fee_rate', 0),
             ],
         ]);
+    }
+
+    /** The customer chooses which approved video concept we produce. */
+    public function pickVideo(Request $request, AdvertBooking $booking): RedirectResponse
+    {
+        abort_unless($booking->user_id !== null && $booking->user_id === $request->user()->id, 404);
+        $data = $request->validate(['concept' => ['required', 'integer', 'min:1', 'max:3']]);
+
+        $res = app(\App\Services\AdvertConceptPick::class)->pick($booking, (int) $data['concept'], 'web');
+
+        return $res['ok']
+            ? back()->with('success', "Great choice! We'll make \"{$res['title']}\" for your advert.")
+            : back()->with('error', $res['message']);
     }
 
     public function store(Request $request): RedirectResponse

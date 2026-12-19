@@ -53,7 +53,22 @@ class AdminAdvertStudioController extends Controller
 
         return $error
             ? back()->with('error', $error)
-            : back()->with('success', "Concept {$creative->concept} approved. Ask Claude to check ZimboSocials Studio for work.");
+            : back()->with('success', $creative->fresh()->status === 'awaiting_pick'
+                ? "Concept {$creative->concept} approved. Once every concept is approved, the customer picks one."
+                : "Concept {$creative->concept} approved. Ask Claude to check ZimboSocials Studio for work.");
+    }
+
+    /**
+     * The team chooses for the customer (they asked us to, or never answered).
+     * Same rules as the customer's own pick, minus the open-window check.
+     */
+    public function pick(AdvertCreative $creative): RedirectResponse
+    {
+        $res = app(\App\Services\AdvertConceptPick::class)->pick($creative->booking, (int) $creative->concept, 'team', (int) Auth::id());
+
+        return $res['ok']
+            ? back()->with('success', "Concept {$creative->concept} chosen for advert #{$creative->advert_booking_id}. Ask Claude to check ZimboSocials Studio for work.")
+            : back()->with('error', $res['message']);
     }
 
     public function review(Request $request, AdvertCreative $creative): RedirectResponse

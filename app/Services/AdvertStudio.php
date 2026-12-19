@@ -21,8 +21,9 @@ use Illuminate\Support\Facades\Storage;
  *   ZimboSocials Studio connector, claims it, produces and edits the video
  *   with ElevenLabs, and submits the file → an admin reviews it.
  *
- * Nothing here sends anything to the customer. The finished video stays on
- * the private disk, viewable by admins only.
+ * The finished video is never sent to the customer: it stays on the private
+ * disk, viewable by admins only. The one thing a customer sees is the choice
+ * between approved scripts on multi-concept plans (AdvertConceptPick).
  *
  * Every state change goes through this class, under a row lock, so the admin
  * page and the connector can't race each other into a double claim or a
@@ -75,6 +76,9 @@ class AdvertStudio
             }
 
             $booking->creatives()->whereNotIn('status', ['superseded'])->update(['status' => 'superseded']);
+            // New drafts mean a new choice for the customer. Quietly: the saved
+            // hook would auto-draft again (wasRecentlyCreated is still true).
+            $booking->updateQuietly(['video_pick_requested_at' => null, 'video_pick_sent_at' => null, 'video_picked_at' => null, 'video_picked_via' => null]);
             $version = (int) $current->max('version') + 1;
 
             $ids = [];
@@ -145,14 +149,19 @@ class AdvertStudio
     /** Admin approves a draft, optionally with their edits to the script. */
     public function approve(AdvertCreative $creative, ?array $script, int $byUserId): ?string
     {
-        return $this->transition($creative, ['draft_ready', 'blocked', 'approved'], function (AdvertCreative $c) use ($script, $byUserId): array {
+        $error = $this->transition($creative, ['draft_ready', 'blocked', 'approved', 'awaiting_pick'], function (AdvertCreative $c) use ($script, $byUserId): array {
             $clean = $script !== null ? $this->cleanScript($script) : $c->script;
             if (! $clean) {
                 return ['error' => 'The script needs narration and at least one shot.'];
             }
 
+            // Plans with several concepts: the customer picks one before
+            // anything is produced, so an approved draft waits for that.
+            $booking = $c->booking;
+            $waits = $booking && AdvertCreative::needsPick($booking) && $booking->video_picked_at === null;
+
             return [
-                'status' => 'approved',
+                'status' => $waits ? 'awaiting_pick' : 'approved',
                 'script' => $clean,
                 'approved_by' => $byUserId,
                 'approved_at' => now(),
@@ -161,6 +170,12 @@ class AdvertStudio
                 'claimed_at' => null,
             ];
         }, 'advert.studio_approved', $byUserId);
+
+        if ($error === null && $creative->status === 'awaiting_pick') {
+            app(AdvertConceptPick::class)->requestIfReady($creative->booking);
+        }
+
+        return $error;
     }
 
     // ------------------------------------------------------ production (MCP)

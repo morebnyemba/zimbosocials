@@ -255,6 +255,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/adverts/{advert}/studio/draft', [\App\Http\Controllers\AdminAdvertStudioController::class, 'draft'])
             ->middleware('throttle:ai-drafts')->name('adverts.studio.draft');
         Route::post('/adverts/studio/{creative}/approve', [\App\Http\Controllers\AdminAdvertStudioController::class, 'approve'])->name('adverts.studio.approve');
+        Route::post('/adverts/studio/{creative}/pick', [\App\Http\Controllers\AdminAdvertStudioController::class, 'pick'])->name('adverts.studio.pick');
         Route::post('/adverts/studio/{creative}/review', [\App\Http\Controllers\AdminAdvertStudioController::class, 'review'])->name('adverts.studio.review');
         Route::post('/adverts/studio/{creative}/upload', [\App\Http\Controllers\AdminAdvertStudioController::class, 'upload'])->name('adverts.studio.upload');
         Route::get('/adverts/studio/{creative}/video', [\App\Http\Controllers\AdminAdvertStudioController::class, 'video'])->name('adverts.studio.video');
@@ -395,6 +396,9 @@ Route::middleware('auth')->group(function () {
     // Sponsored advert bookings (human-fulfilled campaigns). The page and the
     // pay-now checkout are public (see below); paying from the wallet needs an account.
     Route::post('/advertise', [\App\Http\Controllers\AdvertiseController::class, 'store'])->name('advertise.store');
+    // 1-month plans: the customer chooses which approved video concept we make.
+    Route::post('/advertise/{booking}/video-pick', [\App\Http\Controllers\AdvertiseController::class, 'pickVideo'])
+        ->whereNumber('booking')->middleware('throttle:10,1')->name('advertise.video-pick');
 
     // One-off account/advertising support services
     Route::get('/account-help', [\App\Http\Controllers\AccountHelpController::class, 'index'])->name('account-help.index');
